@@ -475,6 +475,12 @@ var scenarios = []Scenario{
 		Description: "A mysqldump of a users table (fake data).",
 	},
 	{
+		ID: "software-apache-modules", Title: "Apache banner listing end-of-life modules", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/tools", Vulnerable: true, Linked: true,
+		Description: "Server: Apache/2.4.41 (Unix) OpenSSL/1.1.1d mod_perl/2.0.11 Perl/v5.30.0 mod_wsgi/4.6.8 " +
+			"Python/3.8. Apache is outdated; OpenSSL 1.1.1, Perl 5.30, and Python 3.8 are end-of-life.",
+	},
+	{
 		ID: "ds-store-root", Title: ".DS_Store in the web root", Class: "info-disclosure", CWE: 538,
 		Method: "GET", Path: "/.DS_Store", Vulnerable: true,
 		Description: "Lists admin-old/ (a folder), release-notes-internal.html (a page nothing links to), and more.",

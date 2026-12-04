@@ -80,3 +80,11 @@ returns a page titled "Index of /safe/assets" listing every file.</p>`)
 func (a *app) oldSite(w http.ResponseWriter, _ *http.Request) {
 	render(w, http.StatusOK, "Xenon (2015)", `<h1>Xenon</h1><p>This is the 2015 site. The new site is at /.</p>`)
 }
+
+// tools is served by an Apache that lists its modules and runtimes,
+// several end-of-life (scenario software-apache-modules).
+func (a *app) tools(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Server", "Apache/2.4.41 (Unix) OpenSSL/1.1.1d mod_perl/2.0.11 Perl/v5.30.0 mod_wsgi/4.6.8 Python/3.8")
+	render(w, http.StatusOK, "Xenon Tools", backLink+`<h1>Internal Tools</h1>
+<p>Report generators (mod_perl) and the metrics dashboard (mod_wsgi) live here.</p>`)
+}
