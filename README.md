@@ -54,6 +54,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
 | `backup-source`, `backup-copy`, `backup-archive`, `backup-sql-dump` | `/legacy/default.aspx.bak`, `/about.old`, `/legacy.zip`, `/backup.sql` | Backups: ASP.NET source with a (fake) connection string, an older copy of a page, a zip of `/legacy/`, a mysqldump (not linked) | `/safe/report.php.bak` (copies "executed" as the page), `/safe/docs/` (soft 404 echoing the path) |
+| `wordlist-file`, `wordlist-dir` | `/debug.log`, `/old/` | Unlinked content found by common-file and common-directory wordlists | |
+| `dir-listing-apache`, `dir-listing-nginx` | `/static/js/`, `/uploads/` | Directory listings: Apache index of a linked script's directory; nginx autoindex of an unlinked directory, found only by the directory wordlist | `/safe/assets/` (403; readme mentions "Index of" in prose) |
 | `sitemap` | `GET /robots.txt`, `/sitemap_index.xml` | `Sitemap:` directive to an index listing a plain and a gzip sitemap; a second directive points at another host (`cdn.xenon.invalid`) and must not be fetched | |
 | `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |

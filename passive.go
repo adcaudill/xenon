@@ -223,6 +223,10 @@ func (a *app) staticFile(w http.ResponseWriter, r *http.Request) {
 	case "app.js":
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write([]byte("document.documentElement.dataset.xenon = 'loaded';\n"))
+	case "js/":
+		// Apache's automatic index (scenario dir-listing-apache).
+		w.Header().Set("Content-Type", "text/html;charset=ISO-8859-1")
+		_, _ = w.Write([]byte(apacheIndex))
 	default:
 		notFound(w, r)
 	}
