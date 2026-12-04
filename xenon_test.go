@@ -320,12 +320,24 @@ func TestManifest(t *testing.T) {
 		if s.Linked != linked[s.Path] {
 			t.Errorf("%s: linked=%v but reachable by crawling=%v", s.ID, s.Linked, linked[s.Path])
 		}
-		if s.Method == "GET" {
-			if st := get(t, srv, s.Path).status; st == 404 || st == 405 {
-				t.Errorf("%s: GET %s = %d", s.ID, s.Path, st)
+		var st int
+		switch s.Method {
+		case "GET":
+			st = get(t, srv, s.Path).status
+		case "POST":
+			st = post(t, srv, s.Path, url.Values{s.Parameter: {"x"}}).status
+		default:
+			req, _ := http.NewRequest(s.Method, srv.URL+s.Path, nil)
+			resp, err := noRedirect.Do(req)
+			if err != nil {
+				t.Fatal(err)
 			}
-		} else if st := post(t, srv, s.Path, url.Values{s.Parameter: {"x"}}).status; st == 404 || st == 405 {
-			t.Errorf("%s: POST %s = %d", s.ID, s.Path, st)
+			_ = resp.Body.Close()
+			st = resp.StatusCode
+		}
+		wantStatus := s.ID != "error-page-version"
+		if (st == 404 || st == 405) == wantStatus {
+			t.Errorf("%s: %s %s = %d", s.ID, s.Method, s.Path, st)
 		}
 	}
 }

@@ -26,6 +26,15 @@ const homeBody = `
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
   <li><a href="/user?name=alice">User Directory</a></li>
   <li><a href="/lookup?host=example.com">DNS Lookup</a></li>
+  <li><a href="/blog">Blog</a></li>
+  <li><a href="/about">About</a></li>
+  <li><a href="/account">My Account</a></li>
+  <li><a href="/gallery">Gallery</a></li>
+  <li><a href="/legacy/default.aspx">Legacy Portal</a></li>
+  <li><a href="/legacy/export">Product Export (CSV)</a></li>
+  <li><a href="/api/status">API Status</a></li>
+  <li><a href="/api/profile">API: Profile</a></li>
+  <li><a href="/api/public">API: Public Catalog</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -38,6 +47,9 @@ const homeBody = `
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
   <li><a href="/safe/user?name=alice">User Directory (safe)</a></li>
   <li><a href="/safe/lookup?host=example.com">DNS Lookup (safe)</a></li>
+  <li><a href="/safe/account">My Account (safe)</a></li>
+  <li><a href="/safe/gallery">Gallery (safe)</a></li>
+  <li><a href="/safe/api/profile">API: Profile (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">

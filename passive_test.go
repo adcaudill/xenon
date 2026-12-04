@@ -1,0 +1,122 @@
+package xenon
+
+import (
+	"io"
+	"net/http"
+	"strings"
+	"testing"
+)
+
+func do(t *testing.T, method, rawURL string, hdr map[string]string) result {
+	t.Helper()
+	req, err := http.NewRequest(method, rawURL, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k, v := range hdr {
+		req.Header.Set(k, v)
+	}
+	resp, err := noRedirect.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	b, _ := io.ReadAll(resp.Body)
+	return result{status: resp.StatusCode, body: string(b), header: resp.Header}
+}
+
+func TestServerMethods(t *testing.T) {
+	srv := newServer(t)
+	r := do(t, "TRACE", srv.URL+"/", map[string]string{"X-Marker": "yw123"})
+	must(t, r, 200, "TRACE / HTTP/1.1", "X-Marker: yw123")
+
+	r = do(t, "OPTIONS", srv.URL+"/anything", nil)
+	if !strings.Contains(r.header.Get("Allow"), "PROPFIND") || r.header.Get("Public") == "" {
+		t.Errorf("OPTIONS Allow=%q Public=%q", r.header.Get("Allow"), r.header.Get("Public"))
+	}
+	must(t, do(t, "PROPFIND", srv.URL+"/", map[string]string{"Depth": "0"}), 207, "<D:multistatus")
+
+	r = get(t, srv, "/definitely-missing")
+	must(t, r, 404, "nginx/1.14.0 (Ubuntu)")
+}
+
+func TestPassiveHeaders(t *testing.T) {
+	srv := newServer(t)
+	r := get(t, srv, "/blog")
+	for _, h := range []string{"X-Pingback", "Via", "X-Backend-Server"} {
+		if r.header.Get(h) == "" {
+			t.Errorf("/blog missing %s", h)
+		}
+	}
+
+	r = get(t, srv, "/legacy/default.aspx")
+	if got := r.header.Values("X-Frame-Options"); len(got) != 2 {
+		t.Errorf("X-Frame-Options = %v, want two conflicting values", got)
+	}
+	if r.header.Get("Content-Type") != "text/html" || r.header.Get("X-AspNet-Version") == "" {
+		t.Errorf("legacy headers: %v", r.header)
+	}
+	cookies := strings.Join(r.header.Values("Set-Cookie"), "\n")
+	if !strings.Contains(cookies, "BIGipServerpool_xenon_web=1677787402.20480.0000") ||
+		!strings.Contains(cookies, "SameSite=None") || strings.Contains(cookies, "Secure") {
+		t.Errorf("legacy cookies: %s", cookies)
+	}
+
+	if get(t, srv, "/api/status").header.Get("X-Runtime") == "" {
+		t.Error("missing X-Runtime")
+	}
+	if ct, ok := get(t, srv, "/legacy/export").header["Content-Type"]; ok {
+		t.Errorf("export has Content-Type %v", ct)
+	}
+	must(t, get(t, srv, "/about"), 200, "10.0.4.12")
+}
+
+func TestCORSAndCache(t *testing.T) {
+	srv := newServer(t)
+	evil := "https://evil.example.net"
+	r := do(t, "GET", srv.URL+"/api/profile", map[string]string{"Origin": evil})
+	if r.header.Get("Access-Control-Allow-Origin") != evil || r.header.Get("Access-Control-Allow-Credentials") != "true" {
+		t.Errorf("vulnerable CORS: %v", r.header)
+	}
+	r = do(t, "GET", srv.URL+"/safe/api/profile", map[string]string{"Origin": evil})
+	if r.header.Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("safe CORS allowed %q", r.header.Get("Access-Control-Allow-Origin"))
+	}
+	if get(t, srv, "/api/public").header.Get("Access-Control-Allow-Origin") != "*" {
+		t.Error("public API should allow *")
+	}
+
+	r = get(t, srv, "/account")
+	if !strings.Contains(r.header.Get("Cache-Control"), "public") || r.header.Get("Set-Cookie") == "" {
+		t.Errorf("account: %v", r.header)
+	}
+	if get(t, srv, "/safe/account").header.Get("Cache-Control") != "no-store" {
+		t.Error("safe account must be no-store")
+	}
+}
+
+func TestGallery(t *testing.T) {
+	srv := newServer(t)
+	host := strings.TrimPrefix(srv.URL, "http://")
+	must(t, get(t, srv, "/gallery"), 200, `src="http://`+host+`/static/app.js"`, "jquery/1.12.4")
+	r := get(t, srv, "/safe/gallery")
+	must(t, r, 200, `integrity="sha384-`)
+	mustNot(t, r, `src="http://`)
+	must(t, get(t, srv, "/static/app.js"), 200, "xenon")
+	must(t, get(t, srv, "/static/nope.js"), 404)
+}
+
+func TestMoreFiles(t *testing.T) {
+	srv := newServer(t)
+	for path, want := range map[string]string{
+		"/.hg/requires":    "revlogv1",
+		"/nginx_status":    "Active connections:",
+		"/crossdomain.xml": `domain="*"`,
+		"/WS_FTP.LOG":      "2003.02.03 13:26 B",
+		"/readme.html":     "Version 4.9.8",
+		"/elmah.axd":       "Error Log for",
+		"/trace.axd":       "Application Trace",
+	} {
+		must(t, get(t, srv, path), 200, want)
+	}
+}
