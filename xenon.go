@@ -140,8 +140,15 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/staging/{$}", a.staging(true))
 	mux.HandleFunc("GET /safe/staging/orders", a.safeStagingOrders)
 
-	// Everything else gets an nginx-style 404 page.
-	mux.HandleFunc("/", notFound)
+	mux.HandleFunc("GET /legacy/default.aspx.bak", a.legacySourceBackup)
+	mux.HandleFunc("GET /legacy.zip", a.legacyZip)
+	mux.HandleFunc("GET /backup.sql", a.sqlBackup)
+	mux.HandleFunc("GET /about.old", a.aboutOld)
+	mux.HandleFunc("GET /safe/docs/", a.safeDocs)
+
+	// Everything else gets an nginx-style 404 page (except copies of
+	// /safe/report.php, which are "executed").
+	mux.HandleFunc("/", a.fallback)
 
 	return a.server(mux)
 }
