@@ -1,8 +1,10 @@
 package xenon
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
+	"sync"
 )
 
 // Application-specific scenarios: Tomcat, Struts, Jira, ASP.NET, Telerik,
@@ -22,8 +24,16 @@ wish to modify this restriction, you'll need to edit the Host Manager's context.
 <p>If you have not changed any configuration files, please examine the file <tt>conf/tomcat-users.xml</tt>.</p>
 </body></html>`
 
-// tomcatManager asks for credentials (scenario tomcat-manager).
-func (a *app) tomcatManager(w http.ResponseWriter, _ *http.Request) {
+// tomcatManager asks for credentials (scenario tomcat-manager), and accepts
+// the example password (scenario tomcat-manager-password).
+func (a *app) tomcatManager(w http.ResponseWriter, r *http.Request) {
+	if a.managerLogin(r) {
+		w.Header().Set("Content-Type", "text/html;charset=utf-8")
+		_, _ = w.Write([]byte(`<html><head><title>/manager</title></head><body>
+<table><tr><td><font size="+2">Tomcat Web Application Manager</font></td></tr></table>
+<p>Applications: /, /reports, /manager (simulated)</p></body></html>`))
+		return
+	}
 	w.Header().Set("WWW-Authenticate", `Basic realm="Tomcat Manager Application"`)
 	w.Header().Set("Content-Type", "text/html;charset=utf-8")
 	w.WriteHeader(http.StatusUnauthorized)
@@ -170,4 +180,58 @@ func (a *app) wpHello(w http.ResponseWriter, _ *http.Request) {
 	_, _ = w.Write([]byte("<br />\n<b>Fatal error</b>:  Uncaught Error: Call to undefined function add_action() in " +
 		"<b>/var/www/xenon/blog/wp-content/plugins/hello.php</b>:69\nStack trace:\n#0 {main}\n  thrown in " +
 		"<b>/var/www/xenon/blog/wp-content/plugins/hello.php</b> on line <b>69</b><br />\n"))
+}
+
+// knownMethods are the verbs xenon's front end handles itself.
+var knownMethods = map[string]bool{
+	http.MethodGet: true, http.MethodHead: true, http.MethodPost: true, http.MethodPut: true,
+	http.MethodDelete: true, http.MethodPatch: true, http.MethodOptions: true, http.MethodTrace: true,
+	"PROPFIND": true, "DEBUG": true,
+}
+
+// tomcatVersion is the Tomcat behind the front end (scenario
+// tomcat-version-probes); its normal 404s are custom, so only other errors
+// show it.
+const tomcatVersion = "9.0.31"
+
+func tomcatError(w http.ResponseWriter, status int, title, description string) {
+	w.Header().Set("Content-Type", "text/html;charset=utf-8")
+	w.Header().Set("Content-Language", "en")
+	w.WriteHeader(status)
+	_, _ = fmt.Fprintf(w, `<!doctype html><html lang="en"><head><title>HTTP Status %[1]d – %[2]s</title></head><body>`+
+		`<h1>HTTP Status %[1]d – %[2]s</h1><hr class="line" /><p><b>Type</b> Status Report</p>`+
+		`<p><b>Description</b> %[3]s</p><hr class="line" /><h3>Apache Tomcat/%[4]s</h3></body></html>`,
+		status, title, description, tomcatVersion)
+}
+
+// Manager accounts, as in tomcat-users.xml (scenario
+// tomcat-manager-password): the documentation's example password.
+var managerUsers = map[string]string{"tomcat": "s3cret"}
+
+// lockout mimics Tomcat's LockOutRealm: five failures lock a user (for five
+// minutes in Tomcat; for the life of the server here), and a success resets
+// the count.
+type lockout struct {
+	mu       sync.Mutex
+	failures map[string]int
+}
+
+// managerLogin returns whether the request carries valid credentials.
+func (a *app) managerLogin(r *http.Request) bool {
+	user, pass, ok := r.BasicAuth()
+	if !ok {
+		return false
+	}
+	l := &a.managerLock
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.failures[user] >= 5 {
+		return false
+	}
+	if want, exists := managerUsers[user]; exists && pass == want {
+		l.failures[user] = 0
+		return true
+	}
+	l.failures[user]++
+	return false
 }

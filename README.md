@@ -55,6 +55,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
 | `backup-source`, `backup-copy`, `backup-archive`, `backup-sql-dump` | `/legacy/default.aspx.bak`, `/about.old`, `/legacy.zip`, `/backup.sql` | Backups: ASP.NET source with a (fake) connection string, an older copy of a page, a zip of `/legacy/`, a mysqldump (not linked) | `/safe/report.php.bak` (copies "executed" as the page), `/safe/docs/` (soft 404 echoing the path) |
 | `tomcat-manager` | `GET /manager/html` | Tomcat Manager login (401) reachable remotely | `/host-manager/html` (403: remote access refused) |
+| `tomcat-manager-password` | `GET /manager/html` | The Manager accepts `tomcat` / `s3cret`; five failures lock a user, like Tomcat's LockOutRealm | |
+| `tomcat-version-probes` | unknown verbs, `Accept: application/pkcs8` | Tomcat 9.0.31's default 501 and 406 pages | |
 | `struts-sample` | `GET /struts2-showcase/showcase.action` | Struts 2 showcase deployed | |
 | `jira-detected`, `jira-signup` | `GET /jira/secure/Dashboard.jspa`, `/jira/secure/Signup!default.jspa` | Jira 7.13.0 with public sign-up | |
 | `aspnet-debug`, `aspnet-handlers` | `DEBUG /legacy/default.aspx`, `/legacy/*.rem` | ASP.NET debugging enabled; .NET Remoting handlers mapped | |

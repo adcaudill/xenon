@@ -36,6 +36,17 @@ func (a *app) server(next http.Handler) http.Handler {
 				w.Header().Set("Content-Location", "http://"+internalAddr+"/index.html")
 			}
 		}
+		// Behind the nginx front end, a Tomcat answers requests nginx passes
+		// through unchanged: unknown verbs and unsatisfiable Accept headers
+		// get Tomcat's default error pages (scenario tomcat-version-probes).
+		if !knownMethods[r.Method] {
+			tomcatError(w, http.StatusNotImplemented, "Not Implemented", "The server does not support the functionality required to fulfill the request.")
+			return
+		}
+		if r.Header.Get("Accept") == "application/pkcs8" {
+			tomcatError(w, http.StatusNotAcceptable, "Not Acceptable", "The target resource does not have a current representation that would be acceptable to the user agent.")
+			return
+		}
 		switch r.Method {
 		case http.MethodTrace:
 			dump, err := httputil.DumpRequest(r, true)
