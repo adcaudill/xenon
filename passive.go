@@ -260,6 +260,9 @@ func (a *app) wiki(w http.ResponseWriter, _ *http.Request) {
 // reports is a Java application whose missing pages show Apache Tomcat's
 // default error page (scenario software-tomcat-error-page).
 func (a *app) reports(w http.ResponseWriter, r *http.Request) {
+	if a.uploadedJSP(w, r) {
+		return
+	}
 	w.Header().Set("Content-Type", "text/html;charset=utf-8")
 	w.Header().Set("Content-Language", "en")
 	w.WriteHeader(http.StatusNotFound)

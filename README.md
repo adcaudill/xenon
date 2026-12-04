@@ -57,6 +57,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `tomcat-manager` | `GET /manager/html` | Tomcat Manager login (401) reachable remotely | `/host-manager/html` (403: remote access refused) |
 | `tomcat-manager-password` | `GET /manager/html` | The Manager accepts `tomcat` / `s3cret`; five failures lock a user, like Tomcat's LockOutRealm | |
 | `tomcat-version-probes` | unknown verbs, `Accept: application/pkcs8` | Tomcat 9.0.31's default 501 and 406 pages | |
+| `tomcat-put-rce` | `PUT /reports/<name>.jsp/` | Tomcat stores the JSP and "runs" a scanner's print-a-reversed-string probe (CVE-2017-12617) | `/safe/reports/` (read-only, 403) |
+| `tomcat-cgi-rce` | `GET /reports/cgi-bin/hello.bat?&ver` | Batch CGI prints a Windows version, as if `ver` ran (CVE-2019-0232) | `/safe/reports/cgi-bin/hello.bat` |
+| `php-fpm-cve-2019-11043` | `GET /forum/index.php/PHP%0A...?<1765-1775 bytes>` | nginx + PHP-FPM 502 at the crash lengths (CVE-2019-11043) | `/safe/forum/index.php` |
 | `struts-sample` | `GET /struts2-showcase/showcase.action` | Struts 2 showcase deployed | |
 | `jira-detected`, `jira-signup` | `GET /jira/secure/Dashboard.jspa`, `/jira/secure/Signup!default.jspa` | Jira 7.13.0 with public sign-up | |
 | `aspnet-debug`, `aspnet-handlers` | `DEBUG /legacy/default.aspx`, `/legacy/*.rem` | ASP.NET debugging enabled; .NET Remoting handlers mapped | |

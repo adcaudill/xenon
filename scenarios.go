@@ -503,6 +503,38 @@ var scenarios = []Scenario{
 			"reach Tomcat 9.0.31's default error pages.",
 	},
 	{
+		ID: "tomcat-put-rce", Title: "Tomcat JSP upload via PUT (CVE-2017-12617)", Class: "rce", CWE: 434,
+		Method: "PUT", Path: "/reports/", Vulnerable: true, Twin: "tomcat-put-rce-safe",
+		Description: "The /reports/ Tomcat application stores PUT bodies whose name ends in \".jsp/\" and serves " +
+			"them as JSP; only a scanner's print-a-reversed-string probe is \"run\".",
+	},
+	{
+		ID: "tomcat-put-rce-safe", Title: "Read-only Tomcat DefaultServlet", Class: "rce", CWE: 434,
+		Method: "PUT", Path: "/safe/reports/", Twin: "tomcat-put-rce",
+		Description: "The /safe/reports/ Tomcat application refuses PUT (403).",
+	},
+	{
+		ID: "tomcat-cgi-rce", Title: "Tomcat CGI command injection (CVE-2019-0232)", Class: "rce", CWE: 78,
+		Method: "GET", Path: "/reports/cgi-bin/hello.bat", Vulnerable: true, Twin: "tomcat-cgi-rce-safe",
+		Description: "A batch CGI script that, given \"?&ver\", prints a Windows version as if ver ran (nothing is run).",
+	},
+	{
+		ID: "tomcat-cgi-rce-safe", Title: "Tomcat CGI without command line arguments", Class: "rce", CWE: 78,
+		Method: "GET", Path: "/safe/reports/cgi-bin/hello.bat", Twin: "tomcat-cgi-rce",
+		Description: "The same script with enableCmdLineArguments=false.",
+	},
+	{
+		ID: "php-fpm-cve-2019-11043", Title: "PHP-FPM remote code execution (CVE-2019-11043)", Class: "rce", CWE: 787,
+		Method: "GET", Path: "/forum/index.php", Vulnerable: true, Linked: true, Twin: "php-fpm-cve-2019-11043-safe",
+		Description: "nginx/1.16.1 with PHP/7.3.10: with a newline in PATH_INFO, query strings of 1765-1775 bytes " +
+			"return 502, as when the PoC crashes a PHP-FPM worker.",
+	},
+	{
+		ID: "php-fpm-cve-2019-11043-safe", Title: "Patched PHP-FPM", Class: "rce", CWE: 787,
+		Method: "GET", Path: "/safe/forum/index.php", Linked: true, Twin: "php-fpm-cve-2019-11043",
+		Description: "The same page on a patched PHP-FPM: no query string length fails.",
+	},
+	{
 		ID: "struts-sample", Title: "Struts 2 showcase deployed", Class: "apps", CWE: 1295,
 		Method: "GET", Path: "/struts2-showcase/showcase.action", Vulnerable: true,
 		Description: "The Struts 2 sample application is deployed.",
