@@ -80,7 +80,21 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/reset", a.resetForm(true))
 	mux.HandleFunc("POST /safe/reset", a.safeResetPost)
 
+	mux.HandleFunc("GET /card", a.card)
+	mux.HandleFunc("GET /safe/card", a.safeCard)
+	mux.HandleFunc("GET /welcome", a.welcome)
+	mux.HandleFunc("GET /safe/welcome", a.safeWelcome)
+
+	mux.HandleFunc("GET /user", a.user)
+	mux.HandleFunc("GET /safe/user", a.safeUser)
+	mux.HandleFunc("GET /track", a.track)
+	mux.HandleFunc("GET /safe/track", a.safeTrack)
+	mux.HandleFunc("GET /lookup", a.lookup)
+	mux.HandleFunc("GET /safe/lookup", a.safeLookup)
+
 	mux.HandleFunc("GET /phpinfo.php", a.phpinfo)
+	mux.HandleFunc("GET /.git/config", plainText(gitConfig))
+	mux.HandleFunc("GET /.env", plainText(dotEnv))
 
 	return mux
 }

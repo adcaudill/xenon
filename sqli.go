@@ -60,7 +60,9 @@ func mysqlNear(fromQuote string) string {
 func (a *app) searchPost(w http.ResponseWriter, r *http.Request) {
 	q := r.PostFormValue("query")
 	var msg string
-	if i := strings.IndexByte(q, '\''); i >= 0 {
+	// Inside '%...%' a doubled quote is an escaped quote; only an unbalanced
+	// quote breaks the statement, as with a real database.
+	if i := strings.IndexByte(q, '\''); i >= 0 && strings.Count(q, "'")%2 == 1 {
 		msg = alertError("MySQL Error:", "You have an error in your SQL syntax; check the manual that corresponds to "+
 			"your MySQL server version for the right syntax to use near '"+mysqlNear(q[i+1:])+"%'' at line 1")
 	} else {

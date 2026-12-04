@@ -10,6 +10,7 @@ import (
 
 // Simulated accounts: username -> password.
 var accounts = map[string]string{
+	"admin":             "admin123",
 	"admin@example.com": "admin",
 	"test@example.com":  "test",
 }

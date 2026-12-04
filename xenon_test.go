@@ -116,7 +116,9 @@ func TestSearch(t *testing.T) {
 	srv := newServer(t)
 	must(t, get(t, srv, "/search"), 200, `<form method="post" action="/search">`)
 	must(t, post(t, srv, "/search", url.Values{"query": {"x' OR 1=1"}}), 200, mysqlSyntax, "near ' OR 1=1%'' at line 1")
-	r := post(t, srv, "/search", url.Values{"query": {"plain"}})
+	r := post(t, srv, "/search", url.Values{"query": {"it''s"}})
+	mustNot(t, r, mysqlSyntax)
+	r = post(t, srv, "/search", url.Values{"query": {"plain"}})
 	must(t, r, 200, "User Error")
 	mustNot(t, r, mysqlSyntax)
 
@@ -274,7 +276,7 @@ func TestPhpinfo(t *testing.T) {
 	}
 }
 
-var hrefRe = regexp.MustCompile(`href="([^"]+)"`)
+var hrefRe = regexp.MustCompile(`(?:href|src)="([^"]+)"`)
 
 func TestManifest(t *testing.T) {
 	srv := newServer(t)

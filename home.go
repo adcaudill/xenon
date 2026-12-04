@@ -22,6 +22,10 @@ const homeBody = `
   <li><a href="/product?id=1">Product Catalog</a></li>
   <li><a href="/greet?name=guest">Greeting Page</a></li>
   <li><a href="/ping">Ping Page</a></li>
+  <li><a href="/card?color=blue">Profile Card</a></li>
+  <li><a href="/welcome?ref=home">Welcome Page</a></li>
+  <li><a href="/user?name=alice">User Directory</a></li>
+  <li><a href="/lookup?host=example.com">DNS Lookup</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -30,7 +34,13 @@ const homeBody = `
   <li><a href="/safe/product?id=1">Product Catalog (safe)</a></li>
   <li><a href="/safe/greet?name=guest">Greeting Page (safe)</a></li>
   <li><a href="/safe/ping">Ping Page (safe)</a></li>
+  <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
+  <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
+  <li><a href="/safe/user?name=alice">User Directory (safe)</a></li>
+  <li><a href="/safe/lookup?host=example.com">DNS Lookup (safe)</a></li>
 </ul>
+<img src="/track?ref=home" alt="" width="1" height="1">
+<img src="/safe/track?ref=home" alt="" width="1" height="1">
 `
 
 // home renders the index and sets cookies covering combinations of security

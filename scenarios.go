@@ -95,7 +95,7 @@ var scenarios = []Scenario{
 		ID: "user-enum-login-timing", Title: "Login timing side-channel", Class: "user-enum", CWE: 208,
 		Method: "POST", Path: "/login", Parameter: "username", In: "body-form", Vulnerable: true,
 		Twin: "user-enum-login-safe", Linked: true,
-		Description: "Known usernames (admin@example.com, test@example.com) take measurably longer to " +
+		Description: "Known usernames (admin, admin@example.com, test@example.com) take measurably longer to " +
 			"reject. Successful login sets a session cookie without the Secure flag.",
 	},
 	{
@@ -115,6 +115,81 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/reset", Parameter: "username", In: "body-form",
 		Twin: "user-enum-reset", Linked: true,
 		Description: "Every request gets the same message with the same timing.",
+	},
+	{
+		ID: "xss-reflected-attr", Title: "Reflected XSS (attribute context)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/card", Parameter: "color", In: "query", Vulnerable: true,
+		Twin: "xss-reflected-attr-safe", Linked: true,
+		Description: "The color is reflected into a double-quoted attribute with < > & encoded but not quotes, " +
+			"so a double quote breaks out of the attribute. Script-blocking CSP.",
+	},
+	{
+		ID: "xss-reflected-attr-safe", Title: "Attribute with full HTML encoding", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/card", Parameter: "color", In: "query",
+		Twin: "xss-reflected-attr", Linked: true,
+		Description: "The attribute value is fully HTML-encoded.",
+	},
+	{
+		ID: "xss-reflected-script", Title: "Reflected XSS (script block)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/welcome", Parameter: "ref", In: "query", Vulnerable: true,
+		Twin: "xss-reflected-script-safe", Linked: true,
+		Description: "The ref is placed in a JavaScript string with quotes backslash-escaped, but </script> " +
+			"is not encoded, so the script block can be closed and HTML injected. Script-blocking CSP.",
+	},
+	{
+		ID: "xss-reflected-script-safe", Title: "Script block with full JavaScript escaping", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/welcome", Parameter: "ref", In: "query",
+		Twin: "xss-reflected-script", Linked: true,
+		Description: "The value is escaped with \\xNN sequences for quotes, angle brackets, and ampersands.",
+	},
+	{
+		ID: "sqli-blind-user", Title: "Blind SQL injection (boolean, string context)", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/user", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "sqli-blind-user-safe", Linked: true,
+		Description: "SELECT ... WHERE username = '<name>'. Errors are swallowed and render 'No such user', so " +
+			"only boolean ('alice' AND '1'='1 vs '1'='2) and time-based (SLEEP) techniques work.",
+	},
+	{
+		ID: "sqli-blind-user-safe", Title: "User lookup with parameterized query", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/user", Parameter: "name", In: "query",
+		Twin: "sqli-blind-user", Linked: true,
+		Description: "The name is matched literally.",
+	},
+	{
+		ID: "sqli-time-track", Title: "Blind SQL injection (time-based only)", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/track", Parameter: "ref", In: "query", Vulnerable: true,
+		Twin: "sqli-time-track-safe", Linked: true,
+		Description: "A tracking pixel: INSERT INTO visits (ref) VALUES ('<ref>'). The response never changes; " +
+			"syntactically valid SLEEP() payloads (e.g. home' AND SLEEP(n) AND '1'='1) delay it.",
+	},
+	{
+		ID: "sqli-time-track-safe", Title: "Tracking pixel without SQL", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/track", Parameter: "ref", In: "query",
+		Twin: "sqli-time-track", Linked: true,
+		Description: "Never delays.",
+	},
+	{
+		ID: "cmdi-blind-lookup", Title: "Blind OS command injection", Class: "cmdi", CWE: 78,
+		Method: "GET", Path: "/lookup", Parameter: "host", In: "query", Vulnerable: true,
+		Twin: "cmdi-blind-lookup-safe", Linked: true,
+		Description: "nslookup <host> >/dev/null: output is discarded, so only time-based payloads (sleep n) " +
+			"are observable.",
+	},
+	{
+		ID: "cmdi-blind-lookup-safe", Title: "Lookup with host validation", Class: "cmdi", CWE: 78,
+		Method: "GET", Path: "/safe/lookup", Parameter: "host", In: "query",
+		Twin: "cmdi-blind-lookup", Linked: true,
+		Description: "Only valid host names and IPv4 addresses are accepted; nothing is executed.",
+	},
+	{
+		ID: "git-config-exposed", Title: "Git repository metadata exposed", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/.git/config", Vulnerable: true,
+		Description: "/.git/config is served (not linked), revealing the repository remote.",
+	},
+	{
+		ID: "env-exposed", Title: "Environment file exposed", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/.env", Vulnerable: true,
+		Description: "/.env is served (not linked) with fake database credentials and application key.",
 	},
 	{
 		ID: "phpinfo", Title: "phpinfo() page exposed", Class: "info-disclosure", CWE: 200,

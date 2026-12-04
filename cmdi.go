@@ -214,7 +214,7 @@ func (a *app) runCommand(r *http.Request, cmd string) string {
 	case name == "ls":
 		return listing(fields[1:])
 	case name == "echo":
-		return unquote(strings.TrimSpace(strings.TrimPrefix(cmd, "echo")))
+		return strings.Join(shellWords(strings.TrimSpace(strings.TrimPrefix(cmd, "echo"))), " ")
 	case name == "sleep" && len(fields) == 2:
 		if secs, err := strconv.ParseFloat(fields[1], 64); err == nil {
 			a.sleep(r.Context(), time.Duration(secs*float64(time.Second)))
@@ -243,9 +243,38 @@ func listing(args []string) string {
 	return homeListing
 }
 
-func unquote(s string) string {
-	if len(s) >= 2 && (s[0] == '"' || s[0] == '\'') && s[len(s)-1] == s[0] {
-		return s[1 : len(s)-1]
+// shellWords splits s like a POSIX shell: whitespace separates words, and
+// single/double quotes group text and are removed, so 'ab'"cd"ef is abcdef.
+func shellWords(s string) []string {
+	var (
+		words  []string
+		cur    strings.Builder
+		quote  rune
+		inWord bool
+	)
+	for _, r := range s {
+		switch {
+		case quote != 0:
+			if r == quote {
+				quote = 0
+			} else {
+				cur.WriteRune(r)
+			}
+		case r == '\'' || r == '"':
+			quote, inWord = r, true
+		case r == ' ' || r == '\t':
+			if inWord {
+				words = append(words, cur.String())
+				cur.Reset()
+				inWord = false
+			}
+		default:
+			cur.WriteRune(r)
+			inWord = true
+		}
 	}
-	return s
+	if inWord {
+		words = append(words, cur.String())
+	}
+	return words
 }
