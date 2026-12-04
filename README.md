@@ -54,6 +54,18 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
 
+### Software version scenarios
+
+| ID | Path | Detected version |
+|----|------|------------------|
+| `software-wordpress` | `GET /blog`, `/readme.html` | WordPress 4.9.8 (generator tag, readme) |
+| `software-unsupported-banner` | `GET /wiki` | `Server: Apache/2.2.34 (Unix) PHP/5.6.40` |
+| `software-tomcat-error-page` | `GET /reports/*` | Apache Tomcat 8.5.32 default 404 page |
+| `software-phpinfo-php` | `GET /phpinfo.php` | `X-Powered-By: PHP/5.0.4` |
+| `software-nginx-error-page` | unknown paths | `nginx/1.14.0 (Ubuntu)` default 404 page (distribution banner) |
+
+The legacy ASP.NET page reports ASP.NET 4.0.30319 and MVC 5.2, which are current, as negative cases.
+
 All XSS scenarios send a Content-Security-Policy that blocks scripts.
 
 Known accounts: `admin` / `admin123`, `admin@example.com` / `admin`, and `test@example.com` / `test`. User directory entries (`/user`): `alice`, `bob`.

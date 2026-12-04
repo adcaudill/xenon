@@ -120,3 +120,12 @@ func TestMoreFiles(t *testing.T) {
 		must(t, get(t, srv, path), 200, want)
 	}
 }
+
+func TestSoftwareBanners(t *testing.T) {
+	srv := newServer(t)
+	if s := get(t, srv, "/wiki").header.Get("Server"); s != "Apache/2.2.34 (Unix) PHP/5.6.40" {
+		t.Errorf("wiki Server = %q", s)
+	}
+	must(t, get(t, srv, "/reports/q3"), 404, "Apache Tomcat/8.5.32")
+	must(t, get(t, srv, "/blog"), 200, `content="WordPress 4.9.8"`)
+}

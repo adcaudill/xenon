@@ -31,6 +31,7 @@ const homeBody = `
   <li><a href="/account">My Account</a></li>
   <li><a href="/gallery">Gallery</a></li>
   <li><a href="/legacy/default.aspx">Legacy Portal</a></li>
+  <li><a href="/wiki">Internal Wiki</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
   <li><a href="/api/status">API Status</a></li>
   <li><a href="/api/profile">API: Profile</a></li>

@@ -335,7 +335,8 @@ func TestManifest(t *testing.T) {
 			_ = resp.Body.Close()
 			st = resp.StatusCode
 		}
-		wantStatus := s.ID != "error-page-version"
+		notFound := map[string]bool{"error-page-version": true, "software-nginx-error-page": true, "software-tomcat-error-page": true}
+		wantStatus := !notFound[s.ID]
 		if (st == 404 || st == 405) == wantStatus {
 			t.Errorf("%s: %s %s = %d", s.ID, s.Method, s.Path, st)
 		}
