@@ -491,6 +491,18 @@ var scenarios = []Scenario{
 		Description: "The Host Manager refuses remote access (403); its page also mentions tomcat-users.xml.",
 	},
 	{
+		ID: "tomcat-manager-password", Title: "Tomcat Manager example password", Class: "apps", CWE: 1392,
+		Method: "GET", Path: "/manager/html", Vulnerable: true,
+		Description: "The Manager accepts tomcat / s3cret, the example in Tomcat's documentation. Like Tomcat's " +
+			"LockOutRealm, five failed logins lock a user.",
+	},
+	{
+		ID: "tomcat-version-probes", Title: "Tomcat version on other error pages", Class: "software", CWE: 1104,
+		Method: "YAWAST", Path: "/", Vulnerable: true, Linked: true,
+		Description: "Normal 404s are custom, but unknown verbs (501) and an unsatisfiable Accept header (406) " +
+			"reach Tomcat 9.0.31's default error pages.",
+	},
+	{
 		ID: "struts-sample", Title: "Struts 2 showcase deployed", Class: "apps", CWE: 1295,
 		Method: "GET", Path: "/struts2-showcase/showcase.action", Vulnerable: true,
 		Description: "The Struts 2 sample application is deployed.",

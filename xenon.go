@@ -43,12 +43,14 @@ func (o *Options) defaults() {
 
 type app struct {
 	opts Options
+	// managerLock tracks failed Tomcat Manager logins per user.
+	managerLock lockout
 }
 
 // New returns the xenon HTTP handler.
 func New(opts Options) http.Handler {
 	opts.defaults()
-	a := &app{opts: opts}
+	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{$}", a.home)
