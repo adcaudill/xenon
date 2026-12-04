@@ -51,7 +51,7 @@ func (a *app) safeGoRedirect(w http.ResponseWriter, r *http.Request) {
 	if !strings.HasPrefix(target, "/") || strings.HasPrefix(target, "//") || strings.HasPrefix(target, `/\`) {
 		target = "/"
 	}
-	http.Redirect(w, r, target, http.StatusFound)
+	http.Redirect(w, r, target, http.StatusFound) //nolint:gosec // validated above: same-site paths only
 }
 
 // domWelcomeScript greets the visitor by the name in the URL fragment,
