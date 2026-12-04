@@ -145,6 +145,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /backup.sql", a.sqlBackup)
 	mux.HandleFunc("GET /about.old", a.aboutOld)
 	mux.HandleFunc("GET /safe/docs/", a.safeDocs)
+	mux.HandleFunc("GET /uploads/", a.uploads)
+	mux.HandleFunc("GET /old/{$}", a.oldSite)
+	mux.HandleFunc("GET /safe/assets/", a.safeAssets)
+	mux.HandleFunc("GET /debug.log", plainText(debugLog))
 
 	// Everything else gets an nginx-style 404 page (except copies of
 	// /safe/report.php, which are "executed").

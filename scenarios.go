@@ -474,6 +474,31 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/backup.sql", Vulnerable: true,
 		Description: "A mysqldump of a users table (fake data).",
 	},
+	{
+		ID: "wordlist-file", Title: "Log file in the web root", Class: "discovery", CWE: 538,
+		Method: "GET", Path: "/debug.log", Vulnerable: true,
+		Description: "An application debug log (fake entries) that nothing links to; common-file wordlists find it.",
+	},
+	{
+		ID: "wordlist-dir", Title: "Old site in an unlinked directory", Class: "discovery", CWE: 538,
+		Method: "GET", Path: "/old/", Vulnerable: true,
+		Description: "The previous site, in /old/, which nothing links to; common-directory wordlists find it.",
+	},
+	{
+		ID: "dir-listing-nginx", Title: "Directory listing (nginx autoindex)", Class: "dir-listing", CWE: 548,
+		Method: "GET", Path: "/uploads/", Vulnerable: true,
+		Description: "/uploads/ is an nginx autoindex listing that nothing links to; a directory wordlist finds it.",
+	},
+	{
+		ID: "dir-listing-apache", Title: "Directory listing (Apache)", Class: "dir-listing", CWE: 548,
+		Method: "GET", Path: "/static/js/", Vulnerable: true, Twin: "dir-listing-safe",
+		Description: "The directory of the blog's linked script is an Apache index listing.",
+	},
+	{
+		ID: "dir-listing-safe", Title: "Directory with listings disabled", Class: "dir-listing", CWE: 548,
+		Method: "GET", Path: "/safe/assets/", Twin: "dir-listing-apache",
+		Description: "/safe/assets/ returns 403; its linked readme mentions \"Index of\" pages in prose.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
