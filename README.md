@@ -68,6 +68,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `software-wordpress` | `GET /blog`, `/readme.html` | WordPress 4.9.8 (generator tag, readme) |
 | `software-unsupported-banner` | `GET /wiki` | `Server: Apache/2.2.34 (Unix) PHP/5.6.40` |
 | `software-tomcat-error-page` | `GET /reports/*` | Apache Tomcat 8.5.32 default 404 page |
+| `software-apache-modules` | `GET /tools` | `Apache/2.4.41 (Unix) OpenSSL/1.1.1d mod_perl/2.0.11 Perl/v5.30.0 mod_wsgi/4.6.8 Python/3.8` (OpenSSL, Perl, and Python end-of-life) |
 | `software-phpinfo-php` | `GET /phpinfo.php` | `X-Powered-By: PHP/5.0.4` |
 | `software-nginx-error-page` | unknown paths | `nginx/1.14.0 (Ubuntu)` default 404 page (distribution banner) |
 

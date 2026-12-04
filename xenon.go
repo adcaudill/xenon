@@ -147,6 +147,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/docs/", a.safeDocs)
 	mux.HandleFunc("GET /uploads/", a.uploads)
 	mux.HandleFunc("GET /old/{$}", a.oldSite)
+	mux.HandleFunc("GET /tools", a.tools)
 	mux.HandleFunc("GET /safe/assets/", a.safeAssets)
 	mux.HandleFunc("GET /debug.log", plainText(debugLog))
 	mux.HandleFunc("GET /release-notes-internal.html", a.releaseNotes)

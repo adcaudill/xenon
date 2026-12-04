@@ -39,6 +39,7 @@ const homeBody = `
   <li><a href="/api/status">API Status</a></li>
   <li><a href="/api/profile">API: Profile</a></li>
   <li><a href="/api/public">API: Public Catalog</a></li>
+  <li><a href="/tools">Internal Tools</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
