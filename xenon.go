@@ -111,6 +111,11 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/gallery", a.safeGallery)
 	mux.HandleFunc("GET /static/", a.staticFile)
 	mux.HandleFunc("GET /wiki", a.wiki)
+	mux.HandleFunc("GET /legacy/report.aspx", a.legacyReport)
+	mux.HandleFunc("GET /api/orders", a.apiOrders)
+	mux.HandleFunc("GET /safe/api/orders", a.safeAPIOrders)
+	mux.HandleFunc("GET /calendar", a.calendar)
+	mux.HandleFunc("GET /safe/calendar", a.safeCalendar)
 	mux.HandleFunc("GET /reports/", a.reports)
 
 	mux.HandleFunc("GET /.hg/requires", plainText(hgRequires))
