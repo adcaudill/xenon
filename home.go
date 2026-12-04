@@ -1,0 +1,67 @@
+package xenon
+
+import (
+	"net/http"
+)
+
+const homeBody = `
+<h1>Xenon Vulnerability Simulation Service</h1>
+<p>
+  Welcome to <strong>Xenon</strong>, a test service designed to simulate vulnerabilities in a safe and
+  controlled environment. This application is used for testing security scanners and tools with
+  realistic, but non-exploitable, responses.
+</p>
+<div class="notice">
+  <strong>Notice:</strong> All vulnerabilities in this service are simulated. No real security risks
+  exist, and no sensitive data is present.
+</div>
+<h2>Explore Xenon</h2>
+<ul class="links">
+  <li><a href="/login">Login Page</a></li>
+  <li><a href="/search">Search Page</a></li>
+  <li><a href="/product?id=1">Product Catalog</a></li>
+  <li><a href="/greet?name=guest">Greeting Page</a></li>
+  <li><a href="/ping">Ping Page</a></li>
+</ul>
+<h2>Safe Counterparts</h2>
+<ul class="links">
+  <li><a href="/safe/login">Login Page (safe)</a></li>
+  <li><a href="/safe/search">Search Page (safe)</a></li>
+  <li><a href="/safe/product?id=1">Product Catalog (safe)</a></li>
+  <li><a href="/safe/greet?name=guest">Greeting Page (safe)</a></li>
+  <li><a href="/safe/ping">Ping Page (safe)</a></li>
+</ul>
+`
+
+// home renders the index and sets cookies covering combinations of security
+// attributes (scenario cookie-flags).
+func (a *app) home(w http.ResponseWriter, _ *http.Request) {
+	for _, c := range demoCookies() {
+		http.SetCookie(w, c)
+	}
+	render(w, http.StatusOK, "Xenon Vulnerability Simulation Service", homeBody)
+}
+
+//nolint:gosec // insecure cookie attributes are the point of this scenario
+func demoCookies() []*http.Cookie {
+	strong := func(name, value string, ss http.SameSite) *http.Cookie {
+		return &http.Cookie{Name: name, Value: value, Path: "/", Secure: true, HttpOnly: true, SameSite: ss}
+	}
+	expiring := strong("expiring_cookie", "expiring_value", http.SameSiteLaxMode)
+	expiring.MaxAge = 3600
+	domain := strong("domain_cookie", "domain_value", http.SameSiteLaxMode)
+	domain.Domain = "xenon.example.com"
+
+	return []*http.Cookie{
+		{Name: "bare_cookie", Value: "bare_value", Path: "/"},
+		{Name: "httponly_cookie", Value: "httponly_value", Path: "/", HttpOnly: true},
+		{Name: "secure_cookie", Value: "secure_value", Path: "/", Secure: true},
+		{Name: "secure_httponly_cookie", Value: "secure_httponly_value", Path: "/", Secure: true, HttpOnly: true},
+		strong("lax_cookie", "lax_value", http.SameSiteLaxMode),
+		strong("strict_cookie", "strict_value", http.SameSiteStrictMode),
+		strong("none_cookie", "none_value", http.SameSiteNoneMode),
+		expiring,
+		strong("path_cookie", "path_value", http.SameSiteLaxMode),
+		domain,
+	}
+}
