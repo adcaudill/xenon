@@ -66,6 +66,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /product", a.product)
 	mux.HandleFunc("GET /safe/product", a.safeProduct)
 
+	mux.HandleFunc("GET /go", a.goRedirect)
+	mux.HandleFunc("GET /safe/go", a.safeGoRedirect)
+	mux.HandleFunc("GET /dom/welcome", a.domWelcome)
+	mux.HandleFunc("GET /safe/dom/welcome", a.safeDOMWelcome)
 	mux.HandleFunc("GET /greet", a.greet)
 	mux.HandleFunc("GET /safe/greet", a.safeGreet)
 

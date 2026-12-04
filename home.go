@@ -21,6 +21,8 @@ const homeBody = `
   <li><a href="/search">Search Page</a></li>
   <li><a href="/product?id=1">Product Catalog</a></li>
   <li><a href="/greet?name=guest">Greeting Page</a></li>
+  <li><a href="/go?url=/blog">Outbound Link</a></li>
+  <li><a href="/dom/welcome">Personal Welcome</a></li>
   <li><a href="/ping">Ping Page</a></li>
   <li><a href="/card?color=blue">Profile Card</a></li>
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
@@ -49,6 +51,8 @@ const homeBody = `
   <li><a href="/safe/search">Search Page (safe)</a></li>
   <li><a href="/safe/product?id=1">Product Catalog (safe)</a></li>
   <li><a href="/safe/greet?name=guest">Greeting Page (safe)</a></li>
+  <li><a href="/safe/go?url=/blog">Outbound Link (safe)</a></li>
+  <li><a href="/safe/dom/welcome">Personal Welcome (safe)</a></li>
   <li><a href="/safe/ping">Ping Page (safe)</a></li>
   <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
