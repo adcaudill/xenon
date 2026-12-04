@@ -45,12 +45,14 @@ type app struct {
 	opts Options
 	// managerLock tracks failed Tomcat Manager logins per user.
 	managerLock lockout
+	// jspUploads holds JSP files PUT into /reports/.
+	jspUploads uploadStore
 }
 
 // New returns the xenon HTTP handler.
 func New(opts Options) http.Handler {
 	opts.defaults()
-	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}}
+	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}, jspUploads: uploadStore{files: map[string]string{}}}
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{$}", a.home)
@@ -119,6 +121,16 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /calendar", a.calendar)
 	mux.HandleFunc("GET /safe/calendar", a.safeCalendar)
 	mux.HandleFunc("GET /reports/", a.reports)
+	mux.HandleFunc("PUT /reports/", a.reportsPut)
+	mux.HandleFunc("GET /reports/cgi-bin/hello.bat", helloBat(true))
+	mux.HandleFunc("GET /safe/reports/", a.safeReports)
+	mux.HandleFunc("PUT /safe/reports/", a.safeReportsPut)
+	mux.HandleFunc("GET /safe/reports/cgi-bin/hello.bat", helloBat(false))
+	// PHP pages take PATH_INFO (index.php/extra), as nginx passes it to FPM.
+	mux.HandleFunc("GET /forum/index.php", forum(true))
+	mux.HandleFunc("GET /forum/index.php/", forum(true))
+	mux.HandleFunc("GET /safe/forum/index.php", forum(false))
+	mux.HandleFunc("GET /safe/forum/index.php/", forum(false))
 
 	mux.HandleFunc("GET /.hg/requires", plainText(hgRequires))
 	mux.HandleFunc("GET /nginx_status", plainText(nginxStatus))

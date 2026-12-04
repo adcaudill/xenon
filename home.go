@@ -41,6 +41,7 @@ const homeBody = `
   <li><a href="/api/public">API: Public Catalog</a></li>
   <li><a href="/tools">Internal Tools</a></li>
   <li><a href="/board">Message Board</a></li>
+  <li><a href="/forum/index.php">Forum</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -62,6 +63,8 @@ const homeBody = `
   <li><a href="/safe/docs/guide.php">User Guide (safe)</a></li>
   <li><a href="/safe/assets/readme.html">Assets Readme (safe)</a></li>
   <li><a href="/safe/board">Message Board (safe)</a></li>
+  <li><a href="/safe/forum/index.php">Forum (safe)</a></li>
+  <li><a href="/safe/reports/q3">Q3 Report (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
