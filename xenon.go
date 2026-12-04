@@ -96,5 +96,34 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /.git/config", plainText(gitConfig))
 	mux.HandleFunc("GET /.env", plainText(dotEnv))
 
-	return mux
+	// Passive-check scenarios.
+	mux.HandleFunc("GET /blog", a.blog)
+	mux.HandleFunc("GET /legacy/default.aspx", a.legacyPage)
+	mux.HandleFunc("GET /legacy/export", a.export)
+	mux.HandleFunc("GET /api/status", a.railsStatus)
+	mux.HandleFunc("GET /api/profile", a.apiProfile)
+	mux.HandleFunc("GET /safe/api/profile", a.safeAPIProfile)
+	mux.HandleFunc("GET /api/public", a.apiPublic)
+	mux.HandleFunc("GET /about", a.about)
+	mux.HandleFunc("GET /account", a.account)
+	mux.HandleFunc("GET /safe/account", a.safeAccount)
+	mux.HandleFunc("GET /gallery", a.gallery)
+	mux.HandleFunc("GET /safe/gallery", a.safeGallery)
+	mux.HandleFunc("GET /static/", a.staticFile)
+
+	mux.HandleFunc("GET /.hg/requires", plainText(hgRequires))
+	mux.HandleFunc("GET /nginx_status", plainText(nginxStatus))
+	mux.HandleFunc("GET /crossdomain.xml", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/xml")
+		_, _ = w.Write([]byte(crossdomain))
+	})
+	mux.HandleFunc("GET /WS_FTP.LOG", plainText(wsFTPLog))
+	mux.HandleFunc("GET /readme.html", htmlText(wpReadme))
+	mux.HandleFunc("GET /elmah.axd", htmlText(elmah))
+	mux.HandleFunc("GET /trace.axd", htmlText(traceAxd))
+
+	// Everything else gets an nginx-style 404 page.
+	mux.HandleFunc("/", notFound)
+
+	return a.server(mux)
 }

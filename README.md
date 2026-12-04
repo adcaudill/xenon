@@ -34,6 +34,26 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `git-config-exposed` | `GET /.git/config` | Git metadata exposed (not linked) | |
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
 
+### Passive and configuration scenarios
+
+| ID | Path | What it exercises | Safe twin |
+|----|------|-------------------|-----------|
+| `security-headers-missing` | `GET /` | No X-Frame-Options, X-Content-Type-Options, CSP, Referrer-Policy, Permissions-Policy, or HSTS | |
+| `header-disclosure-proxy` | `GET /blog` | `X-Pingback`, `Via` (Varnish), `X-Backend-Server` | |
+| `header-disclosure-aspnet` | `GET /legacy/default.aspx` | `X-AspNet-Version`, `X-AspNetMvc-Version`, `X-Powered-By: ASP.NET` | |
+| `header-disclosure-runtime` | `GET /api/status` | Rails `X-Runtime` | |
+| `header-legacy-misconfig` | `GET /legacy/default.aspx` | Conflicting `X-Frame-Options` (incl. obsolete `ALLOW-FROM`), `X-XSS-Protection`, `text/html` without charset | |
+| `header-content-type-missing` | `GET /legacy/export` | No `Content-Type` | |
+| `cookie-legacy` | `GET /legacy/default.aspx` | BIG-IP cookie encoding 10.1.1.100:80; `SameSite=None` without `Secure` | |
+| `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
+| `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
+| `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
+| `internal-ip` | `GET /about` | 10.0.4.12 in an HTML comment | |
+| `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
+| `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
+| `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
+| `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
+
 All XSS scenarios send a Content-Security-Policy that blocks scripts.
 
 Known accounts: `admin` / `admin123`, `admin@example.com` / `admin`, and `test@example.com` / `test`. User directory entries (`/user`): `alice`, `bob`.

@@ -196,6 +196,142 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/phpinfo.php", Vulnerable: true,
 		Description: "A phpinfo() page, not linked from anywhere, served with X-Powered-By: PHP/5.0.4.",
 	},
+	// Passive-check scenarios.
+	{
+		ID: "security-headers-missing", Title: "Security headers missing", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/", Vulnerable: true, Linked: true,
+		Description: "Pages send no X-Frame-Options, X-Content-Type-Options, Content-Security-Policy " +
+			"(except the XSS pages), Referrer-Policy, Permissions-Policy, or Strict-Transport-Security.",
+	},
+	{
+		ID: "header-disclosure-proxy", Title: "Infrastructure disclosure headers", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/blog", Vulnerable: true, Linked: true,
+		Description: "X-Pingback (WordPress), Via (Varnish/6.0), and X-Backend-Server (an internal host name).",
+	},
+	{
+		ID: "header-disclosure-aspnet", Title: "ASP.NET version headers", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
+		Description: "X-AspNet-Version: 4.0.30319, X-AspNetMvc-Version: 5.2, X-Powered-By: ASP.NET.",
+	},
+	{
+		ID: "header-disclosure-runtime", Title: "X-Runtime header", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/api/status", Vulnerable: true, Linked: true,
+		Description: "A Rails-style X-Runtime header, which exposes request timing.",
+	},
+	{
+		ID: "header-legacy-misconfig", Title: "Legacy header misconfigurations", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
+		Description: "Conflicting duplicate X-Frame-Options headers (SAMEORIGIN and the obsolete ALLOW-FROM), " +
+			"the deprecated X-XSS-Protection header, and text/html without a charset.",
+	},
+	{
+		ID: "header-content-type-missing", Title: "Response without Content-Type", Class: "headers", CWE: 16,
+		Method: "GET", Path: "/legacy/export", Vulnerable: true, Linked: true,
+		Description: "A CSV export sent with no Content-Type header, leaving browsers to sniff.",
+	},
+	{
+		ID: "cookie-legacy", Title: "Load balancer and SameSite=None cookies", Class: "cookie", CWE: 200,
+		Method: "GET", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
+		Description: "A BIG-IP persistence cookie encoding 10.1.1.100:80, and a SameSite=None session cookie " +
+			"without Secure, which browsers reject.",
+	},
+	{
+		ID: "cache-session-public", Title: "Session cookie on a publicly cacheable response", Class: "cache", CWE: 524,
+		Method: "GET", Path: "/account", Vulnerable: true, Twin: "cache-session-public-safe", Linked: true,
+		Description: "Sets a session cookie with Cache-Control: public, max-age=3600, so shared caches may " +
+			"store and replay it.",
+	},
+	{
+		ID: "cache-session-public-safe", Title: "Session cookie on an uncacheable response", Class: "cache", CWE: 524,
+		Method: "GET", Path: "/safe/account", Twin: "cache-session-public", Linked: true,
+		Description: "Cache-Control: no-store; cookie with Secure, HttpOnly, and SameSite.",
+	},
+	{
+		ID: "cors-reflected", Title: "CORS reflects any origin with credentials", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/api/profile", Vulnerable: true, Twin: "cors-reflected-safe", Linked: true,
+		Description: "Access-Control-Allow-Origin echoes the request Origin, with Allow-Credentials: true.",
+	},
+	{
+		ID: "cors-reflected-safe", Title: "CORS with an origin allow-list", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/safe/api/profile", Twin: "cors-reflected", Linked: true,
+		Description: "Only https://app.example.com is allowed.",
+	},
+	{
+		ID: "cors-wildcard", Title: "CORS allows any origin", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/api/public", Vulnerable: true, Linked: true,
+		Description: "Access-Control-Allow-Origin: * on a public, unauthenticated API (low risk).",
+	},
+	{
+		ID: "internal-ip", Title: "Internal IP address disclosed", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/about", Vulnerable: true, Linked: true,
+		Description: "An HTML comment mentions 10.0.4.12.",
+	},
+	{
+		ID: "mixed-content", Title: "Mixed content and missing SRI", Class: "content", CWE: 319,
+		Method: "GET", Path: "/gallery", Vulnerable: true, Twin: "mixed-content-safe", Linked: true,
+		Description: "Loads an image and a script over http:// (mixed content when the page is served over " +
+			"HTTPS) and a cross-origin script without Subresource Integrity.",
+	},
+	{
+		ID: "mixed-content-safe", Title: "Relative resources and SRI", Class: "content", CWE: 319,
+		Method: "GET", Path: "/safe/gallery", Twin: "mixed-content", Linked: true,
+		Description: "Relative URLs, and the cross-origin script carries an integrity hash.",
+	},
+	{
+		ID: "trace-enabled", Title: "HTTP TRACE enabled", Class: "methods", CWE: 693,
+		Method: "TRACE", Path: "/", Vulnerable: true, Linked: true,
+		Description: "TRACE echoes the request, including headers, on every path.",
+	},
+	{
+		ID: "webdav-enabled", Title: "WebDAV PROPFIND enabled", Class: "methods", CWE: 200,
+		Method: "PROPFIND", Path: "/", Vulnerable: true, Linked: true,
+		Description: "PROPFIND returns a 207 Multi-Status listing.",
+	},
+	{
+		ID: "options-methods", Title: "Risky methods advertised", Class: "methods", CWE: 200,
+		Method: "OPTIONS", Path: "/", Vulnerable: true, Linked: true,
+		Description: "OPTIONS advertises PUT, DELETE, TRACE, and PROPFIND in Allow and Public.",
+	},
+	{
+		ID: "error-page-version", Title: "Server version on error pages", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/no-such-page", Vulnerable: true,
+		Description: "Unknown paths return nginx's default 404 page, showing nginx/1.14.0 (Ubuntu).",
+	},
+	{
+		ID: "hg-exposed", Title: "Mercurial metadata exposed", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/.hg/requires", Vulnerable: true,
+		Description: "/.hg/requires is served (not linked).",
+	},
+	{
+		ID: "nginx-status", Title: "nginx stub_status exposed", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/nginx_status", Vulnerable: true,
+		Description: "nginx stub_status output (not linked).",
+	},
+	{
+		ID: "crossdomain-permissive", Title: "Permissive crossdomain.xml", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/crossdomain.xml", Vulnerable: true,
+		Description: `A Flash/Silverlight cross-domain policy with allow-access-from domain="*" (not linked).`,
+	},
+	{
+		ID: "ws-ftp-log", Title: "WS_FTP log exposed", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/WS_FTP.LOG", Vulnerable: true,
+		Description: "A WS_FTP transfer log revealing local paths and file names (not linked).",
+	},
+	{
+		ID: "version-file", Title: "Version-revealing readme", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/readme.html", Vulnerable: true,
+		Description: "WordPress readme.html showing Version 4.9.8 (not linked).",
+	},
+	{
+		ID: "elmah-exposed", Title: "ELMAH error log exposed", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/elmah.axd", Vulnerable: true,
+		Description: "An ELMAH error log page (not linked).",
+	},
+	{
+		ID: "trace-axd-exposed", Title: "ASP.NET trace viewer exposed", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/trace.axd", Vulnerable: true,
+		Description: "The ASP.NET Trace.axd viewer (not linked).",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
