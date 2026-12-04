@@ -53,6 +53,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `internal-ip` | `GET /about` | 10.0.4.12 in an HTML comment | |
 | `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
+| `tls-upgrade` | any path | `Upgrade: TLS/1.0` with `Connection: Upgrade` gets 101 Switching Protocols (RFC 2817, Opossum's precondition); the connection then closes | |
 | `backup-source`, `backup-copy`, `backup-archive`, `backup-sql-dump` | `/legacy/default.aspx.bak`, `/about.old`, `/legacy.zip`, `/backup.sql` | Backups: ASP.NET source with a (fake) connection string, an older copy of a page, a zip of `/legacy/`, a mysqldump (not linked) | `/safe/report.php.bak` (copies "executed" as the page), `/safe/docs/` (soft 404 echoing the path) |
 | `tomcat-manager` | `GET /manager/html` | Tomcat Manager login (401) reachable remotely | `/host-manager/html` (403: remote access refused) |
 | `tomcat-manager-password` | `GET /manager/html` | The Manager accepts `tomcat` / `s3cret`; five failures lock a user, like Tomcat's LockOutRealm | |

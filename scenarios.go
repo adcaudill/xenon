@@ -283,6 +283,13 @@ var scenarios = []Scenario{
 		Description: "TRACE echoes the request, including headers, on every path.",
 	},
 	{
+		ID: "tls-upgrade", Title: "HTTP upgrade to TLS (RFC 2817) accepted", Class: "tls", CWE: 319,
+		Method: "GET", Path: "/", Vulnerable: true, Linked: true,
+		Description: "A request with Upgrade: TLS/1.0 and Connection: Upgrade gets 101 Switching Protocols " +
+			"on any path, as Apache with SSLEngine optional answers (the Opossum attack's precondition). " +
+			"The connection is then closed.",
+	},
+	{
 		ID: "webdav-enabled", Title: "WebDAV PROPFIND enabled", Class: "methods", CWE: 200,
 		Method: "PROPFIND", Path: "/", Vulnerable: true, Linked: true,
 		Description: "PROPFIND returns a 207 Multi-Status listing.",

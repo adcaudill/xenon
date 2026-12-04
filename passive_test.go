@@ -178,3 +178,19 @@ func TestVendorScript(t *testing.T) {
 	must(t, get(t, srv, "/blog"), 200, `<script src="/static/js/vendor.js">`)
 	must(t, get(t, srv, "/static/js/vendor.js"), 200, "/*! jQuery v1.8.3")
 }
+
+func TestTLSUpgrade(t *testing.T) {
+	srv := newServer(t)
+	conn, err := net.Dial("tcp", strings.TrimPrefix(srv.URL, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	_, _ = io.WriteString(conn, "GET / HTTP/1.1\r\nHost: xenon\r\nUpgrade: TLS/1.0\r\nConnection: Upgrade\r\n\r\n")
+	b, _ := io.ReadAll(conn)
+	if !strings.HasPrefix(string(b), "HTTP/1.1 101 Switching Protocols\r\n") {
+		t.Errorf("response: %q", b)
+	}
+	// Without the upgrade headers, / is the ordinary home page.
+	must(t, do(t, "GET", srv.URL+"/", map[string]string{"Upgrade": "websocket"}), 200)
+}

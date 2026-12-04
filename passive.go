@@ -20,7 +20,7 @@ const internalAddr = "10.20.30.40"
 var internalDirs = map[string]bool{"/static": true, "/legacy": true, "/api": true, "/reports": true, "/safe": true}
 
 // server wraps the application with behavior that applies to every path
-// (scenarios trace-enabled, options-methods, webdav-enabled).
+// (scenarios trace-enabled, options-methods, webdav-enabled, tls-upgrade).
 func (a *app) server(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Legacy HTTP/1.0 clients may omit Host; like IIS behind a load
@@ -39,6 +39,20 @@ func (a *app) server(next http.Handler) http.Handler {
 		// Behind the nginx front end, a Tomcat answers requests nginx passes
 		// through unchanged: unknown verbs and unsatisfiable Accept headers
 		// get Tomcat's default error pages (scenario tomcat-version-probes).
+		// Like Apache with "SSLEngine optional", the HTTP port offers an
+		// in-band upgrade to TLS (RFC 2817) when asked: the precondition for
+		// the Opossum attack (scenario tls-upgrade). Xenon answers 101 and
+		// closes the connection, with no TLS behind it.
+		if strings.HasPrefix(r.Header.Get("Upgrade"), "TLS/") && strings.EqualFold(r.Header.Get("Connection"), "Upgrade") {
+			if hj, ok := w.(http.Hijacker); ok {
+				if conn, buf, err := hj.Hijack(); err == nil {
+					_, _ = buf.WriteString("HTTP/1.1 101 Switching Protocols\r\nUpgrade: TLS/1.0, HTTP/1.1\r\nConnection: Upgrade\r\n\r\n")
+					_ = buf.Flush()
+					_ = conn.Close()
+					return
+				}
+			}
+		}
 		if !knownMethods[r.Method] {
 			tomcatError(w, http.StatusNotImplemented, "Not Implemented", "The server does not support the functionality required to fulfill the request.")
 			return
