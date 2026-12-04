@@ -56,6 +56,8 @@ const homeBody = `
   <li><a href="/safe/api/profile">API: Profile (safe)</a></li>
   <li><a href="/safe/api/orders">API: Orders (safe)</a></li>
   <li><a href="/safe/calendar?month=5">Calendar (safe)</a></li>
+  <li><a href="/safe/report.php">Quarterly Report (safe)</a></li>
+  <li><a href="/safe/docs/guide.php">User Guide (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">

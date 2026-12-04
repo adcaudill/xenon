@@ -442,6 +442,38 @@ var scenarios = []Scenario{
 		Twin:        "sqli-robots-staging",
 		Description: "Named only in robots.txt (/safe/staging/); quotes are handled correctly.",
 	},
+	{
+		ID: "backup-source", Title: "Backup of an ASP.NET page served as source", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/legacy/default.aspx.bak", Vulnerable: true, Twin: "backup-executed-safe",
+		Description: "A .bak copy of /legacy/default.aspx is served as a file, revealing its source and a " +
+			"(fake) connection string.",
+	},
+	{
+		ID: "backup-executed-safe", Title: "Backup names executed as the page", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/safe/report.php.bak", Twin: "backup-source",
+		Description: "Any path starting with /safe/report.php returns the rendered report, as Apache does when " +
+			"it executes report.php.bak as PHP: nothing is disclosed.",
+	},
+	{
+		ID: "backup-soft404-safe", Title: "Soft 404 under /safe/docs/", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/safe/docs/guide.php.bak",
+		Description: "Every path under /safe/docs/ returns 200 with a not-found page that echoes the path.",
+	},
+	{
+		ID: "backup-copy", Title: "Older copy of a page", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/about.old", Vulnerable: true,
+		Description: "/about.old is an older version of /about with different content.",
+	},
+	{
+		ID: "backup-archive", Title: "Zip archive of a directory", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/legacy.zip", Vulnerable: true,
+		Description: "A zip of /legacy/ including its source and web.config (fake credentials).",
+	},
+	{
+		ID: "backup-sql-dump", Title: "Database dump in the web root", Class: "backup", CWE: 530,
+		Method: "GET", Path: "/backup.sql", Vulnerable: true,
+		Description: "A mysqldump of a users table (fake data).",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
