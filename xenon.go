@@ -1,0 +1,86 @@
+// Package xenon is a web application that simulates security vulnerabilities
+// for testing security scanners.
+//
+// Every vulnerability is simulated: responses look like the real thing (real
+// database error messages, real command output, real timing differences) but
+// nothing is executed, queried, or stored. Most vulnerable scenarios have a
+// safe twin under /safe/ that implements the same feature correctly, so
+// scanners can be tested for false positives as well as detections.
+//
+// The application can be embedded in Go tests:
+//
+//	srv := httptest.NewServer(xenon.New(xenon.Options{}))
+//	defer srv.Close()
+package xenon
+
+import (
+	"embed"
+	"net/http"
+	"time"
+)
+
+//go:embed web
+var webFS embed.FS
+
+// Options configures the application.
+type Options struct {
+	// TimingDelay is the extra latency added for known users by the
+	// timing-oracle scenarios. Default 200ms.
+	TimingDelay time.Duration
+	// MaxSleep caps the delay produced by simulated SLEEP()/sleep payloads.
+	// Default 10s.
+	MaxSleep time.Duration
+}
+
+func (o *Options) defaults() {
+	if o.TimingDelay <= 0 {
+		o.TimingDelay = 200 * time.Millisecond
+	}
+	if o.MaxSleep <= 0 {
+		o.MaxSleep = 10 * time.Second
+	}
+}
+
+type app struct {
+	opts Options
+}
+
+// New returns the xenon HTTP handler.
+func New(opts Options) http.Handler {
+	opts.defaults()
+	a := &app{opts: opts}
+	mux := http.NewServeMux()
+
+	mux.HandleFunc("GET /{$}", a.home)
+	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)
+
+	mux.HandleFunc("GET /search", a.searchForm(false))
+	mux.HandleFunc("POST /search", a.searchPost)
+	mux.HandleFunc("GET /safe/search", a.searchForm(true))
+	mux.HandleFunc("POST /safe/search", a.safeSearchPost)
+
+	mux.HandleFunc("GET /product", a.product)
+	mux.HandleFunc("GET /safe/product", a.safeProduct)
+
+	mux.HandleFunc("GET /greet", a.greet)
+	mux.HandleFunc("GET /safe/greet", a.safeGreet)
+
+	mux.HandleFunc("GET /ping", a.pingForm(false))
+	mux.HandleFunc("POST /ping", a.pingPost)
+	mux.HandleFunc("GET /safe/ping", a.pingForm(true))
+	mux.HandleFunc("POST /safe/ping", a.safePingPost)
+
+	mux.HandleFunc("GET /login", a.loginForm(false))
+	mux.HandleFunc("POST /login", a.loginPost)
+	mux.HandleFunc("GET /safe/login", a.loginForm(true))
+	mux.HandleFunc("POST /safe/login", a.safeLoginPost)
+
+	mux.HandleFunc("GET /reset", a.resetForm(false))
+	mux.HandleFunc("POST /reset", a.resetPost)
+	mux.HandleFunc("GET /safe/reset", a.resetForm(true))
+	mux.HandleFunc("POST /safe/reset", a.safeResetPost)
+
+	mux.HandleFunc("GET /phpinfo.php", a.phpinfo)
+
+	return mux
+}
