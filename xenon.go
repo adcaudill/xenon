@@ -110,6 +110,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /gallery", a.gallery)
 	mux.HandleFunc("GET /safe/gallery", a.safeGallery)
 	mux.HandleFunc("GET /static/", a.staticFile)
+	mux.HandleFunc("GET /wiki", a.wiki)
+	mux.HandleFunc("GET /reports/", a.reports)
 
 	mux.HandleFunc("GET /.hg/requires", plainText(hgRequires))
 	mux.HandleFunc("GET /nginx_status", plainText(nginxStatus))

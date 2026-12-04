@@ -298,6 +298,33 @@ var scenarios = []Scenario{
 		Description: "Unknown paths return nginx's default 404 page, showing nginx/1.14.0 (Ubuntu).",
 	},
 	{
+		ID: "software-wordpress", Title: "Outdated WordPress", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/blog", Vulnerable: true, Linked: true,
+		Description: "WordPress 4.9.8, disclosed by the generator meta tag on /blog and by /readme.html.",
+	},
+	{
+		ID: "software-unsupported-banner", Title: "End-of-life Apache and PHP", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/wiki", Vulnerable: true, Linked: true,
+		Description: "Server: Apache/2.2.34 (Unix) PHP/5.6.40 (both lines are end of life; no distribution " +
+			"marker, so no backport caveat).",
+	},
+	{
+		ID: "software-tomcat-error-page", Title: "End-of-life Tomcat on error pages", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/reports/q3", Vulnerable: true, Linked: true,
+		Description: "Pages under /reports/ return Apache Tomcat 8.5.32's default 404 page.",
+	},
+	{
+		ID: "software-phpinfo-php", Title: "End-of-life PHP on phpinfo", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/phpinfo.php", Vulnerable: true,
+		Description: "X-Powered-By: PHP/5.0.4 on the (unlinked) phpinfo page.",
+	},
+	{
+		ID: "software-nginx-error-page", Title: "End-of-life nginx on error pages", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/no-such-page", Vulnerable: true,
+		Description: "The default 404 page shows nginx/1.14.0 (Ubuntu): an end-of-life line, reported with the " +
+			"distribution backport caveat.",
+	},
+	{
 		ID: "hg-exposed", Title: "Mercurial metadata exposed", Class: "info-disclosure", CWE: 538,
 		Method: "GET", Path: "/.hg/requires", Vulnerable: true,
 		Description: "/.hg/requires is served (not linked).",

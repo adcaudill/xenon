@@ -68,7 +68,7 @@ func (a *app) blog(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Pingback", "http://"+r.Host+"/xmlrpc.php")
 	w.Header().Set("Via", "1.1 varnish (Varnish/6.0)")
 	w.Header().Set("X-Backend-Server", "web-02.xenon.internal")
-	render(w, http.StatusOK, "Xenon Blog", backLink+`
+	render(w, http.StatusOK, "Xenon Blog", `<meta name="generator" content="WordPress 4.9.8" />`+backLink+`
 <h1>Xenon Blog</h1>
 <article><h2>Noble gases and you</h2><p>Posted on December 10, 2024 by admin</p>
 <p>Xenon is a colorless, dense, odorless noble gas found in Earth's atmosphere in trace amounts.</p></article>`)
@@ -200,4 +200,26 @@ func (a *app) staticFile(w http.ResponseWriter, r *http.Request) {
 	default:
 		notFound(w, r)
 	}
+}
+
+// wiki is served by an end-of-life Apache and PHP (scenario
+// software-unsupported-banner).
+func (a *app) wiki(w http.ResponseWriter, _ *http.Request) {
+	w.Header().Set("Server", "Apache/2.2.34 (Unix) PHP/5.6.40")
+	w.Header().Set("X-Powered-By", "PHP/5.6.40")
+	render(w, http.StatusOK, "Xenon Wiki", backLink+`<h1>Xenon Wiki</h1><p>Welcome to the internal wiki.</p>
+<p><a href="/reports/q3">Q3 report</a></p>`)
+}
+
+// reports is a Java application whose missing pages show Apache Tomcat's
+// default error page (scenario software-tomcat-error-page).
+func (a *app) reports(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "text/html;charset=utf-8")
+	w.Header().Set("Content-Language", "en")
+	w.WriteHeader(http.StatusNotFound)
+	_, _ = w.Write([]byte(`<!doctype html><html lang="en"><head><title>HTTP Status 404 – Not Found</title></head><body>` +
+		`<h1>HTTP Status 404 – Not Found</h1><hr class="line" /><p><b>Type</b> Status Report</p>` +
+		`<p><b>Message</b> ` + html.EscapeString(r.URL.Path) + `</p>` +
+		`<p><b>Description</b> The origin server did not find a current representation for the target resource ` +
+		`or is not willing to disclose that one exists.</p><hr class="line" /><h3>Apache Tomcat/8.5.32</h3></body></html>`))
 }
