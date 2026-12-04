@@ -410,6 +410,25 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/trace.axd", Vulnerable: true,
 		Description: "The ASP.NET Trace.axd viewer (not linked).",
 	},
+	{
+		ID: "sitemap", Title: "Sitemap index declared in robots.txt", Class: "discovery",
+		Method: "GET", Path: "/sitemap_index.xml", Vulnerable: true,
+		Description: "robots.txt declares a sitemap index (and a sitemap on another host, which must not be " +
+			"fetched). The index lists a plain sitemap and a gzip-compressed one; the latter is the only " +
+			"route to the archive pages. Informational: a scanner should report the sitemap and crawl it.",
+	},
+	{
+		ID: "xss-sitemap-archive", Title: "Reflected XSS on a page listed only in the sitemap", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/archive/entry", Parameter: "title", In: "query", Vulnerable: true,
+		Twin:        "xss-sitemap-archive-safe",
+		Description: "The title is reflected without encoding. Nothing links to the page; it appears only in the gzip sitemap.",
+	},
+	{
+		ID: "xss-sitemap-archive-safe", Title: "Sitemap-only archive page with HTML encoding", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/archive/entry", Parameter: "title", In: "query",
+		Twin:        "xss-sitemap-archive",
+		Description: "The title is HTML-encoded. Listed only in the gzip sitemap.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

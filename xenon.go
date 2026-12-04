@@ -129,6 +129,13 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /elmah.axd", htmlText(elmah))
 	mux.HandleFunc("GET /trace.axd", htmlText(traceAxd))
 
+	mux.HandleFunc("GET /robots.txt", a.robots)
+	mux.HandleFunc("GET /sitemap_index.xml", a.sitemapIndex)
+	mux.HandleFunc("GET /sitemaps/pages.xml", a.sitemapPages)
+	mux.HandleFunc("GET /sitemaps/archive.xml.gz", a.sitemapArchive)
+	mux.HandleFunc("GET /archive/entry", a.archiveEntry)
+	mux.HandleFunc("GET /safe/archive/entry", a.safeArchiveEntry)
+
 	// Everything else gets an nginx-style 404 page.
 	mux.HandleFunc("/", notFound)
 
