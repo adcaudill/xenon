@@ -33,6 +33,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `phpinfo` | `GET /phpinfo.php` | `phpinfo()` exposure with `X-Powered-By: PHP/5.0.4` (not linked) | |
 | `git-config-exposed` | `GET /.git/config` | Git metadata exposed (not linked) | |
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
+| `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
 
 ### Passive and configuration scenarios
 
@@ -51,6 +52,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `internal-ip` | `GET /about` | 10.0.4.12 in an HTML comment | |
 | `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
+| `sitemap` | `GET /robots.txt`, `/sitemap_index.xml` | `Sitemap:` directive to an index listing a plain and a gzip sitemap; a second directive points at another host (`cdn.xenon.invalid`) and must not be fetched | |
 | `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
 
