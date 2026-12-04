@@ -33,6 +33,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `phpinfo` | `GET /phpinfo.php` | `phpinfo()` exposure with `X-Powered-By: PHP/5.0.4` (not linked) | |
 | `git-config-exposed` | `GET /.git/config` | Git metadata exposed (not linked) | |
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
+| `sqli-robots-staging` | `GET /staging/orders?ref=` | SQL injection, error-based, in a staging area named only by a robots.txt `Disallow` rule (not linked) | `/safe/staging/orders` |
 | `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
 
 ### Passive and configuration scenarios

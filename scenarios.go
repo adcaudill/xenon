@@ -429,6 +429,19 @@ var scenarios = []Scenario{
 		Twin:        "xss-sitemap-archive",
 		Description: "The title is HTML-encoded. Listed only in the gzip sitemap.",
 	},
+	{
+		ID: "sqli-robots-staging", Title: "SQL injection in a staging area named only in robots.txt", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/staging/orders", Parameter: "ref", In: "query", Vulnerable: true,
+		Twin: "sqli-robots-staging-safe",
+		Description: "robots.txt disallows /staging/, which nothing links to. That page links to an order lookup " +
+			"whose ref is concatenated into a string WHERE clause: an unbalanced quote produces a MySQL error.",
+	},
+	{
+		ID: "sqli-robots-staging-safe", Title: "Staging order lookup with parameterized query", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/staging/orders", Parameter: "ref", In: "query",
+		Twin:        "sqli-robots-staging",
+		Description: "Named only in robots.txt (/safe/staging/); quotes are handled correctly.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

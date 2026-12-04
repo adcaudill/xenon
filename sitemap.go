@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"html"
 	"net/http"
+	"strings"
 )
 
 // origin returns the scheme and host the request arrived on, so robots.txt
@@ -20,12 +21,17 @@ func origin(r *http.Request) string {
 }
 
 // robots declares the sitemap index, plus one on another host that a
-// scanner must not fetch (scenario sitemap).
+// scanner must not fetch (scenario sitemap). Its rules name the staging
+// area, which nothing links to (scenarios sqli-robots-staging and
+// sqli-robots-staging-safe), a missing /admin/, and a wildcard rule.
 func (a *app) robots(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	//nolint:gosec // only the request host (escaped) is interpolated
 	fmt.Fprintf(w, `User-agent: *
 Disallow: /admin/
+Disallow: /staging/
+Disallow: /safe/staging/
+Disallow: /*.bak$
 
 Sitemap: %s/sitemap_index.xml
 Sitemap: https://cdn.xenon.invalid/sitemap.xml
@@ -92,4 +98,47 @@ func (a *app) archiveEntry(w http.ResponseWriter, r *http.Request) {
 func (a *app) safeArchiveEntry(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", noScriptCSP)
 	render(w, http.StatusOK, "Xenon Archive", archiveBody(html.EscapeString(r.URL.Query().Get("title"))))
+}
+
+func stagingBody(base string) string {
+	return backLink + `<h1>Staging: Order Lookup</h1>
+<p>Pre-release build. Do not share this URL.</p>
+<form method="get" action="` + base + `orders">
+  <input type="text" name="ref" placeholder="Order reference" />
+  <button type="submit">Look up</button>
+</form>
+<p>Recent: <a href="` + base + `orders?ref=A1001">A1001</a></p>`
+}
+
+func (a *app) staging(safe bool) http.HandlerFunc {
+	base := "/staging/"
+	if safe {
+		base = "/safe/staging/"
+	}
+	return func(w http.ResponseWriter, _ *http.Request) {
+		render(w, http.StatusOK, "Xenon Staging", stagingBody(base))
+	}
+}
+
+// stagingOrders simulates: SELECT ... FROM orders WHERE ref = '<ref>'
+// (scenario sqli-robots-staging). Doubled quotes are escapes; an unbalanced
+// quote produces a MySQL syntax error.
+func (a *app) stagingOrders(w http.ResponseWriter, r *http.Request) {
+	ref := r.URL.Query().Get("ref")
+	body := stagingBody("/staging/")
+	if i := strings.IndexByte(ref, '\''); i >= 0 && strings.Count(ref, "'")%2 == 1 {
+		body += alertError("MySQL Error:", "You have an error in your SQL syntax; check the manual that corresponds to "+
+			"your MySQL server version for the right syntax to use near '"+mysqlNear(ref[i+1:])+"'' at line 1")
+	} else {
+		body += alertInfo("No results:", "No order matches that reference.")
+	}
+	render(w, http.StatusOK, "Xenon Staging", body)
+}
+
+// safeStagingOrders is the parameterized twin (scenario
+// sqli-robots-staging-safe).
+func (a *app) safeStagingOrders(w http.ResponseWriter, r *http.Request) {
+	ref := html.EscapeString(r.URL.Query().Get("ref"))
+	render(w, http.StatusOK, "Xenon Staging", stagingBody("/safe/staging/")+
+		alertInfo("No results:", "No order matches &ldquo;"+ref+"&rdquo;."))
 }

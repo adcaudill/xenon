@@ -38,3 +38,22 @@ func TestSitemaps(t *testing.T) {
 		t.Errorf("safe archive entry should encode input")
 	}
 }
+
+func TestRobotsStaging(t *testing.T) {
+	srv := newServer(t)
+	if robots := get(t, srv, "/robots.txt").body; !strings.Contains(robots, "Disallow: /staging/") {
+		t.Errorf("robots.txt:\n%s", robots)
+	}
+	if body := get(t, srv, "/staging/").body; !strings.Contains(body, `href="/staging/orders?ref=A1001"`) {
+		t.Errorf("staging page:\n%s", body)
+	}
+	if body := get(t, srv, "/staging/orders?ref=A1001'").body; !strings.Contains(body, "SQL syntax") {
+		t.Error("unbalanced quote should produce a SQL error")
+	}
+	if body := get(t, srv, "/staging/orders?ref=A1001''").body; strings.Contains(body, "SQL syntax") {
+		t.Error("a doubled quote is an escape, not an error")
+	}
+	if body := get(t, srv, "/safe/staging/orders?ref=A1001'").body; strings.Contains(body, "SQL syntax") {
+		t.Error("safe twin should not error")
+	}
+}
