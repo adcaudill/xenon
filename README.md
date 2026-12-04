@@ -19,15 +19,24 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | ID | Path | Class | Safe twin |
 |----|------|-------|-----------|
 | `cookie-flags` | `GET /` | Cookies missing Secure / HttpOnly / SameSite (ten combinations) | |
-| `sqli-error-search` | `POST /search` (`query`) | SQL injection, error-based (string context) | `/safe/search` |
-| `sqli-product` | `GET /product?id=` | SQL injection, numeric context: error, boolean (`AND 1=1` / `AND 1=2`), and time-based (`SLEEP(n)`) | `/safe/product` |
-| `xss-reflected-greet` | `GET /greet?name=` | Reflected XSS (CSP prevents execution) | `/safe/greet` |
-| `cmdi-ping` | `POST /ping` (`target`) | OS command injection via shell operators and `$()`/backticks, with simulated `id`, `whoami`, `uname -a`, `cat /etc/passwd`, `ls`, `echo`, `env`, `sleep n`, ... | `/safe/ping` |
+| `sqli-error-search` | `POST /search` (`query`) | SQL injection, error-based (string context; `''` is a valid escape) | `/safe/search` |
+| `sqli-product` | `GET /product?id=` | SQL injection, numeric context: error, boolean (`AND 1=1` / `AND 1=2`), time (`SLEEP(n)`) | `/safe/product` |
+| `sqli-blind-user` | `GET /user?name=` | Blind SQL injection, string context: errors swallowed; boolean and time only | `/safe/user` |
+| `sqli-time-track` | `GET /track?ref=` | Blind SQL injection in an `INSERT` (tracking pixel): constant response, time only; only syntactically valid payloads run | `/safe/track` |
+| `xss-reflected-greet` | `GET /greet?name=` | Reflected XSS, HTML text context | `/safe/greet` |
+| `xss-reflected-attr` | `GET /card?color=` | Reflected XSS, double-quoted attribute (`<>` encoded, quotes not) | `/safe/card` |
+| `xss-reflected-script` | `GET /welcome?ref=` | Reflected XSS, JavaScript string (quotes escaped, `</script>` not) | `/safe/welcome` |
+| `cmdi-ping` | `POST /ping` (`target`) | OS command injection with simulated output (`; \| & && \|\| $() \``, shell quoting, `id`, `cat /etc/passwd`, `echo`, `sleep n`, ...) | `/safe/ping` |
+| `cmdi-blind-lookup` | `GET /lookup?host=` | Blind OS command injection: output discarded, `sleep n` only | `/safe/lookup` |
 | `user-enum-login-timing` | `POST /login` | Timing side-channel on known usernames; session cookie without Secure | `/safe/login` |
 | `user-enum-reset` | `POST /reset` | Account enumeration by message and timing | `/safe/reset` |
 | `phpinfo` | `GET /phpinfo.php` | `phpinfo()` exposure with `X-Powered-By: PHP/5.0.4` (not linked) | |
+| `git-config-exposed` | `GET /.git/config` | Git metadata exposed (not linked) | |
+| `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
 
-Known accounts: `admin@example.com` / `admin` and `test@example.com` / `test`.
+All XSS scenarios send a Content-Security-Policy that blocks scripts.
+
+Known accounts: `admin` / `admin123`, `admin@example.com` / `admin`, and `test@example.com` / `test`. User directory entries (`/user`): `alice`, `bob`.
 
 The full list is in [scenarios.go](scenarios.go), and is also served as JSON at
 `/.well-known/xenon/scenarios.json` (not linked from any page). It includes
