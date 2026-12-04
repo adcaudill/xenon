@@ -2,6 +2,7 @@ package xenon
 
 import (
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"testing"
@@ -142,4 +143,38 @@ func TestErrorScenarios(t *testing.T) {
 	r = get(t, srv, "/safe/calendar?month=5'")
 	must(t, r, 400, "from 1 to 12")
 	mustNot(t, r, "java.")
+}
+
+func rawHTTP10(t *testing.T, srv string, path string) string {
+	t.Helper()
+	conn, err := net.Dial("tcp", strings.TrimPrefix(srv, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	_, _ = conn.Write([]byte("GET " + path + " HTTP/1.0\r\nUser-Agent: test\r\n\r\n"))
+	b, _ := io.ReadAll(conn)
+	return string(b)
+}
+
+func TestNoHostLeak(t *testing.T) {
+	srv := newServer(t)
+	resp := rawHTTP10(t, srv.URL, "/static")
+	if !strings.Contains(resp, "301") || !strings.Contains(resp, "Location: http://10.20.30.40/static/") {
+		t.Errorf("no-Host /static: %q", resp[:min(len(resp), 200)])
+	}
+	if resp := rawHTTP10(t, srv.URL, "/"); !strings.Contains(resp, "Content-Location: http://10.20.30.40/index.html") {
+		t.Error("no-Host / should carry the internal Content-Location")
+	}
+	// Normal requests (with Host) never see the internal address.
+	r := get(t, srv, "/")
+	if strings.Contains(r.header.Get("Content-Location"), "10.20.30.40") {
+		t.Error("internal address leaked to a normal request")
+	}
+}
+
+func TestVendorScript(t *testing.T) {
+	srv := newServer(t)
+	must(t, get(t, srv, "/blog"), 200, `<script src="/static/js/vendor.js">`)
+	must(t, get(t, srv, "/static/js/vendor.js"), 200, "/*! jQuery v1.8.3")
 }

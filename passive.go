@@ -13,10 +13,29 @@ import (
 
 const allowedMethods = "GET, HEAD, POST, PUT, DELETE, OPTIONS, TRACE, PROPFIND"
 
+// internalAddr is the server's simulated private address.
+const internalAddr = "10.20.30.40"
+
+// internalDirs are directories that redirect to add a trailing slash.
+var internalDirs = map[string]bool{"/static": true, "/legacy": true, "/api": true, "/reports": true, "/safe": true}
+
 // server wraps the application with behavior that applies to every path
 // (scenarios trace-enabled, options-methods, webdav-enabled).
 func (a *app) server(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Legacy HTTP/1.0 clients may omit Host; like IIS behind a load
+		// balancer, xenon then builds absolute URLs from its internal address
+		// (scenario internal-ip-no-host).
+		if r.Host == "" && r.ProtoMajor == 1 && r.ProtoMinor == 0 && r.Method == http.MethodGet {
+			if internalDirs[r.URL.Path] {
+				w.Header().Set("Location", "http://"+internalAddr+r.URL.Path+"/")
+				w.WriteHeader(http.StatusMovedPermanently)
+				return
+			}
+			if r.URL.Path == "/" {
+				w.Header().Set("Content-Location", "http://"+internalAddr+"/index.html")
+			}
+		}
 		switch r.Method {
 		case http.MethodTrace:
 			dump, err := httputil.DumpRequest(r, true)
@@ -68,7 +87,8 @@ func (a *app) blog(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Pingback", "http://"+r.Host+"/xmlrpc.php")
 	w.Header().Set("Via", "1.1 varnish (Varnish/6.0)")
 	w.Header().Set("X-Backend-Server", "web-02.xenon.internal")
-	render(w, http.StatusOK, "Xenon Blog", `<meta name="generator" content="WordPress 4.9.8" />`+backLink+`
+	render(w, http.StatusOK, "Xenon Blog", `<meta name="generator" content="WordPress 4.9.8" />`+
+		`<script src="/static/js/vendor.js"></script>`+backLink+`
 <h1>Xenon Blog</h1>
 <article><h2>Noble gases and you</h2><p>Posted on December 10, 2024 by admin</p>
 <p>Xenon is a colorless, dense, odorless noble gas found in Earth's atmosphere in trace amounts.</p></article>`)
@@ -194,6 +214,12 @@ func (a *app) staticFile(w http.ResponseWriter, r *http.Request) {
 	case "logo.svg":
 		w.Header().Set("Content-Type", "image/svg+xml")
 		_, _ = w.Write([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="#3a3a7c"/></svg>`))
+	case "js/vendor.js":
+		// A bundle whose name says nothing; only its banner identifies the
+		// (vulnerable) jQuery 1.8.3 inside. The rest is a stub, not jQuery.
+		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
+		_, _ = w.Write([]byte("/*! jQuery v1.8.3 jquery.com | jquery.org/license */\n" +
+			"(function(window){ window.xenonVendor = { jquery: '1.8.3 (simulated)' }; })(window);\n"))
 	case "app.js":
 		w.Header().Set("Content-Type", "text/javascript; charset=utf-8")
 		_, _ = w.Write([]byte("document.documentElement.dataset.xenon = 'loaded';\n"))

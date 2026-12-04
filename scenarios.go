@@ -354,6 +354,28 @@ var scenarios = []Scenario{
 		Description: "Invalid months get a 400 with a friendly message.",
 	},
 	{
+		ID: "internal-ip-no-host", Title: "Internal IP disclosed to requests without Host", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/static", Vulnerable: true,
+		Description: "HTTP/1.0 requests without a Host header get absolute URLs built from 10.20.30.40: a 301 for " +
+			"directories requested without the trailing slash (/static, /legacy, /api, /reports, /safe), and " +
+			"Content-Location on /.",
+	},
+	{
+		ID: "js-vulnerable-content", Title: "Vulnerable jQuery identified by content", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/static/js/vendor.js", Vulnerable: true, Linked: true,
+		Description: "/blog loads /static/js/vendor.js, which carries a jQuery 1.8.3 banner (a stub, not jQuery).",
+	},
+	{
+		ID: "js-vulnerable-cdn", Title: "Vulnerable jQuery from a CDN URL", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/gallery", Vulnerable: true, Twin: "js-current-cdn", Linked: true,
+		Description: "/gallery references jQuery 1.12.4 on a third-party CDN; identifiable by URL only.",
+	},
+	{
+		ID: "js-current-cdn", Title: "Current jQuery from a CDN URL", Class: "software", CWE: 1104,
+		Method: "GET", Path: "/safe/gallery", Twin: "js-vulnerable-cdn", Linked: true,
+		Description: "/safe/gallery references jQuery 3.7.1 with SRI.",
+	},
+	{
 		ID: "hg-exposed", Title: "Mercurial metadata exposed", Class: "info-disclosure", CWE: 538,
 		Method: "GET", Path: "/.hg/requires", Vulnerable: true,
 		Description: "/.hg/requires is served (not linked).",
