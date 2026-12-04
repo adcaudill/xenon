@@ -475,6 +475,21 @@ var scenarios = []Scenario{
 		Description: "A mysqldump of a users table (fake data).",
 	},
 	{
+		ID: "ds-store-root", Title: ".DS_Store in the web root", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/.DS_Store", Vulnerable: true,
+		Description: "Lists admin-old/ (a folder), release-notes-internal.html (a page nothing links to), and more.",
+	},
+	{
+		ID: "ds-store-nested", Title: ".DS_Store in a folder named by another", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/admin-old/.DS_Store", Vulnerable: true,
+		Description: "Reached only by following admin-old/ from /.DS_Store; lists config.php.bak and users.csv.",
+	},
+	{
+		ID: "ds-store-crawled", Title: ".DS_Store in a crawled directory", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/legacy/.DS_Store", Vulnerable: true,
+		Description: "/legacy/ is crawled (its pages are linked); its .DS_Store lists default.aspx.bak and web.config.",
+	},
+	{
 		ID: "wordlist-file", Title: "Log file in the web root", Class: "discovery", CWE: 538,
 		Method: "GET", Path: "/debug.log", Vulnerable: true,
 		Description: "An application debug log (fake entries) that nothing links to; common-file wordlists find it.",
