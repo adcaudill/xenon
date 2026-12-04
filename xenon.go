@@ -149,6 +149,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /old/{$}", a.oldSite)
 	mux.HandleFunc("GET /safe/assets/", a.safeAssets)
 	mux.HandleFunc("GET /debug.log", plainText(debugLog))
+	mux.HandleFunc("GET /release-notes-internal.html", a.releaseNotes)
+	for p := range dsStores {
+		mux.HandleFunc("GET "+p, a.dsStore)
+	}
 
 	// Everything else gets an nginx-style 404 page (except copies of
 	// /safe/report.php, which are "executed").
