@@ -24,6 +24,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `sqli-blind-user` | `GET /user?name=` | Blind SQL injection, string context: errors swallowed; boolean and time only | `/safe/user` |
 | `sqli-time-track` | `GET /track?ref=` | Blind SQL injection in an `INSERT` (tracking pixel): constant response, time only; only syntactically valid payloads run | `/safe/track` |
 | `xss-reflected-greet` | `GET /greet?name=` | Reflected XSS, HTML text context | `/safe/greet` |
+| `open-redirect` | `GET /go?url=` | Open redirect (Location header, including `//host` and `/\host`); absolute URLs are followed only to reserved test domains | `/safe/go` |
+| `dom-xss` | `GET /dom/welcome#name` | DOM-based XSS: the fragment written with `innerHTML`; a hash-based CSP keeps injected markup from running | `/safe/dom/welcome` |
 | `xss-reflected-attr` | `GET /card?color=` | Reflected XSS, double-quoted attribute (`<>` encoded, quotes not) | `/safe/card` |
 | `xss-reflected-script` | `GET /welcome?ref=` | Reflected XSS, JavaScript string (quotes escaped, `</script>` not) | `/safe/welcome` |
 | `cmdi-ping` | `POST /ping` (`target`) | OS command injection with simulated output (`; \| & && \|\| $() \``, shell quoting, `id`, `cat /etc/passwd`, `echo`, `sleep n`, ...) | `/safe/ping` |

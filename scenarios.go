@@ -72,6 +72,33 @@ var scenarios = []Scenario{
 			"blocking all scripts keeps the reflection from executing in browsers.",
 	},
 	{
+		ID: "open-redirect", Title: "Open redirect", Class: "redirect", CWE: 601,
+		Method: "GET", Path: "/go", Parameter: "url", In: "query", Vulnerable: true,
+		Twin: "open-redirect-safe", Linked: true,
+		Description: "The url parameter is sent back as the Location header without validation, including " +
+			"protocol-relative and backslash forms. To stay harmless, absolute URLs are followed only to " +
+			"reserved test domains (.invalid, .test, .example, .localhost); other hosts go to /.",
+	},
+	{
+		ID: "open-redirect-safe", Title: "Redirect limited to same-site paths", Class: "redirect", CWE: 601,
+		Method: "GET", Path: "/safe/go", Parameter: "url", In: "query",
+		Twin: "open-redirect", Linked: true,
+		Description: "Only paths starting with a single slash are followed.",
+	},
+	{
+		ID: "dom-xss", Title: "DOM-based cross-site scripting", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/dom/welcome", Parameter: "fragment", In: "fragment", Vulnerable: true,
+		Twin: "dom-xss-safe", Linked: true,
+		Description: "The page's script writes the decoded URL fragment into the page with innerHTML. A " +
+			"Content-Security-Policy allowing only that script (by hash) keeps injected markup from running.",
+	},
+	{
+		ID: "dom-xss-safe", Title: "Fragment written as text", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/dom/welcome", Parameter: "fragment", In: "fragment",
+		Twin: "dom-xss", Linked: true,
+		Description: "The same page, writing the fragment with textContent.",
+	},
+	{
 		ID: "xss-greet-safe", Title: "Greeting with HTML encoding", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/safe/greet", Parameter: "name", In: "query",
 		Twin: "xss-reflected-greet", Linked: true,

@@ -194,3 +194,32 @@ func TestTLSUpgrade(t *testing.T) {
 	// Without the upgrade headers, / is the ordinary home page.
 	must(t, do(t, "GET", srv.URL+"/", map[string]string{"Upgrade": "websocket"}), 200)
 }
+
+func TestOpenRedirect(t *testing.T) {
+	srv := newServer(t)
+	for _, c := range []struct{ path, want string }{
+		{"/go?url=https://x.invalid/", "https://x.invalid/"},
+		{"/go?url=//x.test/", "//x.test/"},
+		{"/go?url=/%5Cx.example/", `/\x.example/`},
+		{"/go?url=https://real-site.com/", "/"},
+		{"/go?url=/blog", "/blog"},
+		{"/safe/go?url=https://x.invalid/", "/"},
+		{"/safe/go?url=//x.invalid/", "/"},
+		{"/safe/go?url=/blog", "/blog"},
+	} {
+		r := do(t, "GET", srv.URL+c.path, nil)
+		if r.status != 302 || r.header.Get("Location") != c.want {
+			t.Errorf("%s: %d %q, want %q", c.path, r.status, r.header.Get("Location"), c.want)
+		}
+	}
+}
+
+func TestDOMWelcome(t *testing.T) {
+	srv := newServer(t)
+	r := do(t, "GET", srv.URL+"/dom/welcome", nil)
+	must(t, r, 200, ".innerHTML = ")
+	if csp := r.header.Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'sha256-") {
+		t.Errorf("CSP %q", csp)
+	}
+	must(t, do(t, "GET", srv.URL+"/safe/dom/welcome", nil), 200, ".textContent = ")
+}
