@@ -336,6 +336,14 @@ func TestManifest(t *testing.T) {
 			st = resp.StatusCode
 		}
 		notFound := map[string]bool{"error-page-version": true, "software-nginx-error-page": true, "software-tomcat-error-page": true}
+		// Error scenarios respond with errors by design; reachability is
+		// what matters.
+		if strings.HasPrefix(s.ID, "error-") && s.ID != "error-page-version" {
+			if st == 404 || st == 405 {
+				t.Errorf("%s: %s %s = %d", s.ID, s.Method, s.Path, st)
+			}
+			continue
+		}
 		wantStatus := !notFound[s.ID]
 		if (st == 404 || st == 405) == wantStatus {
 			t.Errorf("%s: %s %s = %d", s.ID, s.Method, s.Path, st)

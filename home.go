@@ -32,6 +32,9 @@ const homeBody = `
   <li><a href="/gallery">Gallery</a></li>
   <li><a href="/legacy/default.aspx">Legacy Portal</a></li>
   <li><a href="/wiki">Internal Wiki</a></li>
+  <li><a href="/legacy/report.aspx">Legacy Report</a></li>
+  <li><a href="/api/orders">API: Orders</a></li>
+  <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
   <li><a href="/api/status">API Status</a></li>
   <li><a href="/api/profile">API: Profile</a></li>
@@ -51,6 +54,8 @@ const homeBody = `
   <li><a href="/safe/account">My Account (safe)</a></li>
   <li><a href="/safe/gallery">Gallery (safe)</a></li>
   <li><a href="/safe/api/profile">API: Profile (safe)</a></li>
+  <li><a href="/safe/api/orders">API: Orders (safe)</a></li>
+  <li><a href="/safe/calendar?month=5">Calendar (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">

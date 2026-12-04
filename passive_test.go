@@ -129,3 +129,17 @@ func TestSoftwareBanners(t *testing.T) {
 	must(t, get(t, srv, "/reports/q3"), 404, "Apache Tomcat/8.5.32")
 	must(t, get(t, srv, "/blog"), 200, `content="WordPress 4.9.8"`)
 }
+
+func TestErrorScenarios(t *testing.T) {
+	srv := newServer(t)
+	must(t, get(t, srv, "/legacy/report.aspx"), 500, "Report.aspx.cs:line 42", "System.NullReferenceException")
+	must(t, get(t, srv, "/api/orders"), 500, "Traceback (most recent call last):")
+	r := get(t, srv, "/safe/api/orders")
+	must(t, r, 500, "internal error")
+	mustNot(t, r, "Traceback")
+	must(t, get(t, srv, "/calendar?month=5"), 200, "month 5")
+	must(t, get(t, srv, "/calendar?month=5'"), 500, "java.lang.NumberFormatException", "CalendarServlet.java:41")
+	r = get(t, srv, "/safe/calendar?month=5'")
+	must(t, r, 400, "from 1 to 12")
+	mustNot(t, r, "java.")
+}

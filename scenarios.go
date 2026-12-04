@@ -325,6 +325,35 @@ var scenarios = []Scenario{
 			"distribution backport caveat.",
 	},
 	{
+		ID: "error-aspnet-ysod", Title: "ASP.NET error page with stack trace", Class: "errors", CWE: 209,
+		Method: "GET", Path: "/legacy/report.aspx", Vulnerable: true, Linked: true,
+		Description: "A 500 \"Server Error in '/' Application\" page with a NullReferenceException stack trace " +
+			"and source path.",
+	},
+	{
+		ID: "error-python-traceback", Title: "Python traceback", Class: "errors", CWE: 209,
+		Method: "GET", Path: "/api/orders", Vulnerable: true, Twin: "error-python-traceback-safe", Linked: true,
+		Description: "A 500 response containing a Python traceback.",
+	},
+	{
+		ID: "error-python-traceback-safe", Title: "Generic API error", Class: "errors", CWE: 209,
+		Method: "GET", Path: "/safe/api/orders", Twin: "error-python-traceback", Linked: true,
+		Description: "A 500 response with a generic JSON error and a reference ID.",
+	},
+	{
+		ID: "error-java-probe", Title: "Java stack trace on invalid input", Class: "errors", CWE: 209,
+		Method: "GET", Path: "/calendar", Parameter: "month", In: "query", Vulnerable: true,
+		Twin: "error-java-probe-safe", Linked: true,
+		Description: "A non-numeric month produces a 500 page with a NumberFormatException stack trace. Normal " +
+			"pages never show it; only scanner input does.",
+	},
+	{
+		ID: "error-java-probe-safe", Title: "Calendar with input validation", Class: "errors", CWE: 209,
+		Method: "GET", Path: "/safe/calendar", Parameter: "month", In: "query",
+		Twin: "error-java-probe", Linked: true,
+		Description: "Invalid months get a 400 with a friendly message.",
+	},
+	{
 		ID: "hg-exposed", Title: "Mercurial metadata exposed", Class: "info-disclosure", CWE: 538,
 		Method: "GET", Path: "/.hg/requires", Vulnerable: true,
 		Description: "/.hg/requires is served (not linked).",
