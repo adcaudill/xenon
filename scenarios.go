@@ -481,6 +481,72 @@ var scenarios = []Scenario{
 			"Python/3.8. Apache is outdated; OpenSSL 1.1.1, Perl 5.30, and Python 3.8 are end-of-life.",
 	},
 	{
+		ID: "tomcat-manager", Title: "Tomcat Manager exposed", Class: "apps", CWE: 749,
+		Method: "GET", Path: "/manager/html", Vulnerable: true, Twin: "tomcat-host-manager-safe",
+		Description: "The Tomcat Manager asks for credentials (401) from any address.",
+	},
+	{
+		ID: "tomcat-host-manager-safe", Title: "Tomcat Host Manager restricted", Class: "apps", CWE: 749,
+		Method: "GET", Path: "/host-manager/html", Twin: "tomcat-manager",
+		Description: "The Host Manager refuses remote access (403); its page also mentions tomcat-users.xml.",
+	},
+	{
+		ID: "struts-sample", Title: "Struts 2 showcase deployed", Class: "apps", CWE: 1295,
+		Method: "GET", Path: "/struts2-showcase/showcase.action", Vulnerable: true,
+		Description: "The Struts 2 sample application is deployed.",
+	},
+	{
+		ID: "jira-detected", Title: "Jira 7.13.0", Class: "apps",
+		Method: "GET", Path: "/jira/secure/Dashboard.jspa", Vulnerable: true,
+		Description: "A Jira dashboard showing its version (7.13.0, build 713000) in meta tags.",
+	},
+	{
+		ID: "jira-signup", Title: "Jira public sign-up", Class: "apps", CWE: 284,
+		Method: "GET", Path: "/jira/secure/Signup!default.jspa", Vulnerable: true,
+		Description: "Anyone can create a Jira account.",
+	},
+	{
+		ID: "aspnet-debug", Title: "ASP.NET debugging enabled", Class: "apps", CWE: 11,
+		Method: "DEBUG", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
+		Description: "DEBUG with Command: stop-debug returns OK; other unknown verbs return 405.",
+	},
+	{
+		ID: "aspnet-handlers", Title: ".NET Remoting handlers mapped", Class: "apps", CWE: 16,
+		Method: "GET", Path: "/legacy/service.rem", Vulnerable: true,
+		Description: "Any name ending in .rem or .soap under /legacy/ reaches .NET Remoting (RemotingException); " +
+			".aspx, .asmx, and .ashx reach ASP.NET.",
+	},
+	{
+		ID: "telerik-rau", Title: "Telerik RadAsyncUpload enabled", Class: "apps", CWE: 502,
+		Method: "GET", Path: "/legacy/Telerik.Web.UI.WebResource.axd", Vulnerable: true, Linked: true,
+		Description: "The legacy portal loads Telerik.Web.UI.WebResource.axd; with type=rau it confirms the handler.",
+	},
+	{
+		ID: "rails-cve-2019-5418", Title: "Rails file disclosure (CVE-2019-5418)", Class: "apps", CWE: 22,
+		Method: "GET", Path: "/board", Vulnerable: true, Twin: "rails-cve-2019-5418-safe", Linked: true,
+		Description: "A Rails page that renders the file a crafted Accept header names (a fake /etc/passwd).",
+	},
+	{
+		ID: "rails-cve-2019-5418-safe", Title: "Patched Rails page", Class: "apps", CWE: 22,
+		Method: "GET", Path: "/safe/board", Twin: "rails-cve-2019-5418", Linked: true,
+		Description: "The same Rails page, ignoring crafted Accept headers.",
+	},
+	{
+		ID: "wordpress-user-enum", Title: "WordPress REST API lists users", Class: "apps", CWE: 200,
+		Method: "GET", Path: "/blog/wp-json/wp/v2/users", Vulnerable: true,
+		Description: "The blog (WordPress under /blog/) lists admin and jane through /wp-json/wp/v2/users.",
+	},
+	{
+		ID: "wordpress-path-disclosure", Title: "WordPress plugin path disclosure", Class: "apps", CWE: 209,
+		Method: "GET", Path: "/blog/wp-content/plugins/hello.php", Vulnerable: true,
+		Description: "Requesting hello.php directly shows a PHP fatal error with the install path.",
+	},
+	{
+		ID: "waf-cloudflare", Title: "Served through Cloudflare", Class: "waf",
+		Method: "GET", Path: "/gallery", Vulnerable: true, Linked: true,
+		Description: "The gallery carries Cloudflare's Server and CF-RAY headers.",
+	},
+	{
 		ID: "ds-store-root", Title: ".DS_Store in the web root", Class: "info-disclosure", CWE: 538,
 		Method: "GET", Path: "/.DS_Store", Vulnerable: true,
 		Description: "Lists admin-old/ (a folder), release-notes-internal.html (a page nothing links to), and more.",

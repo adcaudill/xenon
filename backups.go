@@ -94,11 +94,15 @@ func (a *app) safeDocs(w http.ResponseWriter, r *http.Request) {
 		html.EscapeString(r.URL.Path)+`.</p>`)
 }
 
-// fallback serves the executed-copy behavior of /safe/report.php*, and the
-// nginx 404 page for everything else.
+// fallback serves the executed-copy behavior of /safe/report.php*, ASP.NET
+// handler responses under /legacy/, and the nginx 404 page for everything
+// else.
 func (a *app) fallback(w http.ResponseWriter, r *http.Request) {
 	if strings.HasPrefix(r.URL.Path, "/safe/report.php") {
 		a.safeReport(w, r)
+		return
+	}
+	if a.legacyHandler(w, r) {
 		return
 	}
 	notFound(w, r)

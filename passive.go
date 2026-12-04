@@ -88,6 +88,7 @@ func (a *app) blog(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Via", "1.1 varnish (Varnish/6.0)")
 	w.Header().Set("X-Backend-Server", "web-02.xenon.internal")
 	render(w, http.StatusOK, "Xenon Blog", `<meta name="generator" content="WordPress 4.9.8" />`+
+		`<link rel="stylesheet" href="/blog/wp-content/themes/twentyseventeen/style.css" />`+
 		`<script src="/static/js/vendor.js"></script>`+backLink+`
 <h1>Xenon Blog</h1>
 <article><h2>Noble gases and you</h2><p>Posted on December 10, 2024 by admin</p>
@@ -113,6 +114,7 @@ func (a *app) legacyPage(w http.ResponseWriter, _ *http.Request) {
 	h.Add("Set-Cookie", "ASP.NET_SessionId=d41d8cd98f00b204e9800998; path=/; HttpOnly; SameSite=None")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`<html><head><title>Xenon Legacy Portal</title></head><body>
+<script src="/legacy/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl00_RadScriptManager1_TSM&amp;compress=1"></script>
 <h1>Legacy Portal</h1><p>This portal will be retired soon.</p>
 <p><a href="/">Back to Home</a></p></body></html>`))
 }
@@ -190,6 +192,9 @@ func (a *app) safeAccount(w http.ResponseWriter, _ *http.Request) {
 // served over HTTPS) and a third-party script without SRI (scenarios
 // mixed-content, sri-missing).
 func (a *app) gallery(w http.ResponseWriter, r *http.Request) {
+	// Served through Cloudflare (scenario waf-cloudflare).
+	w.Header().Set("Server", "cloudflare")
+	w.Header().Set("CF-RAY", "8f1e2d3c4b5a6978-IAD")
 	insecure := "http://" + r.Host
 	render(w, http.StatusOK, "Xenon Gallery", backLink+`
 <h1>Gallery</h1>

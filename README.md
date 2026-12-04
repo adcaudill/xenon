@@ -54,6 +54,14 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
 | `backup-source`, `backup-copy`, `backup-archive`, `backup-sql-dump` | `/legacy/default.aspx.bak`, `/about.old`, `/legacy.zip`, `/backup.sql` | Backups: ASP.NET source with a (fake) connection string, an older copy of a page, a zip of `/legacy/`, a mysqldump (not linked) | `/safe/report.php.bak` (copies "executed" as the page), `/safe/docs/` (soft 404 echoing the path) |
+| `tomcat-manager` | `GET /manager/html` | Tomcat Manager login (401) reachable remotely | `/host-manager/html` (403: remote access refused) |
+| `struts-sample` | `GET /struts2-showcase/showcase.action` | Struts 2 showcase deployed | |
+| `jira-detected`, `jira-signup` | `GET /jira/secure/Dashboard.jspa`, `/jira/secure/Signup!default.jspa` | Jira 7.13.0 with public sign-up | |
+| `aspnet-debug`, `aspnet-handlers` | `DEBUG /legacy/default.aspx`, `/legacy/*.rem` | ASP.NET debugging enabled; .NET Remoting handlers mapped | |
+| `telerik-rau` | `/legacy/Telerik.Web.UI.WebResource.axd?type=rau` | Telerik RadAsyncUpload handler enabled | |
+| `rails-cve-2019-5418` | `GET /board` with `Accept: ../../etc/passwd{{` | Rails file disclosure (a fake passwd file) | `/safe/board` |
+| `wordpress-user-enum`, `wordpress-path-disclosure` | `/blog/wp-json/wp/v2/users`, `/blog/wp-content/plugins/hello.php` | WordPress (under /blog/) lists users; a plugin file shows the install path | |
+| `waf-cloudflare` | `GET /gallery` | Cloudflare `Server` and `CF-RAY` headers | |
 | `ds-store-root`, `ds-store-nested`, `ds-store-crawled` | `/.DS_Store`, `/admin-old/.DS_Store`, `/legacy/.DS_Store` | Finder metadata listing file names: the root's names an unlinked page and a folder whose own `.DS_Store` is reachable only by following it; `/legacy/` is a crawled directory | |
 | `wordlist-file`, `wordlist-dir` | `/debug.log`, `/old/` | Unlinked content found by common-file and common-directory wordlists | |
 | `dir-listing-apache`, `dir-listing-nginx` | `/static/js/`, `/uploads/` | Directory listings: Apache index of a linked script's directory; nginx autoindex of an unlinked directory, found only by the directory wordlist | `/safe/assets/` (403; readme mentions "Index of" in prose) |
