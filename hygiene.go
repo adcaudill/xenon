@@ -22,12 +22,13 @@ func (a *app) prefs(w http.ResponseWriter, r *http.Request) {
 		w.Header().Add("Set-Cookie", "__Host-prefs=compact; Path=/prefs; Secure; HttpOnly; SameSite=Lax")
 		w.Header().Add("Set-Cookie", "remember_token=xenon-fake; Domain="+host+"; Path=/; Secure; HttpOnly; SameSite=Lax")
 	}
+	w.Header().Set("Cache-Control", "no-store")
 	render(w, http.StatusOK, "Preferences", backLink+"<h1>Preferences</h1><p>Compact layout saved.</p>")
 }
 
-// newsCache is a shared cache in front of /news, keyed on the URL alone
-// (scenario cache-poisoning-news); /safe/news keys on X-Forwarded-Host
-// too. It holds a bounded number of entries.
+// newsCache is a shared cache in front of /news, keyed on the host and URL
+// alone (scenario cache-poisoning-news); /safe/news keys on
+// X-Forwarded-Host too. It holds a bounded number of entries.
 type newsCache struct {
 	mu      sync.Mutex
 	entries map[string]string
@@ -67,9 +68,9 @@ func newsPage(r *http.Request) string {
 
 func (a *app) news(safe bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		c, key := &news, r.URL.String()
+		c, key := &news, r.Host+r.URL.String()
 		if safe {
-			c, key = &safeNews, r.URL.String()+"|"+r.Header.Get("X-Forwarded-Host")
+			c, key = &safeNews, r.Host+r.URL.String()+"|"+r.Header.Get("X-Forwarded-Host")
 			w.Header().Set("Vary", "X-Forwarded-Host")
 		}
 		body, hit := c.get(key, func() string { return newsPage(r) })
