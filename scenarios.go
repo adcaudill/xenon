@@ -934,6 +934,51 @@ var scenarios = []Scenario{
 		Twin:        "api-sqli-openapi-path",
 		Description: "The same operation, rejecting ids that are not numbers.",
 	},
+	{
+		ID: "multipart-sqli", Title: "SQL injection in a multipart form", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/profile/edit", Parameter: "display_name", In: "body-multipart", Vulnerable: true,
+		Twin: "multipart-sqli-safe", Linked: true,
+		Description: "The profile form is multipart/form-data (it has a file input), and the endpoint refuses " +
+			"anything else; the display name is quoted into SQL.",
+	},
+	{
+		ID: "multipart-sqli-safe", Title: "Multipart form with a bound parameter", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/safe/profile/edit", Parameter: "display_name", In: "body-multipart",
+		Twin: "multipart-sqli", Linked: true,
+		Description: "The same form, binding the display name.",
+	},
+	{
+		ID: "xxe-stock-import", Title: "XML external entities in an XML API", Class: "xxe", CWE: 611,
+		Method: "POST", Path: "/api/v2/stock/import", Parameter: "stock/sku", In: "body-xml", Vulnerable: true,
+		Twin: "xxe-stock-import-safe",
+		Description: "The stock import (in the OpenAPI document, XML only) parses with external entities: one " +
+			"naming file:///etc/passwd expands to a fake passwd file (simulated; nothing is read).",
+	},
+	{
+		ID: "xxe-stock-import-safe", Title: "XML API refusing DOCTYPEs", Class: "xxe", CWE: 611,
+		Method: "POST", Path: "/api/v2/safe/stock/import", Parameter: "stock/sku", In: "body-xml",
+		Twin:        "xxe-stock-import",
+		Description: "The same operation, refusing documents with a DOCTYPE.",
+	},
+	{
+		ID: "api-sqli-openapi-xml", Title: "SQL injection in an XML element", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/api/v2/stock/import", Parameter: "stock/sku", In: "body-xml", Vulnerable: true,
+		Twin:        "api-sqli-openapi-xml-safe",
+		Description: "The stock import quotes the sku element's text into SQL.",
+	},
+	{
+		ID: "api-sqli-openapi-xml-safe", Title: "XML element bound as a parameter", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/api/v2/safe/stock/import", Parameter: "stock/sku", In: "body-xml",
+		Twin:        "api-sqli-openapi-xml",
+		Description: "The same operation, binding the sku.",
+	},
+	{
+		ID: "xxe-content-type", Title: "XML external entities in a JSON API that also takes XML", Class: "xxe",
+		CWE: 611, Method: "POST", Path: "/api/v2/orders/search", Parameter: "customer.email", In: "body-json",
+		Vulnerable: true,
+		Description: "The order search is described and called with JSON, but parses XML too, with external " +
+			"entities (simulated). Its safe twin takes only JSON.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
