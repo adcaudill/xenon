@@ -855,6 +855,38 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/api/session-legacy", Vulnerable: true, Linked: true,
 		Description: "A legacy session API issues tokens with alg \"none\" and no signature.",
 	},
+	{
+		ID: "traversal-download", Title: "Path traversal in a download", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/download", Parameter: "file", In: "query", Vulnerable: true,
+		Twin: "traversal-download-safe", Linked: true,
+		Description: "The file name is joined to the downloads directory without checking where the result " +
+			"points; ../ sequences reach a (fake) /etc/passwd. Files come from a map, not the disk.",
+	},
+	{
+		ID: "traversal-download-safe", Title: "Download by base name", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/safe/download", Parameter: "file", In: "query",
+		Twin: "traversal-download", Linked: true,
+		Description: "Only the file name's base name is used.",
+	},
+	{
+		ID: "ssti-preview", Title: "Template injection (Jinja2 syntax, GET)", Class: "ssti", CWE: 1336,
+		Method: "GET", Path: "/preview", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "ssti-preview-safe", Linked: true,
+		Description: "The name is built into a template, and {{ a*b }} expressions are evaluated. Only " +
+			"integer products are: nothing else is a template.",
+	},
+	{
+		ID: "ssti-preview-safe", Title: "Name passed to a fixed template", Class: "ssti", CWE: 1336,
+		Method: "GET", Path: "/safe/preview", Parameter: "name", In: "query",
+		Twin: "ssti-preview", Linked: true,
+		Description: "The name is data, shown as typed.",
+	},
+	{
+		ID: "ssti-letter", Title: "Template injection (FreeMarker syntax, POST)", Class: "ssti", CWE: 1336,
+		Method: "POST", Path: "/letter", Parameter: "greeting", In: "body-form", Vulnerable: true, Linked: true,
+		Description: "The greeting is built into a template, and ${a*b} expressions are evaluated (integer " +
+			"products only).",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

@@ -43,6 +43,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
 | `sqli-robots-staging` | `GET /staging/orders?ref=` | SQL injection, error-based, in a staging area named only by a robots.txt `Disallow` rule (not linked) | `/safe/staging/orders` |
 | `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
+| `traversal-download` | `GET /download?file=` | Path traversal: the name is joined to the downloads directory unchecked; `../` reaches a fake `/etc/passwd` (files come from a map) | `/safe/download` |
+| `ssti-preview` | `GET /preview?name=` | Template injection, Jinja2 syntax (`{{ a*b }}`; only integer products are evaluated) | `/safe/preview` |
+| `ssti-letter` | `POST /letter` (`greeting`) | Template injection, FreeMarker syntax (`${a*b}`) | |
 | `api-sqli-openapi-query` | `GET /api/v2/inventory?sku=` | SQL injection in an API known only from its OpenAPI document (`/openapi.json`, scenario `openapi-spec`; `$ref` parameters, a server URL) | `/api/v2/safe/inventory` |
 | `api-sqli-openapi-json` | `POST /api/v2/orders/search` (`customer.email`) | SQL injection through a JSON body described by `$ref` schemas in the OpenAPI document | `/api/v2/safe/orders/search` |
 | `graphql-sqli` | `POST /graphql`, `product(name:)` | SQL injection in a GraphQL argument, known only from introspection (scenario `graphql-introspection`); errors come back as GraphQL errors; mutations are refused | `safeProduct(name:)`; `/safe/graphql` refuses introspection |
