@@ -31,6 +31,7 @@ const homeBody = `
   <li><a href="/blog">Blog</a></li>
   <li><a href="/about">About</a></li>
   <li><a href="/promo">Promotions</a></li>
+  <li><a href="/spa/">Widgets App</a></li>
   <li><a href="/account">My Account</a></li>
   <li><a href="/gallery">Gallery</a></li>
   <li><a href="/legacy/default.aspx">Legacy Portal</a></li>
@@ -53,6 +54,7 @@ const homeBody = `
   <li><a href="/safe/product?id=1">Product Catalog (safe)</a></li>
   <li><a href="/safe/greet?name=guest">Greeting Page (safe)</a></li>
   <li><a href="/safe/promo">Promotions (safe)</a></li>
+  <li><a href="/safe/spa/">Widgets App (safe)</a></li>
   <li><a href="/safe/go?url=/blog">Outbound Link (safe)</a></li>
   <li><a href="/safe/dom/welcome">Personal Welcome (safe)</a></li>
   <li><a href="/safe/ping">Ping Page (safe)</a></li>

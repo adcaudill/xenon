@@ -113,6 +113,13 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/api/profile", a.safeAPIProfile)
 	mux.HandleFunc("GET /api/public", a.apiPublic)
 	mux.HandleFunc("GET /about", a.about)
+	for _, base := range []string{"/spa", "/safe/spa"} {
+		mux.HandleFunc("GET "+base+"/", a.spaPage)
+		mux.HandleFunc("GET "+base+"/static/app.js", a.spaApp)
+		mux.HandleFunc("POST "+base+"/api/featured", a.spaFeatured)
+	}
+	mux.HandleFunc("POST /spa/session", a.spaSession)
+	mux.HandleFunc("POST /safe/spa/session", a.safeSPASession)
 	mux.HandleFunc("GET /promo", a.promo)
 	mux.HandleFunc("GET /safe/promo", a.safePromo)
 	mux.HandleFunc("GET /account", a.account)

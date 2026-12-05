@@ -236,3 +236,28 @@ func TestPromoCSP(t *testing.T) {
 		t.Errorf("the nonce must change: %q, %q", a, b)
 	}
 }
+
+func TestSPA(t *testing.T) {
+	srv := newServer(t)
+	for _, p := range []string{"/spa/", "/spa/login", "/safe/spa/catalog"} {
+		r := do(t, "GET", srv.URL+p, nil)
+		must(t, r, 200, `<div id="root"></div>`, "/static/app.js")
+		mustNot(t, r, "<form")
+	}
+	must(t, do(t, "GET", srv.URL+"/spa/static/app.js", nil), 200, `action: base + "/session"`)
+	post := func(path, user string) result {
+		resp, err := http.PostForm(srv.URL+path, map[string][]string{"username": {user}, "password": {"x"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		b, _ := io.ReadAll(resp.Body)
+		return result{status: resp.StatusCode, body: string(b)}
+	}
+	if a, b := post("/spa/session", "admin").body, post("/spa/session", "nobody-here").body; a == b {
+		t.Error("the vulnerable app must tell users apart")
+	}
+	if a, b := post("/safe/spa/session", "admin").body, post("/safe/spa/session", "nobody-here").body; a != b {
+		t.Error("the safe app must not")
+	}
+}
