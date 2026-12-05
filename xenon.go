@@ -16,6 +16,7 @@ package xenon
 import (
 	"embed"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -47,6 +48,9 @@ type app struct {
 	managerLock lockout
 	// jspUploads holds JSP files PUT into /reports/.
 	jspUploads uploadStore
+	// sessions are the session cookies /login has issued (the members area
+	// requires one).
+	sessions sync.Map
 }
 
 // New returns the xenon HTTP handler.
@@ -113,6 +117,9 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/api/profile", a.safeAPIProfile)
 	mux.HandleFunc("GET /api/public", a.apiPublic)
 	mux.HandleFunc("GET /about", a.about)
+	mux.HandleFunc("GET /members/{$}", a.members)
+	mux.HandleFunc("GET /members/invoice", a.memberInvoice)
+	mux.HandleFunc("GET /safe/members/invoice", a.safeMemberInvoice)
 	for _, base := range []string{"/spa", "/safe/spa"} {
 		mux.HandleFunc("GET "+base+"/", a.spaPage)
 		mux.HandleFunc("GET "+base+"/static/app.js", a.spaApp)

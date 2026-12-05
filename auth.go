@@ -56,7 +56,9 @@ func (a *app) loginPost(w http.ResponseWriter, r *http.Request) {
 	}
 	if known && pass == want {
 		// Session cookie intentionally lacks Secure.
-		http.SetCookie(w, &http.Cookie{Name: "session", Value: sessionToken(), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}) //nolint:gosec // missing Secure is part of the scenario
+		tok := sessionToken()
+		a.sessions.Store(tok, user)
+		http.SetCookie(w, &http.Cookie{Name: "session", Value: tok, Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode}) //nolint:gosec // missing Secure is part of the scenario
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	}
@@ -69,7 +71,9 @@ func (a *app) safeLoginPost(w http.ResponseWriter, r *http.Request) {
 	a.sleep(r.Context(), a.opts.TimingDelay)
 	want, known := accounts[user]
 	if known && subtle.ConstantTimeCompare([]byte(pass), []byte(want)) == 1 {
-		http.SetCookie(w, &http.Cookie{Name: "session", Value: sessionToken(), Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
+		tok := sessionToken()
+		a.sessions.Store(tok, user)
+		http.SetCookie(w, &http.Cookie{Name: "session", Value: tok, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
 		http.Redirect(w, r, "/", http.StatusFound)
 		return
 	}
