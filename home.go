@@ -51,6 +51,8 @@ const homeBody = `
   <li><a href="/downloads">Downloads</a></li>
   <li><a href="/preview?name=friend">Card Preview</a></li>
   <li><a href="/letter">Letters</a></li>
+  <li><a href="/lang?set=en">Language: English</a></li>
+  <li><a href="/account/recover">Recover Account</a></li>
   <li><a href="/api/token">API: Token</a></li>
   <li><a href="/api/session-legacy">API: Legacy Session</a></li>
 </ul>
@@ -83,6 +85,8 @@ const homeBody = `
   <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
   <li><a href="/safe/checkout">Checkout (safe)</a></li>
   <li><a href="/safe/preview?name=friend">Card Preview (safe)</a></li>
+  <li><a href="/safe/lang?set=en">Language: English (safe)</a></li>
+  <li><a href="/safe/account/recover">Recover Account (safe)</a></li>
   <li><a href="/safe/api/token">API: Token (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">

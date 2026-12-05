@@ -43,6 +43,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
 | `sqli-robots-staging` | `GET /staging/orders?ref=` | SQL injection, error-based, in a staging area named only by a robots.txt `Disallow` rule (not linked) | `/safe/staging/orders` |
 | `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
+| `crlf-lang` | `GET /lang?set=` | CRLF injection: the value goes into `Content-Language` with its line breaks, and lines after a break become headers (simulated) | `/safe/lang` |
+| `host-header-recover` | `GET /account/recover` | The password reset link is built from `X-Forwarded-Host`, or `Host` | `/safe/account/recover` |
 | `traversal-download` | `GET /download?file=` | Path traversal: the name is joined to the downloads directory unchecked; `../` reaches a fake `/etc/passwd` (files come from a map) | `/safe/download` |
 | `ssti-preview` | `GET /preview?name=` | Template injection, Jinja2 syntax (`{{ a*b }}`; only integer products are evaluated) | `/safe/preview` |
 | `ssti-letter` | `POST /letter` (`greeting`) | Template injection, FreeMarker syntax (`${a*b}`) | |
