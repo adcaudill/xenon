@@ -111,6 +111,20 @@ var scenarios = []Scenario{
 		Description: "A fresh nonce per response with 'strict-dynamic', object-src 'none', and base-uri 'none'.",
 	},
 	{
+		ID: "spa-user-enum", Title: "User enumeration in a single-page app", Class: "user-enum", CWE: 204,
+		Method: "POST", Path: "/spa/session", Parameter: "username", In: "body-form", Vulnerable: true,
+		Twin: "spa-user-enum-safe", Linked: false,
+		Description: "The Widgets App at /spa/ is client-rendered: every page is an empty shell, and its script " +
+			"renders the navigation and the sign-in form. The form posts to /spa/session, which tells unknown " +
+			"usernames apart from wrong passwords. Only a scanner that renders the app finds the form.",
+	},
+	{
+		ID: "spa-user-enum-safe", Title: "Single-page app sign-in with a generic error", Class: "user-enum", CWE: 204,
+		Method: "POST", Path: "/safe/spa/session", Parameter: "username", In: "body-form",
+		Twin: "spa-user-enum", Linked: false,
+		Description: "The same app at /safe/spa/, answering every failed sign-in the same way.",
+	},
+	{
 		ID: "xss-greet-safe", Title: "Greeting with HTML encoding", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/safe/greet", Parameter: "name", In: "query",
 		Twin: "xss-reflected-greet", Linked: true,
