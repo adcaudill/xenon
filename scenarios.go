@@ -910,6 +910,30 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/account/recover", Twin: "host-header-recover", Linked: true,
 		Description: "The same page, using a configured host name.",
 	},
+	{
+		ID: "path-sqli-item", Title: "SQL injection in a path segment", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/catalog/item/1001", Parameter: "id", In: "path", Vulnerable: true,
+		Twin: "path-sqli-item-safe", Linked: true,
+		Description: "The item id in /catalog/item/{id} is quoted into SQL; a quote produces a MySQL error.",
+	},
+	{
+		ID: "path-sqli-item-safe", Title: "Path segment bound as a parameter", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/catalog/item/1001", Parameter: "id", In: "path",
+		Twin: "path-sqli-item", Linked: true,
+		Description: "The same page, with the id bound.",
+	},
+	{
+		ID: "api-sqli-openapi-path", Title: "SQL injection in an API path parameter known from its OpenAPI document",
+		Class: "sqli", CWE: 89, Method: "GET", Path: "/api/v2/orders/1001", Parameter: "orderId", In: "path",
+		Vulnerable: true, Twin: "api-sqli-openapi-path-safe",
+		Description: "GET /orders/{orderId} places the id in SQL unquoted; anything but a number is a syntax error.",
+	},
+	{
+		ID: "api-sqli-openapi-path-safe", Title: "API path parameter validated", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/api/v2/safe/orders/1001", Parameter: "orderId", In: "path",
+		Twin:        "api-sqli-openapi-path",
+		Description: "The same operation, rejecting ids that are not numbers.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
