@@ -979,6 +979,55 @@ var scenarios = []Scenario{
 		Description: "The order search is described and called with JSON, but parses XML too, with external " +
 			"entities (simulated). Its safe twin takes only JSON.",
 	},
+	{
+		ID: "security-txt-expired", Title: "Expired security.txt", Class: "policy",
+		Method: "GET", Path: "/.well-known/security.txt", Vulnerable: true,
+		Description: "security.txt has a Contact, but its Expires date is in the past.",
+	},
+	{
+		ID: "admin-phpmyadmin", Title: "phpMyAdmin login page", Class: "apps", CWE: 749,
+		Method: "GET", Path: "/phpmyadmin/", Vulnerable: true,
+		Description: "phpMyAdmin's login page (static) is reachable.",
+	},
+	{
+		ID: "jenkins-script-console", Title: "Jenkins script console without sign-in", Class: "apps", CWE: 306,
+		Method: "GET", Path: "/script", Vulnerable: true,
+		Description: "The Jenkins script console page is served without a sign-in; it is static and runs nothing.",
+	},
+	{
+		ID: "solr-admin", Title: "Solr admin API without authentication", Class: "apps", CWE: 306,
+		Method: "GET", Path: "/solr/admin/info/system", Vulnerable: true,
+		Description: "Solr's system info (version 8.2.0) is served without authentication.",
+	},
+	{
+		ID: "rails-info", Title: "Rails development info page", Class: "apps", CWE: 489,
+		Method: "GET", Path: "/rails/info/properties", Vulnerable: true,
+		Description: "Rails' /rails/info/properties shows versions and the development environment.",
+	},
+	{
+		ID: "django-debug", Title: "Django in debug mode", Class: "apps", CWE: 489,
+		Method: "GET", Path: "/shop/", Vulnerable: true, Linked: true,
+		Description: "The shop (linked from the home page) answers with Django's debug 404 page, which lists " +
+			"the URL patterns.",
+	},
+	{
+		ID: "swagger-ui-spec", Title: "API described only through Swagger UI", Class: "api", CWE: 200,
+		Method: "GET", Path: "/swagger-ui/", Vulnerable: true, Linked: true,
+		Description: "The API Explorer is Swagger UI; its swagger-initializer.js names an OpenAPI document at " +
+			"/partner-api/v1/openapi.json, a path no probe guesses.",
+	},
+	{
+		ID: "api-sqli-swagger-ui", Title: "SQL injection in an API known only through Swagger UI", Class: "sqli",
+		CWE: 89, Method: "GET", Path: "/partner/v1/lookup", Parameter: "ref", In: "query", Vulnerable: true,
+		Twin:        "api-sqli-swagger-ui-safe",
+		Description: "The partner lookup quotes the reference into SQL.",
+	},
+	{
+		ID: "api-sqli-swagger-ui-safe", Title: "Partner lookup with a bound parameter", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/partner/v1/safe/lookup", Parameter: "ref", In: "query",
+		Twin:        "api-sqli-swagger-ui",
+		Description: "The same operation, binding the reference.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

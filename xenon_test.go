@@ -335,7 +335,8 @@ func TestManifest(t *testing.T) {
 			_ = resp.Body.Close()
 			st = resp.StatusCode
 		}
-		notFound := map[string]bool{"error-page-version": true, "software-nginx-error-page": true, "software-tomcat-error-page": true}
+		notFound := map[string]bool{"error-page-version": true, "software-nginx-error-page": true, "software-tomcat-error-page": true,
+			"django-debug": true}
 		// Error scenarios respond with errors by design; reachability is
 		// what matters.
 		if strings.HasPrefix(s.ID, "error-") && s.ID != "error-page-version" {
