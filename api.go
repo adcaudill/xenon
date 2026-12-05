@@ -135,7 +135,8 @@ func (a *app) safeOrderSearch(w http.ResponseWriter, r *http.Request) {
 
 func (a *app) order(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprintf(w, `{"id":%q,"status":"open"}`, r.PathValue("id"))
+	b, _ := json.Marshal(map[string]string{"id": r.PathValue("id"), "status": "open"})
+	_, _ = w.Write(b)
 }
 
 func (a *app) deleteOrder(w http.ResponseWriter, _ *http.Request) {
@@ -347,7 +348,7 @@ func (a *app) graphQL(safe bool) http.HandlerFunc {
 
 // Exposed credential files and debug tooling. Every value is fake.
 
-const gitCredentials = "https://deploy:xenon-fake-token-0000@git.example.com\n"
+const gitCredentials = "https://deploy:xenon-fake-token-0000@git.example.com\n" //nolint:gosec // fake credentials are the scenario
 
 const sftpJSON = `{
     "name": "xenon production",
@@ -361,7 +362,7 @@ const sftpJSON = `{
 }
 `
 
-const htpasswd = "admin:$apr1$xenonfak$e0000000000000000000/\n"
+const htpasswd = "admin:$apr1$xenonfak$e0000000000000000000/\n" //nolint:gosec // a fake hash is the scenario
 
 const werkzeugConsole = `<!doctype html>
 <html lang=en>
