@@ -1,8 +1,10 @@
 package xenon
 
 import (
+	"encoding/json"
 	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 )
 
@@ -47,7 +49,10 @@ const spaScript = `(function () {
     root.appendChild(el("h1", {}, "Xenon Widgets"));
     root.appendChild(el("p", {}, "Everything you need, rendered in your browser."));
   }
-  fetch(base + "/api/featured", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({limit: 3})});
+  var api = {"Accept": "application/json", "X-Widgets-Client": "web"};
+  fetch(base + "/api/products?category=widgets", {headers: api});
+  fetch(base + "/api/featured", {method: "POST", headers: Object.assign({"Content-Type": "application/json"}, api),
+    body: JSON.stringify({filter: {limit: 3, sort: "popular"}})});
 })();`
 
 func spaBase(r *http.Request) string {
@@ -67,9 +72,96 @@ func (a *app) spaApp(w http.ResponseWriter, _ *http.Request) {
 	fmt.Fprint(w, spaScript)
 }
 
-func (a *app) spaFeatured(w http.ResponseWriter, _ *http.Request) {
+// The app's JSON API. The vulnerable endpoints build SQL from their input,
+// and report database errors in the JSON response; the /safe/spa twins
+// validate it. Requests without the app's client header are refused, as
+// APIs that only serve their own front end do.
+
+const spaProducts = `[{"id":1,"name":"Widget"},{"id":2,"name":"Gadget"},{"id":3,"name":"Gizmo"}]`
+
+func jsonError(w http.ResponseWriter, status int, msg string) {
 	w.Header().Set("Content-Type", "application/json")
-	fmt.Fprint(w, `[{"id":1,"name":"Widget"},{"id":2,"name":"Gadget"},{"id":3,"name":"Gizmo"}]`)
+	w.WriteHeader(status)
+	b, _ := json.Marshal(map[string]string{"error": msg})
+	_, _ = w.Write(b)
+}
+
+func spaClient(w http.ResponseWriter, r *http.Request) bool {
+	if r.Header.Get("X-Widgets-Client") == "" {
+		jsonError(w, http.StatusBadRequest, "unsupported client")
+		return false
+	}
+	return true
+}
+
+// mysqlSyntaxError is MySQL's message for a statement broken at near.
+func mysqlSyntaxError(near string) string {
+	return "You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version " +
+		"for the right syntax to use near '" + near + "' at line 1"
+}
+
+// spaProductsAPI simulates ... WHERE category = '<category>' (scenario
+// spa-sqli-api-query).
+func (a *app) spaProductsAPI(w http.ResponseWriter, r *http.Request) {
+	if !spaClient(w, r) {
+		return
+	}
+	c := r.URL.Query().Get("category")
+	if i := strings.IndexByte(c, '\''); i >= 0 && strings.Count(c, "'")%2 == 1 {
+		jsonError(w, http.StatusInternalServerError, mysqlSyntaxError(c[i:]+"'"))
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprint(w, spaProducts)
+}
+
+func (a *app) safeSPAProductsAPI(w http.ResponseWriter, r *http.Request) {
+	if !spaClient(w, r) {
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprint(w, "[]")
+}
+
+// spaFeatured simulates ... LIMIT <filter.limit> from a JSON body (scenario
+// spa-sqli-api-json).
+func (a *app) spaFeatured(w http.ResponseWriter, r *http.Request) {
+	if !spaClient(w, r) {
+		return
+	}
+	var body struct {
+		Filter struct {
+			Limit json.RawMessage `json:"limit"`
+		} `json:"filter"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		jsonError(w, http.StatusBadRequest, "invalid JSON")
+		return
+	}
+	limit := strings.Trim(string(body.Filter.Limit), `"`)
+	if _, err := strconv.Atoi(limit); err != nil && limit != "" {
+		jsonError(w, http.StatusInternalServerError, mysqlSyntaxError(limit))
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprint(w, spaProducts)
+}
+
+func (a *app) safeSPAFeatured(w http.ResponseWriter, r *http.Request) {
+	if !spaClient(w, r) {
+		return
+	}
+	var body struct {
+		Filter struct {
+			Limit int `json:"limit"`
+		} `json:"filter"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+		jsonError(w, http.StatusBadRequest, "invalid request")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	fmt.Fprint(w, spaProducts)
 }
 
 // spaSession tells unknown usernames apart from wrong passwords (scenario
