@@ -152,6 +152,20 @@ var scenarios = []Scenario{
 		Description: "The same app at /safe/spa/, answering every failed sign-in the same way.",
 	},
 	{
+		ID: "members-sqli", Title: "SQL injection in the members area (needs sign-in)", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/members/invoice", Parameter: "id", In: "query", Vulnerable: true,
+		Twin: "members-sqli-safe", Linked: false,
+		Description: "The members area (/members/) needs a session from /login (admin / admin123, for example); " +
+			"without one, its pages redirect to /login. The invoice id goes into SQL unquoted. Only an " +
+			"authenticated scan reaches it.",
+	},
+	{
+		ID: "members-sqli-safe", Title: "Members area invoice with a validated id", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/members/invoice", Parameter: "id", In: "query",
+		Twin: "members-sqli", Linked: false,
+		Description: "The same invoice page, rejecting non-numeric ids. Also needs a session.",
+	},
+	{
 		ID: "xss-greet-safe", Title: "Greeting with HTML encoding", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/safe/greet", Parameter: "name", In: "query",
 		Twin: "xss-reflected-greet", Linked: true,

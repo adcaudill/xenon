@@ -285,3 +285,30 @@ func TestSPAAPI(t *testing.T) {
 	must(t, post("/spa/api/featured", `{"filter":{"limit":3}}`), 200, "Widget")
 	must(t, post("/safe/spa/api/featured", `{"filter":{"limit":"3'"}}`), 400, "invalid request")
 }
+
+func TestMembersArea(t *testing.T) {
+	srv := newServer(t)
+	for _, p := range []string{"/members/", "/members/invoice?id=1'"} {
+		if r := do(t, "GET", srv.URL+p, nil); r.status != 302 || r.header.Get("Location") != "/login" {
+			t.Errorf("%s without a session: %d %s", p, r.status, r.header.Get("Location"))
+		}
+	}
+	resp, err := noRedirect.PostForm(srv.URL+"/login", map[string][]string{"username": {"admin"}, "password": {"admin123"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = resp.Body.Close()
+	var cookie string
+	for _, c := range resp.Cookies() {
+		if c.Name == "session" {
+			cookie = c.Name + "=" + c.Value
+		}
+	}
+	signed := map[string]string{"Cookie": cookie}
+	must(t, do(t, "GET", srv.URL+"/members/", signed), 200, "Signed in as admin", "/members/invoice?id=1")
+	must(t, do(t, "GET", srv.URL+"/members/invoice?id=1'", signed), 200, "SQL syntax")
+	must(t, do(t, "GET", srv.URL+"/safe/members/invoice?id=1'", signed), 400, "Invalid invoice number")
+	if r := do(t, "GET", srv.URL+"/members/", map[string]string{"Cookie": "session=forged"}); r.status != 302 {
+		t.Error("a forged session must not get in")
+	}
+}

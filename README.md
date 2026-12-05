@@ -28,6 +28,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `spa-sqli-api-query` | `GET /spa/api/products?category=` (called by `/spa/`) | SQL injection in a JSON API the app calls; needs the app's `X-Widgets-Client` header | `/safe/spa/api/products` |
 | `spa-sqli-api-json` | `POST /spa/api/featured` (`filter.limit`) | SQL injection through a JSON body field | `/safe/spa/api/featured` |
 | `spa-user-enum` | `POST /spa/session` (form rendered by `/spa/`) | User enumeration behind a client-rendered app: the sign-in form exists only after the app's script runs | `/safe/spa/` |
+| `members-sqli` | `GET /members/invoice?id=` | SQL injection in the members area, which needs a session from `/login` (an authenticated scan) | `/safe/members/invoice` |
 | `csp-weak` | `GET /promo` | Weak CSP: `'unsafe-inline'`, an allowlisted CDN hosting AngularJS, an unquoted `self` | `/safe/promo` (nonce, `'strict-dynamic'`) |
 | `dom-xss` | `GET /dom/welcome#name` | DOM-based XSS: the fragment written with `innerHTML`; a hash-based CSP keeps injected markup from running | `/safe/dom/welcome` |
 | `xss-reflected-attr` | `GET /card?color=` | Reflected XSS, double-quoted attribute (`<>` encoded, quotes not) | `/safe/card` |

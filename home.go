@@ -31,6 +31,7 @@ const homeBody = `
   <li><a href="/blog">Blog</a></li>
   <li><a href="/about">About</a></li>
   <li><a href="/promo">Promotions</a></li>
+  <li><a href="/members/">Members Area</a></li>
   <li><a href="/spa/">Widgets App</a></li>
   <li><a href="/account">My Account</a></li>
   <li><a href="/gallery">Gallery</a></li>
