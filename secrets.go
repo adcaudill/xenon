@@ -18,7 +18,7 @@ func join(parts ...string) string { return strings.Join(parts, "") }
 
 var (
 	fakeStripeSecret = join("sk_", "live_", "51Xenon", "FakeKey0123456789abcdefGHIJ")
-	fakeGoogleKey    = join("AIza", "SyXenonFakeMapsKey0123456789abcdef")
+	fakeGoogleKey    = join("AIza", "SyXenonFakeMapsKey0123456789abcdefg")
 	fakeGitHubToken  = join("ghp_", "XenonFakeToken0123456789abcdefghijkl")
 	fakeStripePublic = join("pk_", "live_", "51XenonPublishableKey0123456789")
 )
