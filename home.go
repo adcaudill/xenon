@@ -56,6 +56,8 @@ const homeBody = `
   <li><a href="/profile/edit">Edit Profile</a></li>
   <li><a href="/shop/">Shop (beta)</a></li>
   <li><a href="/swagger-ui/">API Explorer</a></li>
+  <li><a href="/prefs">Preferences</a></li>
+  <li><a href="/news">News</a></li>
   <li><a href="/account/recover">Recover Account</a></li>
   <li><a href="/api/token">API: Token</a></li>
   <li><a href="/api/session-legacy">API: Legacy Session</a></li>
@@ -92,6 +94,7 @@ const homeBody = `
   <li><a href="/safe/lang?set=en">Language: English (safe)</a></li>
   <li><a href="/safe/catalog/item/1001">Catalog: Blue Widget (safe)</a></li>
   <li><a href="/safe/profile/edit">Edit Profile (safe)</a></li>
+  <li><a href="/safe/news">News (safe)</a></li>
   <li><a href="/safe/account/recover">Recover Account (safe)</a></li>
   <li><a href="/safe/api/token">API: Token (safe)</a></li>
 </ul>

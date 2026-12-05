@@ -1028,6 +1028,33 @@ var scenarios = []Scenario{
 		Twin:        "api-sqli-swagger-ui",
 		Description: "The same operation, binding the reference.",
 	},
+	{
+		ID: "cookie-prefix", Title: "__Host- cookie that browsers reject", Class: "cookie", CWE: 1275,
+		Method: "GET", Path: "/prefs", Vulnerable: true, Linked: true,
+		Description: "Over HTTPS, /prefs sets __Host-prefs with Path=/prefs, which the __Host- prefix forbids.",
+	},
+	{
+		ID: "cookie-domain", Title: "Remember-me cookie shared with subdomains", Class: "cookie", CWE: 1275,
+		Method: "GET", Path: "/prefs", Vulnerable: true, Linked: true,
+		Description: "Over HTTPS, /prefs sets remember_token with a Domain attribute.",
+	},
+	{
+		ID: "cache-poisoning-news", Title: "Web cache poisoning through X-Forwarded-Host", Class: "cache", CWE: 349,
+		Method: "GET", Path: "/news", Vulnerable: true, Twin: "cache-poisoning-news-safe", Linked: true,
+		Description: "A cache in front of /news keys on the URL alone, and the page builds a script URL from " +
+			"X-Forwarded-Host, so a forged host is served to later visitors of the same URL.",
+	},
+	{
+		ID: "cache-poisoning-news-safe", Title: "Cache keyed on the forwarded host", Class: "cache", CWE: 349,
+		Method: "GET", Path: "/safe/news", Twin: "cache-poisoning-news", Linked: true,
+		Description: "The same page, cached with X-Forwarded-Host in the key (Vary).",
+	},
+	{
+		ID: "csrf-forms", Title: "Forms without CSRF tokens", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/ping", Parameter: "target", In: "body-form", Vulnerable: true, Linked: true,
+		Description: "None of the POST forms has an anti-CSRF token, and the legacy portal sets ASP.NET_SessionId " +
+			"without SameSite.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
