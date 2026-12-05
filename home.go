@@ -47,6 +47,9 @@ const homeBody = `
   <li><a href="/tools">Internal Tools</a></li>
   <li><a href="/board">Message Board</a></li>
   <li><a href="/forum/index.php">Forum</a></li>
+  <li><a href="/checkout">Checkout</a></li>
+  <li><a href="/api/token">API: Token</a></li>
+  <li><a href="/api/session-legacy">API: Legacy Session</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -75,6 +78,8 @@ const homeBody = `
   <li><a href="/safe/forum/index.php">Forum (safe)</a></li>
   <li><a href="/safe/reports/q3">Q3 Report (safe)</a></li>
   <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
+  <li><a href="/safe/checkout">Checkout (safe)</a></li>
+  <li><a href="/safe/api/token">API: Token (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
