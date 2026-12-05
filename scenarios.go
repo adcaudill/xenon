@@ -737,6 +737,91 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/assets/", Twin: "dir-listing-apache",
 		Description: "/safe/assets/ returns 403; its linked readme mentions \"Index of\" pages in prose.",
 	},
+	{
+		ID: "credentials-exposed", Title: "Credential files in the web root", Class: "info-disclosure", CWE: 538,
+		Method: "GET", Path: "/.git-credentials", Vulnerable: true,
+		Description: "Git credentials (/.git-credentials), an editor's SFTP settings with a password " +
+			"(/.vscode/sftp.json), and an Apache password file (/.htpasswd) are served. All values are fake.",
+	},
+	{
+		ID: "werkzeug-console", Title: "Werkzeug debugger console", Class: "apps", CWE: 489,
+		Method: "GET", Path: "/console", Vulnerable: true,
+		Description: "The Werkzeug interactive console page, PIN-locked (EVALEX_TRUSTED = false). It is a " +
+			"static page: nothing evaluates code.",
+	},
+	{
+		ID: "spring-actuator", Title: "Spring Boot Actuator endpoints", Class: "apps", CWE: 215,
+		Method: "GET", Path: "/actuator", Vulnerable: true,
+		Description: "The Actuator index lists env, heapdump, and mappings; /actuator/env answers with " +
+			"(fake, masked) configuration. No heap dump is served.",
+	},
+	{
+		ID: "symfony-profiler", Title: "Symfony profiler", Class: "apps", CWE: 489,
+		Method: "GET", Path: "/_profiler/", Vulnerable: true,
+		Description: "The Symfony web profiler's search page.",
+	},
+	{
+		ID: "laravel-ignition", Title: "Laravel Ignition able to execute commands", Class: "apps", CWE: 489,
+		Method: "GET", Path: "/_ignition/health-check", Vulnerable: true,
+		Description: "Ignition's health check reports can_execute_commands: true (the CVE-2021-3129 " +
+			"precondition). There is no execute-solution endpoint.",
+	},
+	{
+		ID: "openapi-spec", Title: "OpenAPI description of an unlinked API", Class: "api", CWE: 200,
+		Method: "GET", Path: "/openapi.json", Vulnerable: true,
+		Description: "An OpenAPI 3 document describes the inventory API under /api/v2, which no page links " +
+			"to. Its parameters and request bodies use $ref; it also lists GET and DELETE /orders/{orderId} " +
+			"(the DELETE refuses).",
+	},
+	{
+		ID: "api-sqli-openapi-query", Title: "SQL injection in an API known only from its OpenAPI document (query)",
+		Class: "sqli", CWE: 89, Method: "GET", Path: "/api/v2/inventory", Parameter: "sku", In: "query",
+		Vulnerable: true, Twin: "api-sqli-openapi-query-safe",
+		Description: "The sku is quoted into SQL; database errors come back in the JSON.",
+	},
+	{
+		ID: "api-sqli-openapi-query-safe", Title: "API with a parameterized query, known from its OpenAPI document",
+		Class: "sqli", CWE: 89, Method: "GET", Path: "/api/v2/safe/inventory", Parameter: "sku", In: "query",
+		Twin:        "api-sqli-openapi-query",
+		Description: "The same operation, parameterized.",
+	},
+	{
+		ID: "api-sqli-openapi-json", Title: "SQL injection in an API known only from its OpenAPI document (JSON body)",
+		Class: "sqli", CWE: 89, Method: "POST", Path: "/api/v2/orders/search", Parameter: "customer.email",
+		In: "body-json", Vulnerable: true, Twin: "api-sqli-openapi-json-safe",
+		Description: "The request body's customer.email (a $ref schema) is quoted into SQL; database errors " +
+			"come back in the JSON.",
+	},
+	{
+		ID: "api-sqli-openapi-json-safe", Title: "API validating its JSON, known from its OpenAPI document",
+		Class: "sqli", CWE: 89, Method: "POST", Path: "/api/v2/safe/orders/search", Parameter: "customer.email",
+		In: "body-json", Twin: "api-sqli-openapi-json",
+		Description: "The same operation, parameterized.",
+	},
+	{
+		ID: "graphql-introspection", Title: "GraphQL introspection enabled", Class: "api", CWE: 200,
+		Method: "POST", Path: "/graphql", Vulnerable: true, Twin: "graphql-introspection-safe",
+		Description: "An unlinked GraphQL endpoint answers introspection with its whole schema, including a " +
+			"mutation (which the endpoint refuses).",
+	},
+	{
+		ID: "graphql-introspection-safe", Title: "GraphQL with introspection disabled", Class: "api", CWE: 200,
+		Method: "POST", Path: "/safe/graphql", Twin: "graphql-introspection", Linked: true,
+		Description: "Introspection is refused with Apollo Server's error message.",
+	},
+	{
+		ID: "graphql-sqli", Title: "SQL injection in a GraphQL argument", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/graphql", Parameter: "product.name", In: "body-json", Vulnerable: true,
+		Twin: "graphql-sqli-safe",
+		Description: "Query.product(name:) quotes the name into SQL; database errors come back as GraphQL " +
+			"errors. Only the schema (from introspection) shows the field.",
+	},
+	{
+		ID: "graphql-sqli-safe", Title: "GraphQL argument with a parameterized query", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/graphql", Parameter: "safeProduct.name", In: "body-json",
+		Twin:        "graphql-sqli",
+		Description: "Query.safeProduct(name:), parameterized.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
