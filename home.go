@@ -74,6 +74,7 @@ const homeBody = `
   <li><a href="/safe/board">Message Board (safe)</a></li>
   <li><a href="/safe/forum/index.php">Forum (safe)</a></li>
   <li><a href="/safe/reports/q3">Q3 Report (safe)</a></li>
+  <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">

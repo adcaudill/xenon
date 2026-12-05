@@ -43,6 +43,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `env-exposed` | `GET /.env` | Environment file with fake credentials (not linked) | |
 | `sqli-robots-staging` | `GET /staging/orders?ref=` | SQL injection, error-based, in a staging area named only by a robots.txt `Disallow` rule (not linked) | `/safe/staging/orders` |
 | `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
+| `api-sqli-openapi-query` | `GET /api/v2/inventory?sku=` | SQL injection in an API known only from its OpenAPI document (`/openapi.json`, scenario `openapi-spec`; `$ref` parameters, a server URL) | `/api/v2/safe/inventory` |
+| `api-sqli-openapi-json` | `POST /api/v2/orders/search` (`customer.email`) | SQL injection through a JSON body described by `$ref` schemas in the OpenAPI document | `/api/v2/safe/orders/search` |
+| `graphql-sqli` | `POST /graphql`, `product(name:)` | SQL injection in a GraphQL argument, known only from introspection (scenario `graphql-introspection`); errors come back as GraphQL errors; mutations are refused | `safeProduct(name:)`; `/safe/graphql` refuses introspection |
 
 ### Passive and configuration scenarios
 
@@ -81,6 +84,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `dir-listing-apache`, `dir-listing-nginx` | `/static/js/`, `/uploads/` | Directory listings: Apache index of a linked script's directory; nginx autoindex of an unlinked directory, found only by the directory wordlist | `/safe/assets/` (403; readme mentions "Index of" in prose) |
 | `sitemap` | `GET /robots.txt`, `/sitemap_index.xml` | `Sitemap:` directive to an index listing a plain and a gzip sitemap; a second directive points at another host (`cdn.xenon.invalid`) and must not be fetched | |
 | `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
+| `credentials-exposed` | `/.git-credentials`, `/.vscode/sftp.json`, `/.htpasswd` | Credential files with fake values (not linked) | |
+| `werkzeug-console`, `spring-actuator`, `symfony-profiler`, `laravel-ignition` | `/console`, `/actuator`, `/_profiler/`, `/_ignition/health-check` | Debug tooling left on: static pages, nothing executes (the console is PIN-locked; no heap dump is served) | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
 
 ### Software version scenarios
