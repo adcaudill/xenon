@@ -193,3 +193,16 @@ func (a *app) sleep(ctx context.Context, d time.Duration) {
 	case <-ctx.Done():
 	}
 }
+
+// catalogItem simulates ... WHERE id = '<id>' with the id from the path
+// (scenario path-sqli-item); the safe twin binds it.
+func (a *app) catalogItem(safe bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		id := r.PathValue("id")
+		if i := strings.IndexByte(id, '\''); !safe && i >= 0 && strings.Count(id, "'")%2 == 1 {
+			render(w, http.StatusInternalServerError, "Catalog", backLink+"<p>"+html.EscapeString(mysqlSyntaxError(id[i:]+"'"))+"</p>")
+			return
+		}
+		render(w, http.StatusOK, "Catalog", backLink+"<h1>Blue Widget</h1><p>Item "+html.EscapeString(id)+": in stock.</p>")
+	}
+}

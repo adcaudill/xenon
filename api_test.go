@@ -85,3 +85,15 @@ func TestExposedToolingAndCredentials(t *testing.T) {
 	must(t, get(t, srv, "/_profiler/"), 200, "<title>Symfony Profiler</title>")
 	must(t, get(t, srv, "/_ignition/health-check"), 200, `"can_execute_commands":true`)
 }
+
+func TestPathScenarios(t *testing.T) {
+	srv := newServer(t)
+	must(t, get(t, srv, "/catalog/item/1001"), 200, "Blue Widget")
+	must(t, get(t, srv, "/catalog/item/1001'"), 500, mysqlSyntax)
+	r := get(t, srv, "/safe/catalog/item/1001'")
+	must(t, r, 200)
+	mustNot(t, r, mysqlSyntax)
+	must(t, get(t, srv, "/api/v2/orders/1001"), 200, `"status":"open"`)
+	must(t, get(t, srv, "/api/v2/orders/1001'"), 500, mysqlSyntax)
+	must(t, get(t, srv, "/api/v2/safe/orders/1001'"), 400, "invalid order id")
+}

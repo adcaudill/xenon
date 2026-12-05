@@ -45,6 +45,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `xss-sitemap-archive` | `GET /archive/entry?title=` | Reflected XSS on a page listed only in the gzip sitemap (not linked) | `/safe/archive/entry` |
 | `crlf-lang` | `GET /lang?set=` | CRLF injection: the value goes into `Content-Language` with its line breaks, and lines after a break become headers (simulated) | `/safe/lang` |
 | `host-header-recover` | `GET /account/recover` | The password reset link is built from `X-Forwarded-Host`, or `Host` | `/safe/account/recover` |
+| `path-sqli-item` | `GET /catalog/item/{id}` | SQL injection in a path segment (an id in the path, not the query) | `/safe/catalog/item/{id}` |
+| `api-sqli-openapi-path` | `GET /api/v2/orders/{orderId}` | SQL injection in an API path parameter, known from the OpenAPI document (numeric context) | `/api/v2/safe/orders/{orderId}` |
 | `traversal-download` | `GET /download?file=` | Path traversal: the name is joined to the downloads directory unchecked; `../` reaches a fake `/etc/passwd` (files come from a map) | `/safe/download` |
 | `ssti-preview` | `GET /preview?name=` | Template injection, Jinja2 syntax (`{{ a*b }}`; only integer products are evaluated) | `/safe/preview` |
 | `ssti-letter` | `POST /letter` (`greeting`) | Template injection, FreeMarker syntax (`${a*b}`) | |

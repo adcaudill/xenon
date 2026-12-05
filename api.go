@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -17,7 +18,8 @@ import (
 
 // openAPISpec describes the inventory API. Operations are under the server
 // URL /api/v2; the safe twins are under /api/v2/safe. Parameters and bodies
-// use $ref, as generated specifications do. The DELETE operation exists to
+// use $ref, as generated specifications do. GET /orders/{orderId} puts its
+// path parameter into SQL. The DELETE operation exists to
 // show that scanners leave destructive operations alone (it refuses
 // anyway).
 const openAPISpec = `{
@@ -47,6 +49,10 @@ const openAPISpec = `{
         "requestBody": {"required": true, "content": {"application/json": {
           "schema": {"$ref": "#/components/schemas/OrderSearch"}}}},
         "responses": {"200": {"description": "Matching orders"}}}
+    },
+    "/safe/orders/{orderId}": {
+      "parameters": [{"name": "orderId", "in": "path", "required": true, "schema": {"type": "integer", "example": 1001}}],
+      "get": {"operationId": "getOrderSafe", "summary": "One order (validated)", "responses": {"200": {"description": "The order"}}}
     },
     "/orders/{orderId}": {
       "parameters": [{"name": "orderId", "in": "path", "required": true, "schema": {"type": "integer", "example": 1001}}],
@@ -133,9 +139,28 @@ func (a *app) safeOrderSearch(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(`{"orders":[]}`))
 }
 
+// order simulates ... WHERE id = <orderId>, unquoted (scenario
+// api-sqli-openapi-path): anything but a number is a syntax error.
 func (a *app) order(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if _, err := strconv.Atoi(id); err != nil {
+		jsonError(w, http.StatusInternalServerError, mysqlSyntaxError(id))
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	b, _ := json.Marshal(map[string]string{"id": r.PathValue("id"), "status": "open"})
+	b, _ := json.Marshal(map[string]string{"id": id, "status": "open"})
+	_, _ = w.Write(b)
+}
+
+// safeOrder rejects ids that are not numbers.
+func (a *app) safeOrder(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if _, err := strconv.Atoi(id); err != nil {
+		jsonError(w, http.StatusBadRequest, "invalid order id")
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	b, _ := json.Marshal(map[string]string{"id": id, "status": "open"})
 	_, _ = w.Write(b)
 }
 
