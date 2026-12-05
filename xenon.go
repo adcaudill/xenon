@@ -113,6 +113,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/api/profile", a.safeAPIProfile)
 	mux.HandleFunc("GET /api/public", a.apiPublic)
 	mux.HandleFunc("GET /about", a.about)
+	mux.HandleFunc("GET /promo", a.promo)
+	mux.HandleFunc("GET /safe/promo", a.safePromo)
 	mux.HandleFunc("GET /account", a.account)
 	mux.HandleFunc("GET /safe/account", a.safeAccount)
 	mux.HandleFunc("GET /gallery", a.gallery)
