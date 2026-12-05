@@ -47,6 +47,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `host-header-recover` | `GET /account/recover` | The password reset link is built from `X-Forwarded-Host`, or `Host` | `/safe/account/recover` |
 | `path-sqli-item` | `GET /catalog/item/{id}` | SQL injection in a path segment (an id in the path, not the query) | `/safe/catalog/item/{id}` |
 | `api-sqli-openapi-path` | `GET /api/v2/orders/{orderId}` | SQL injection in an API path parameter, known from the OpenAPI document (numeric context) | `/api/v2/safe/orders/{orderId}` |
+| `multipart-sqli` | `POST /profile/edit` (`display_name`) | SQL injection in a multipart/form-data form (it has a file input); the endpoint refuses other encodings | `/safe/profile/edit` |
+| `xxe-stock-import`, `api-sqli-openapi-xml` | `POST /api/v2/stock/import` (XML, in the OpenAPI document) | XML external entities (simulated: `file:///etc/passwd` expands to a fake file) and SQL injection in the `sku` element | `/api/v2/safe/stock/import` (refuses DOCTYPEs) |
+| `xxe-content-type` | `POST /api/v2/orders/search` | A JSON API that also parses XML, with external entities | |
 | `traversal-download` | `GET /download?file=` | Path traversal: the name is joined to the downloads directory unchecked; `../` reaches a fake `/etc/passwd` (files come from a map) | `/safe/download` |
 | `ssti-preview` | `GET /preview?name=` | Template injection, Jinja2 syntax (`{{ a*b }}`; only integer products are evaluated) | `/safe/preview` |
 | `ssti-letter` | `POST /letter` (`greeting`) | Template injection, FreeMarker syntax (`${a*b}`) | |

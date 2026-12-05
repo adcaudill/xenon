@@ -38,6 +38,18 @@ const openAPISpec = `{
         "parameters": [{"$ref": "#/components/parameters/Sku"}],
         "responses": {"200": {"description": "Stock level"}}}
     },
+    "/stock/import": {
+      "post": {"operationId": "importStock", "summary": "Import a stock count",
+        "requestBody": {"required": true, "content": {"application/xml": {
+          "schema": {"$ref": "#/components/schemas/StockImport"}}}},
+        "responses": {"200": {"description": "Imported"}}}
+    },
+    "/safe/stock/import": {
+      "post": {"operationId": "importStockSafe", "summary": "Import a stock count (hardened parser)",
+        "requestBody": {"required": true, "content": {"application/xml": {
+          "schema": {"$ref": "#/components/schemas/StockImport"}}}},
+        "responses": {"200": {"description": "Imported"}}}
+    },
     "/orders/search": {
       "post": {"operationId": "searchOrders", "summary": "Search orders",
         "requestBody": {"required": true, "content": {"application/json": {
@@ -69,6 +81,9 @@ const openAPISpec = `{
         "customer": {"$ref": "#/components/schemas/Customer"},
         "status": {"type": "string", "enum": ["open", "shipped", "cancelled"]},
         "limit": {"type": "integer", "default": 10}}},
+      "StockImport": {"type": "object", "xml": {"name": "stock"}, "properties": {
+        "sku": {"type": "string", "example": "WID-001"},
+        "quantity": {"type": "integer", "example": 12}}},
       "Customer": {"type": "object", "properties": {
         "email": {"type": "string", "format": "email"}}}
     }
@@ -118,6 +133,10 @@ func readOrderSearch(w http.ResponseWriter, r *http.Request) (orderSearch, bool)
 // orderSearch simulates ... WHERE email = '<customer.email>' (scenario
 // api-sqli-openapi-json).
 func (a *app) orderSearch(w http.ResponseWriter, r *http.Request) {
+	if strings.Contains(r.Header.Get("Content-Type"), "xml") {
+		orderSearchXML(w, r)
+		return
+	}
 	body, ok := readOrderSearch(w, r)
 	if !ok {
 		return
