@@ -54,6 +54,8 @@ const homeBody = `
   <li><a href="/lang?set=en">Language: English</a></li>
   <li><a href="/catalog/item/1001">Catalog: Blue Widget</a></li>
   <li><a href="/profile/edit">Edit Profile</a></li>
+  <li><a href="/shop/">Shop (beta)</a></li>
+  <li><a href="/swagger-ui/">API Explorer</a></li>
   <li><a href="/account/recover">Recover Account</a></li>
   <li><a href="/api/token">API: Token</a></li>
   <li><a href="/api/session-legacy">API: Legacy Session</a></li>

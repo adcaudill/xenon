@@ -96,6 +96,10 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `error-page-version` | unknown paths | nginx default 404 page with `nginx/1.14.0 (Ubuntu)` | |
 | `secret-in-script`, `source-map` | `/static/js/checkout.js` (loaded by `/checkout`), `checkout.js.map` | A (fake) payment secret key and a Maps key in a script; its source map holds the original source, with a (fake) token in a comment. Credentials are assembled at run time | `/safe/checkout` (publishable key only, no map) |
 | `jwt-weak-secret`, `jwt-alg-none` | `/api/token`, `/api/session-legacy` | JWTs in JSON responses: HS256 signed with `secret` and no `exp`; unsigned (`alg: none`) | `/safe/api/token` (random secret, `exp`) |
+| `admin-phpmyadmin`, `jenkins-script-console`, `solr-admin`, `rails-info` | `/phpmyadmin/`, `/script`, `/solr/admin/info/system`, `/rails/info/properties` | Administration consoles and development pages (static; nothing runs) | |
+| `django-debug` | `/shop/` (linked) | Django's debug 404 page (`DEBUG = True`) | |
+| `security-txt-expired` | `/.well-known/security.txt` | security.txt whose Expires is in the past | |
+| `swagger-ui-spec`, `api-sqli-swagger-ui` | `/swagger-ui/` (linked), `GET /partner/v1/lookup?ref=` | Swagger UI whose initializer names an OpenAPI document no probe guesses; SQL injection in the API it describes | `/partner/v1/safe/lookup` |
 | `credentials-exposed` | `/.git-credentials`, `/.vscode/sftp.json`, `/.htpasswd` | Credential files with fake values (not linked) | |
 | `werkzeug-console`, `spring-actuator`, `symfony-profiler`, `laravel-ignition` | `/console`, `/actuator`, `/_profiler/`, `/_ignition/health-check` | Debug tooling left on: static pages, nothing executes (the console is PIN-locked; no heap dump is served) | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
