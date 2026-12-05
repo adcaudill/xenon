@@ -119,6 +119,33 @@ var scenarios = []Scenario{
 			"usernames apart from wrong passwords. Only a scanner that renders the app finds the form.",
 	},
 	{
+		ID: "spa-sqli-api-query", Title: "SQL injection in a single-page app's API (query)", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/spa/api/products", Parameter: "category", In: "query", Vulnerable: true,
+		Twin: "spa-sqli-api-query-safe", Linked: false,
+		Description: "The Widgets App's script calls this JSON API on load; the category is quoted into SQL, and " +
+			"database errors come back in the JSON. The API refuses requests without the app's X-Widgets-Client " +
+			"header.",
+	},
+	{
+		ID: "spa-sqli-api-query-safe", Title: "Single-page app API with a parameterized query", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/spa/api/products", Parameter: "category", In: "query",
+		Twin: "spa-sqli-api-query", Linked: false,
+		Description: "The same API, parameterized.",
+	},
+	{
+		ID: "spa-sqli-api-json", Title: "SQL injection in a single-page app's API (JSON body)", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/spa/api/featured", Parameter: "filter.limit", In: "body-json", Vulnerable: true,
+		Twin: "spa-sqli-api-json-safe", Linked: false,
+		Description: "The Widgets App posts {\"filter\":{\"limit\":3}} to this API on load; the limit is " +
+			"placed in SQL unquoted, and database errors come back in the JSON.",
+	},
+	{
+		ID: "spa-sqli-api-json-safe", Title: "Single-page app API validating its JSON", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/safe/spa/api/featured", Parameter: "filter.limit", In: "body-json",
+		Twin: "spa-sqli-api-json", Linked: false,
+		Description: "The same API, rejecting a non-numeric limit.",
+	},
+	{
 		ID: "spa-user-enum-safe", Title: "Single-page app sign-in with a generic error", Class: "user-enum", CWE: 204,
 		Method: "POST", Path: "/safe/spa/session", Parameter: "username", In: "body-form",
 		Twin: "spa-user-enum", Linked: false,

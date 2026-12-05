@@ -261,3 +261,27 @@ func TestSPA(t *testing.T) {
 		t.Error("the safe app must not")
 	}
 }
+
+func TestSPAAPI(t *testing.T) {
+	srv := newServer(t)
+	client := map[string]string{"X-Widgets-Client": "web"}
+	must(t, do(t, "GET", srv.URL+"/spa/api/products?category=widgets'", client), 500, "SQL syntax")
+	must(t, do(t, "GET", srv.URL+"/spa/api/products?category=widgets''", client), 200, "Widget")
+	must(t, do(t, "GET", srv.URL+"/spa/api/products?category=widgets'", nil), 400, "unsupported client")
+	must(t, do(t, "GET", srv.URL+"/safe/spa/api/products?category=widgets'", client), 200)
+	post := func(path, body string) result {
+		req, _ := http.NewRequest("POST", srv.URL+path, strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Widgets-Client", "web")
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() { _ = resp.Body.Close() }()
+		b, _ := io.ReadAll(resp.Body)
+		return result{status: resp.StatusCode, body: string(b)}
+	}
+	must(t, post("/spa/api/featured", `{"filter":{"limit":"3'"}}`), 500, "SQL syntax")
+	must(t, post("/spa/api/featured", `{"filter":{"limit":3}}`), 200, "Widget")
+	must(t, post("/safe/spa/api/featured", `{"filter":{"limit":"3'"}}`), 400, "invalid request")
+}
