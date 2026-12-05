@@ -887,6 +887,29 @@ var scenarios = []Scenario{
 		Description: "The greeting is built into a template, and ${a*b} expressions are evaluated (integer " +
 			"products only).",
 	},
+	{
+		ID: "crlf-lang", Title: "CRLF injection into a response header", Class: "crlf", CWE: 113,
+		Method: "GET", Path: "/lang", Parameter: "set", In: "query", Vulnerable: true,
+		Twin: "crlf-lang-safe", Linked: true,
+		Description: "The language is written into Content-Language with its line breaks: lines after a " +
+			"break become headers (simulated, as Go's server removes line breaks).",
+	},
+	{
+		ID: "crlf-lang-safe", Title: "Header written by the framework", Class: "crlf", CWE: 113,
+		Method: "GET", Path: "/safe/lang", Parameter: "set", In: "query",
+		Twin: "crlf-lang", Linked: true,
+		Description: "The same header, written by Go, which removes line breaks.",
+	},
+	{
+		ID: "host-header-recover", Title: "Host header in a password reset link", Class: "host-header", CWE: 644,
+		Method: "GET", Path: "/account/recover", Vulnerable: true, Twin: "host-header-recover-safe", Linked: true,
+		Description: "The account recovery page builds the reset link from X-Forwarded-Host, or Host.",
+	},
+	{
+		ID: "host-header-recover-safe", Title: "Reset link from the configured host", Class: "host-header", CWE: 644,
+		Method: "GET", Path: "/safe/account/recover", Twin: "host-header-recover", Linked: true,
+		Description: "The same page, using a configured host name.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
