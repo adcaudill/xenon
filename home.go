@@ -48,6 +48,9 @@ const homeBody = `
   <li><a href="/board">Message Board</a></li>
   <li><a href="/forum/index.php">Forum</a></li>
   <li><a href="/checkout">Checkout</a></li>
+  <li><a href="/downloads">Downloads</a></li>
+  <li><a href="/preview?name=friend">Card Preview</a></li>
+  <li><a href="/letter">Letters</a></li>
   <li><a href="/api/token">API: Token</a></li>
   <li><a href="/api/session-legacy">API: Legacy Session</a></li>
 </ul>
@@ -79,6 +82,7 @@ const homeBody = `
   <li><a href="/safe/reports/q3">Q3 Report (safe)</a></li>
   <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
   <li><a href="/safe/checkout">Checkout (safe)</a></li>
+  <li><a href="/safe/preview?name=friend">Card Preview (safe)</a></li>
   <li><a href="/safe/api/token">API: Token (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
