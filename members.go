@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 // The members area is only reachable signed in (a session cookie from
@@ -14,6 +15,14 @@ import (
 func (a *app) member(w http.ResponseWriter, r *http.Request) string {
 	if c, err := r.Cookie("session"); err == nil {
 		if user, ok := a.sessions.Load(c.Value); ok {
+			if a.opts.SessionRequests > 0 {
+				n, _ := a.sessionUses.LoadOrStore(c.Value, new(atomic.Int64))
+				if n.(*atomic.Int64).Add(1) > int64(a.opts.SessionRequests) {
+					a.sessions.Delete(c.Value) // expired
+					http.Redirect(w, r, "/login", http.StatusFound)
+					return ""
+				}
+			}
 			return user.(string)
 		}
 	}

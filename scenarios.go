@@ -1055,6 +1055,12 @@ var scenarios = []Scenario{
 		Description: "None of the POST forms has an anti-CSRF token, and the legacy portal sets ASP.NET_SessionId " +
 			"without SameSite.",
 	},
+	{
+		ID: "session-expiry", Title: "Session that expires during a scan", Class: "auth",
+		Method: "GET", Path: "/members/", Linked: true,
+		Description: "With Options.SessionRequests (or -session-requests), a session ends after that many " +
+			"members-area requests, which then redirect to /login: a scanner must notice and sign in again.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
