@@ -415,6 +415,12 @@ var scenarios = []Scenario{
 		Description: "Pages under /reports/ return Apache Tomcat 8.5.32's default 404 page.",
 	},
 	{
+		ID: "phpinfo-linked", Title: "phpinfo() page under an unusual name, linked", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/tools/server-diag.php", Vulnerable: true, Linked: true,
+		Description: "The Internal Tools page links a \"Server diagnostics\" script that prints phpinfo(): no " +
+			"wordlist would guess the name, so only checking crawled pages' content finds it.",
+	},
+	{
 		ID: "software-phpinfo-php", Title: "End-of-life PHP on phpinfo", Class: "software", CWE: 1104,
 		Method: "GET", Path: "/phpinfo.php", Vulnerable: true,
 		Description: "X-Powered-By: PHP/5.0.4 on the (unlinked) phpinfo page.",
