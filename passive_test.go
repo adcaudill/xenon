@@ -223,3 +223,16 @@ func TestDOMWelcome(t *testing.T) {
 	}
 	must(t, do(t, "GET", srv.URL+"/safe/dom/welcome", nil), 200, ".textContent = ")
 }
+
+func TestPromoCSP(t *testing.T) {
+	srv := newServer(t)
+	r := do(t, "GET", srv.URL+"/promo", nil)
+	if r.header.Get("Content-Security-Policy") != weakPromoCSP {
+		t.Errorf("CSP %q", r.header.Get("Content-Security-Policy"))
+	}
+	a := do(t, "GET", srv.URL+"/safe/promo", nil).header.Get("Content-Security-Policy")
+	b := do(t, "GET", srv.URL+"/safe/promo", nil).header.Get("Content-Security-Policy")
+	if a == b || !strings.Contains(a, "'strict-dynamic'") {
+		t.Errorf("the nonce must change: %q, %q", a, b)
+	}
+}

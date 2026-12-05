@@ -99,6 +99,18 @@ var scenarios = []Scenario{
 		Description: "The same page, writing the fragment with textContent.",
 	},
 	{
+		ID: "csp-weak", Title: "Weak Content-Security-Policy", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/promo", Vulnerable: true, Twin: "csp-strict", Linked: true,
+		Description: "The policy allows inline script ('unsafe-inline'), allowlists a public CDN that hosts " +
+			"AngularJS (cdnjs.cloudflare.com), writes self without quotes (a host name, not the keyword), and " +
+			"sets no base-uri.",
+	},
+	{
+		ID: "csp-strict", Title: "Strict nonce-based Content-Security-Policy", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/safe/promo", Twin: "csp-weak", Linked: true,
+		Description: "A fresh nonce per response with 'strict-dynamic', object-src 'none', and base-uri 'none'.",
+	},
+	{
 		ID: "xss-greet-safe", Title: "Greeting with HTML encoding", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/safe/greet", Parameter: "name", In: "query",
 		Twin: "xss-reflected-greet", Linked: true,
