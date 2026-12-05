@@ -822,6 +822,39 @@ var scenarios = []Scenario{
 		Twin:        "graphql-sqli",
 		Description: "Query.safeProduct(name:), parameterized.",
 	},
+	{
+		ID: "secret-in-script", Title: "Secrets in a script", Class: "info-disclosure", CWE: 798,
+		Method: "GET", Path: "/static/js/checkout.js", Vulnerable: true, Twin: "secret-in-script-safe", Linked: true,
+		Description: "/checkout loads a script holding a (fake) payment provider secret key and a Google Maps " +
+			"API key.",
+	},
+	{
+		ID: "secret-in-script-safe", Title: "Script with a publishable key only", Class: "info-disclosure", CWE: 798,
+		Method: "GET", Path: "/safe/static/js/checkout.js", Twin: "secret-in-script", Linked: true,
+		Description: "/safe/checkout's script holds only a publishable key, which is meant to be public, and " +
+			"publishes no source map.",
+	},
+	{
+		ID: "source-map", Title: "Published source map with the original source", Class: "info-disclosure", CWE: 540,
+		Method: "GET", Path: "/static/js/checkout.js.map", Vulnerable: true,
+		Description: "The checkout script names its source map, which includes the original source; a comment " +
+			"in it holds a (fake) GitHub token.",
+	},
+	{
+		ID: "jwt-weak-secret", Title: "JWT signed with a common secret, without expiry", Class: "jwt", CWE: 521,
+		Method: "GET", Path: "/api/token", Vulnerable: true, Twin: "jwt-safe", Linked: true,
+		Description: "The token API issues HS256 tokens signed with the secret \"secret\", with no exp claim.",
+	},
+	{
+		ID: "jwt-safe", Title: "JWT signed with a random secret, with expiry", Class: "jwt", CWE: 521,
+		Method: "GET", Path: "/safe/api/token", Twin: "jwt-weak-secret", Linked: true,
+		Description: "The same API, signing with a long random secret; tokens expire.",
+	},
+	{
+		ID: "jwt-alg-none", Title: "Unsigned JWT (alg none)", Class: "jwt", CWE: 347,
+		Method: "GET", Path: "/api/session-legacy", Vulnerable: true, Linked: true,
+		Description: "A legacy session API issues tokens with alg \"none\" and no signature.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
