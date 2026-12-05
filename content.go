@@ -86,5 +86,6 @@ func (a *app) oldSite(w http.ResponseWriter, _ *http.Request) {
 func (a *app) tools(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Server", "Apache/2.4.41 (Unix) OpenSSL/1.1.1d mod_perl/2.0.11 Perl/v5.30.0 mod_wsgi/4.6.8 Python/3.8")
 	render(w, http.StatusOK, "Xenon Tools", backLink+`<h1>Internal Tools</h1>
-<p>Report generators (mod_perl) and the metrics dashboard (mod_wsgi) live here.</p>`)
+<p>Report generators (mod_perl) and the metrics dashboard (mod_wsgi) live here.</p>
+<p><a href="/tools/server-diag.php">Server diagnostics</a></p>`)
 }

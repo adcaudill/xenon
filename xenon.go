@@ -105,6 +105,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/lookup", a.safeLookup)
 
 	mux.HandleFunc("GET /phpinfo.php", a.phpinfo)
+	mux.HandleFunc("GET /tools/server-diag.php", a.phpinfo)
 	mux.HandleFunc("GET /.git/config", plainText(gitConfig))
 	mux.HandleFunc("GET /.env", plainText(dotEnv))
 
