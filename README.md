@@ -100,6 +100,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `django-debug` | `/shop/` (linked) | Django's debug 404 page (`DEBUG = True`) | |
 | `security-txt-expired` | `/.well-known/security.txt` | security.txt whose Expires is in the past | |
 | `swagger-ui-spec`, `api-sqli-swagger-ui` | `/swagger-ui/` (linked), `GET /partner/v1/lookup?ref=` | Swagger UI whose initializer names an OpenAPI document no probe guesses; SQL injection in the API it describes | `/partner/v1/safe/lookup` |
+| `cookie-prefix`, `cookie-domain` | `/prefs` (linked; HTTPS only) | A `__Host-` cookie with a Path; a remember-me cookie with a Domain | |
+| `cache-poisoning-news` | `/news` (linked) | A cache keyed on the URL alone in front of a page that builds a script URL from `X-Forwarded-Host` | `/safe/news` (header in the key) |
+| `csrf-forms` | POST forms (`/ping` and others) | No anti-CSRF tokens, with a session cookie (`ASP.NET_SessionId`) lacking SameSite | |
 | `credentials-exposed` | `/.git-credentials`, `/.vscode/sftp.json`, `/.htpasswd` | Credential files with fake values (not linked) | |
 | `werkzeug-console`, `spring-actuator`, `symfony-profiler`, `laravel-ignition` | `/console`, `/actuator`, `/_profiler/`, `/_ignition/health-check` | Debug tooling left on: static pages, nothing executes (the console is PIN-locked; no heap dump is served) | |
 | `hg-exposed`, `nginx-status`, `crossdomain-permissive`, `ws-ftp-log`, `version-file`, `elmah-exposed`, `trace-axd-exposed` | `/.hg/requires`, `/nginx_status`, `/crossdomain.xml`, `/WS_FTP.LOG`, `/readme.html`, `/elmah.axd`, `/trace.axd` | Exposed files (not linked) | |
