@@ -26,9 +26,10 @@ func main() {
 	addr := flag.String("addr", ":5000", "HTTP listen address")
 	tlsAddr := flag.String("tls-addr", "", "HTTPS listen address, using a generated self-signed certificate (e.g. :5443)")
 	maxSleep := flag.Duration("max-sleep", 10*time.Second, "cap on simulated sleep payloads")
+	sessionRequests := flag.Int("session-requests", 0, "end each session after this many members-area requests (0: never)")
 	flag.Parse()
 
-	h := xenon.New(xenon.Options{MaxSleep: *maxSleep})
+	h := xenon.New(xenon.Options{MaxSleep: *maxSleep, SessionRequests: *sessionRequests})
 	servers := []*http.Server{{Addr: *addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}}
 	if *tlsAddr != "" {
 		cert, err := selfSigned()

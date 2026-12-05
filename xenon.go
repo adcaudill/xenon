@@ -31,6 +31,10 @@ type Options struct {
 	// MaxSleep caps the delay produced by simulated SLEEP()/sleep payloads.
 	// Default 10s.
 	MaxSleep time.Duration
+	// SessionRequests, if set, ends a session after this many requests to
+	// the members area, as an expiring session would: a scanner must sign
+	// in again (scenario session-expiry). 0 means sessions never expire.
+	SessionRequests int
 }
 
 func (o *Options) defaults() {
@@ -51,6 +55,9 @@ type app struct {
 	// sessions are the session cookies /login has issued (the members area
 	// requires one).
 	sessions sync.Map
+	// sessionUses counts each session's members-area requests
+	// (Options.SessionRequests).
+	sessionUses sync.Map
 }
 
 // New returns the xenon HTTP handler.
