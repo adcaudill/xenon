@@ -1166,6 +1166,21 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/rsc/", Twin: "react2shell", Linked: true,
 		Description: "Skips properties an object doesn't have itself, as React 19.2.1 does.",
 	},
+	{
+		ID: "spring4shell", Title: "Spring data binding reaches Tomcat's access log valve (CVE-2022-22965)",
+		Class: "rce", CWE: 94, Method: "GET", Path: "/spring/greeting", Parameter: "class.module.classLoader", In: "query",
+		Vulnerable: true, Twin: "spring4shell-safe", Linked: true,
+		Description: "Binds request parameters to the handler's object as Spring MVC before 5.3.18 did on JDK 9+, " +
+			"so class.module.classLoader.resources.context.parent.pipeline.first reaches Tomcat's access log valve: " +
+			"a boolean property given a non-boolean is a 400, unknown properties are ignored. Simulated over a fixed " +
+			"model; nothing is ever stored.",
+	},
+	{
+		ID: "spring4shell-safe", Title: "Spring data binding ignores class.*", Class: "rce", CWE: 94,
+		Method: "GET", Path: "/safe/spring/greeting", Parameter: "class.module.classLoader", In: "query",
+		Twin: "spring4shell", Linked: true,
+		Description: "Ignores parameters starting with class., as Spring 5.3.18 does.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
