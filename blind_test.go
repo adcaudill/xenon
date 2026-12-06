@@ -142,6 +142,16 @@ func TestEchoQuoting(t *testing.T) {
 	mustNot(t, r, "yw&#39;ab")
 }
 
+func TestShellExpansion(t *testing.T) {
+	srv := newServer(t)
+	must(t, post(t, srv, "/ping", url.Values{"target": {`127.0.0.1;echo${IFS}yw$((123+456))`}}), 200, "yw579")
+	must(t, post(t, srv, "/ping", url.Values{"target": {`$(echo yw$((1+2)))`}}), 200, "ping: yw3:")
+	// Stripped and echoed by the safe twin: the numbers, never their sum.
+	r := post(t, srv, "/safe/ping", url.Values{"target": {`1;echo yw$((123+456))`}})
+	must(t, r, 200, "1echo yw123+456")
+	mustNot(t, r, "yw579")
+}
+
 func TestAdminAccount(t *testing.T) {
 	srv := newServer(t)
 	known := post(t, srv, "/login", url.Values{"username": {"admin"}, "password": {"wrong"}})

@@ -183,7 +183,8 @@ var scenarios = []Scenario{
 		ID: "cmdi-ping-safe", Title: "Ping with strict input validation", Class: "cmdi", CWE: 78,
 		Method: "POST", Path: "/safe/ping", Parameter: "target", In: "body-form",
 		Twin: "cmdi-ping", Linked: true,
-		Description: "Only literal IPv4 addresses are accepted.",
+		Description: "Only literal IPv4 addresses are accepted; shell metacharacters are stripped from anything " +
+			"else, which is echoed back in the error, as sanitizers do.",
 	},
 	{
 		ID: "user-enum-login-timing", Title: "Login timing side-channel", Class: "user-enum", CWE: 208,
