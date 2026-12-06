@@ -1153,6 +1153,19 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/reset/done", Parameter: "token", In: "query", Twin: "referer-leak", Linked: true,
 		Description: "Referrer-Policy: strict-origin-when-cross-origin sends other sites only the origin.",
 	},
+	{
+		ID: "react2shell", Title: "React Server Components resolve references through the prototype (CVE-2025-55182)",
+		Class: "rce", CWE: 502, Method: "POST", Path: "/rsc/", Vulnerable: true, Twin: "react2shell-safe", Linked: true,
+		Description: "A page that looks like a Next.js App Router page answers Server Action requests (a Next-Action " +
+			"header, a multipart Flight payload) by resolving \"$1:...\" reference paths through inherited " +
+			"properties, as vulnerable React does, so a path reaches Function through constructor.constructor; reading " +
+			"from undefined fails with a Flight error chunk. Simulated over a fixed model: nothing is evaluated.",
+	},
+	{
+		ID: "react2shell-safe", Title: "React Server Components resolve only own properties", Class: "rce", CWE: 502,
+		Method: "POST", Path: "/safe/rsc/", Twin: "react2shell", Linked: true,
+		Description: "Skips properties an object doesn't have itself, as React 19.2.1 does.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
