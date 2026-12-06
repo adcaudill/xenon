@@ -49,11 +49,18 @@ func (a *app) pingPost(w http.ResponseWriter, r *http.Request) {
 	render(w, http.StatusOK, "Xenon Ping", pingBody(false)+pingResult(a.simulatePing(r, target)))
 }
 
-// safePingPost accepts only IPv4 literals (scenario cmdi-ping-safe).
+// shellChars are what safePingPost strips.
+var shellChars = regexp.MustCompile("[;|&$()`'\"\\^<>{}\n\r]")
+
+// safePingPost strips shell metacharacters and accepts only IPv4 literals,
+// echoing what's left of anything else, as sanitizers do (scenario
+// cmdi-ping-safe): a scanner must not take the stripped payload, echoed
+// back, for a command's output.
 func (a *app) safePingPost(w http.ResponseWriter, r *http.Request) {
-	target := strings.TrimSpace(r.PostFormValue("target"))
+	target := strings.TrimSpace(shellChars.ReplaceAllString(r.PostFormValue("target"), ""))
 	if !isIPv4(target) {
-		render(w, http.StatusOK, "Xenon Ping", pingBody(true)+alertError("Error:", "Please enter a valid IPv4 address."))
+		render(w, http.StatusOK, "Xenon Ping", pingBody(true)+alertError("Error:",
+			"Please enter a valid IPv4 address, not "+target+"."))
 		return
 	}
 	render(w, http.StatusOK, "Xenon Ping", pingBody(true)+pingResult(pingOutput(target)))
@@ -67,8 +74,24 @@ var (
 	domainLabel  = regexp.MustCompile(`^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$`)
 )
 
+// arithmetic is a shell arithmetic expansion of two whole numbers.
+var arithmetic = regexp.MustCompile(`\$\(\(\s*(\d{1,9})\s*\+\s*(\d{1,9})\s*\)\)`)
+
+// expand performs the shell expansions the simulation supports, before
+// commands are split: $((a+b)) for whole numbers, and ${IFS} as a space.
+func expand(s string) string {
+	s = arithmetic.ReplaceAllStringFunc(s, func(m string) string {
+		p := arithmetic.FindStringSubmatch(m)
+		x, _ := strconv.Atoi(p[1])
+		y, _ := strconv.Atoi(p[2])
+		return strconv.Itoa(x + y)
+	})
+	return strings.ReplaceAll(s, "${IFS}", " ")
+}
+
 func (a *app) simulatePing(r *http.Request, target string) string {
 	var out []string
+	target = expand(target)
 
 	// Command substitution: the output becomes part of ping's argument.
 	if m := substitution.FindStringSubmatchIndex(target); m != nil {

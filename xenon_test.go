@@ -212,7 +212,7 @@ func TestPing(t *testing.T) {
 	}
 
 	r = post(t, srv, "/safe/ping", url.Values{"target": {"127.0.0.1;id"}})
-	must(t, r, 200, "valid IPv4 address")
+	must(t, r, 200, "valid IPv4 address", "not 127.0.0.1id.")
 	mustNot(t, r, "uid=", "PING")
 	must(t, post(t, srv, "/safe/ping", url.Values{"target": {"10.0.0.1"}}), 200, "PING 10.0.0.1")
 }
