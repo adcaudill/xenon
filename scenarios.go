@@ -1256,6 +1256,24 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/prefs/email", Parameter: "csrf_token", In: "body-form", Twin: "csrf-token-ignored", Linked: true,
 		Description: "The token is bound to a cookie set with the form, and a missing or wrong one is a 403.",
 	},
+	{
+		ID: "csrf-header-ignored", Title: "CSRF token header ignored", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/notices/api/seen", Parameter: "X-CSRF-Token", In: "header", Vulnerable: true,
+		Twin: "csrf-header-checked", Linked: false,
+		Description: "The notifications app (/notices/) POSTs JSON with an X-CSRF-Token header; the API ignores the " +
+			"header and accepts the request without it, as text/plain, from another origin.",
+	},
+	{
+		ID: "csrf-header-presence", Title: "CSRF token header required but not checked", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/notices/api/pin", Parameter: "X-CSRF-Token", In: "header", Vulnerable: true, Linked: false,
+		Description: "The API requires the X-CSRF-Token header but accepts any value in it.",
+	},
+	{
+		ID: "csrf-header-checked", Title: "CSRF token header checked", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/safe/notices/api/seen", Parameter: "X-CSRF-Token", In: "header", Twin: "csrf-header-ignored",
+		Linked:      false,
+		Description: "The API checks the header against the token bound to a cookie set with the page.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
