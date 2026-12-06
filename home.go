@@ -42,6 +42,7 @@ const homeBody = `
   <li><a href="/preferences">Preferences</a></li>
   <li><a href="/remember">Remember Me</a></li>
   <li><a href="/reset/done?token=7f3a9c2e41d8b605">Password Reset Done</a></li>
+  <li><a href="/rsc/">Storefront</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -105,6 +106,7 @@ const homeBody = `
   <li><a href="/safe/preferences">Preferences (safe)</a></li>
   <li><a href="/safe/remember">Remember Me (safe)</a></li>
   <li><a href="/safe/reset/done?token=7f3a9c2e41d8b605">Password Reset Done (safe)</a></li>
+  <li><a href="/safe/rsc/">Storefront (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
