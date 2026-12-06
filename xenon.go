@@ -62,13 +62,16 @@ type app struct {
 	portal portalSessions
 	// jwtSecret signs the JWT API's tokens (jwtapi.go).
 	jwtSecret string
+	// csrf holds the anti-CSRF tokens issued by the preferences forms.
+	csrf csrfTokens
 }
 
 // New returns the xenon HTTP handler.
 func New(opts Options) http.Handler {
 	opts.defaults()
 	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}, jspUploads: uploadStore{files: map[string]string{}},
-		portal: portalSessions{users: map[string]string{}}, jwtSecret: sessionToken()}
+		portal: portalSessions{users: map[string]string{}}, jwtSecret: sessionToken(),
+		csrf: csrfTokens{byForm: map[string]string{}}}
 	mux := http.NewServeMux()
 	a.portalRoutes(mux)
 	a.jwtRoutes(mux)
@@ -77,6 +80,7 @@ func New(opts Options) http.Handler {
 	springRoutes(mux)
 	cstiRoutes(mux)
 	domSinkRoutes(mux)
+	a.csrfTokenRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)

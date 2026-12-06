@@ -1240,6 +1240,22 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/dom/filters", In: "query", Twin: "prototype-pollution", Linked: true,
 		Description: "The parser ignores __proto__, constructor, and prototype in keys, and creates only own properties.",
 	},
+	{
+		ID: "csrf-token-ignored", Title: "CSRF token never checked", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/prefs/email", Parameter: "csrf_token", In: "body-form", Vulnerable: true,
+		Twin: "csrf-token-checked", Linked: true,
+		Description: "The form carries a csrf_token, but the server accepts any value, or none.",
+	},
+	{
+		ID: "csrf-token-optional", Title: "CSRF token checked only when sent", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/prefs/alerts", Parameter: "csrf_token", In: "body-form", Vulnerable: true, Linked: true,
+		Description: "The server rejects a wrong csrf_token, but accepts the form without one.",
+	},
+	{
+		ID: "csrf-token-checked", Title: "CSRF token bound to a cookie and checked", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/safe/prefs/email", Parameter: "csrf_token", In: "body-form", Twin: "csrf-token-ignored", Linked: true,
+		Description: "The token is bound to a cookie set with the form, and a missing or wrong one is a 403.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

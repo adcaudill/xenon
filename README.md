@@ -111,6 +111,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `dom-cookie`, `dom-storage`, `dom-websocket`, `dom-document-domain` | `/dom/lang?lang=`, `/dom/theme#`, `/dom/live?server=`, `/dom/region#` (linked) | Page scripts put URL data into document.cookie, localStorage, a WebSocket's host (a `.invalid` host by default), and document.domain | `/safe/dom/lang` (allowlisted, encoded) |
 | `dom-message` | `/dom/widget` (linked) | A message handler writes `event.data` to innerHTML without checking the sender | `/safe/dom/widget` (checks `event.origin`, writes text) |
 | `prototype-pollution` | `/dom/filters?` (linked) | A query-string parser writes nested keys into an object, so `__proto__[x]` and `constructor[prototype][x]` reach `Object.prototype` | `/safe/dom/filters` (refuses those keys) |
+| `csrf-token-ignored`, `csrf-token-optional` | `POST /prefs/email`, `POST /prefs/alerts` (linked forms) | Forms with a `csrf_token` the server never checks, or checks only when sent | `/safe/prefs/email` (bound to a cookie, checked) |
 | `referer-leak` | `/reset/done?token=` (linked) | A page whose URL carries a token, with `Referrer-Policy: unsafe-url`, loading an image from and linking to other sites | `/safe/reset/done` |
 | `cookie-prefix`, `cookie-domain` | `/prefs` (linked; HTTPS only) | A `__Host-` cookie with a Path; a remember-me cookie with a Domain | |
 | `cache-poisoning-news` | `/news` (linked) | A cache keyed on the URL alone in front of a page that builds a script URL from `X-Forwarded-Host` | `/safe/news` (header in the key) |
