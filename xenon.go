@@ -75,6 +75,7 @@ func New(opts Options) http.Handler {
 	crossOriginRoutes(mux)
 	rscRoutes(mux)
 	springRoutes(mux)
+	cstiRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)
