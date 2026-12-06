@@ -82,6 +82,7 @@ func New(opts Options) http.Handler {
 	domSinkRoutes(mux)
 	a.csrfTokenRoutes(mux)
 	a.csrfHeaderRoutes(mux)
+	soapRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)

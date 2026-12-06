@@ -1274,6 +1274,18 @@ var scenarios = []Scenario{
 		Linked:      false,
 		Description: "The API checks the header against the token bound to a cookie set with the page.",
 	},
+	{
+		ID: "soap-sqli", Title: "SQL injection in a SOAP operation", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/soap/inventory.asmx", Parameter: "GetItem/id", In: "body-xml", Vulnerable: true,
+		Twin: "soap-sqli-safe", Linked: true,
+		Description: "An ASMX-style service: the linked help page links its WSDL (?wsdl), whose address names an internal " +
+			"host; GetItem's id is quoted into SQL, and a quote produces a SOAP fault with MySQL's syntax error.",
+	},
+	{
+		ID: "soap-sqli-safe", Title: "SOAP operation with a bound parameter", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/safe/soap/inventory.asmx", Parameter: "GetItem/id", In: "body-xml", Twin: "soap-sqli", Linked: true,
+		Description: "The same service; the id is bound, and quotes never produce an error.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
