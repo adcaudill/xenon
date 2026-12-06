@@ -51,6 +51,8 @@ const homeBody = `
   <li><a href="/dom/region">Region</a></li>
   <li><a href="/dom/widget">Widget</a></li>
   <li><a href="/dom/filters?color=blue">Filters</a></li>
+  <li><a href="/prefs/email">Email Preferences</a></li>
+  <li><a href="/prefs/alerts">Alert Preferences</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -120,6 +122,7 @@ const homeBody = `
   <li><a href="/safe/dom/lang?lang=en">Language (safe)</a></li>
   <li><a href="/safe/dom/widget">Widget (safe)</a></li>
   <li><a href="/safe/dom/filters?color=blue">Filters (safe)</a></li>
+  <li><a href="/safe/prefs/email">Email Preferences (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
