@@ -1181,6 +1181,17 @@ var scenarios = []Scenario{
 		Twin: "spring4shell", Linked: true,
 		Description: "Ignores parameters starting with class., as Spring 5.3.18 does.",
 	},
+	{
+		ID: "csti-angular", Title: "Client-side template injection (AngularJS)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/cards", Parameter: "name", In: "query", Vulnerable: true, Twin: "csti-angular-safe", Linked: true,
+		Description: "The name is reflected HTML-escaped (braces survive) inside an ng-app element, where the page's " +
+			"AngularJS stand-in interpolates {{a*b}}. The stand-in evaluates only integer multiplication, nothing else.",
+	},
+	{
+		ID: "csti-angular-safe", Title: "Reflection inside ng-non-bindable", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/cards", Parameter: "name", In: "query", Twin: "csti-angular", Linked: true,
+		Description: "The name is reflected inside an ng-non-bindable element, which AngularJS doesn't compile.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
