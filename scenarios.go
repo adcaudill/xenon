@@ -1061,6 +1061,98 @@ var scenarios = []Scenario{
 		Description: "With Options.SessionRequests (or -session-requests), a session ends after that many " +
 			"members-area requests, which then redirect to /login: a scanner must notice and sign in again.",
 	},
+	{
+		ID: "session-fixation", Title: "Session ID kept at sign-in", Class: "auth", CWE: 384,
+		Method: "POST", Path: "/xenon-portal/login", Vulnerable: true, Twin: "session-fixation-safe",
+		Description: "The portal's sign-in page starts an anonymous session (portal_sid), and signing in marks that " +
+			"same ID as signed in, so an ID planted before sign-in works after it. Not linked; sign in at " +
+			"/xenon-portal/login.",
+	},
+	{
+		ID: "session-fixation-safe", Title: "New session ID at sign-in", Class: "auth", CWE: 384,
+		Method: "POST", Path: "/safe/xenon-portal/login", Twin: "session-fixation",
+		Description: "Signing in ends the anonymous session and issues a new ID.",
+	},
+	{
+		ID: "session-logout", Title: "Session still valid after signing out", Class: "auth", CWE: 613,
+		Method: "GET", Path: "/xenon-portal/logout", Vulnerable: true, Twin: "session-logout-safe",
+		Description: "The portal's Sign out link clears the cookie in the browser but leaves the session valid on " +
+			"the server, so a copy of the ID still works.",
+	},
+	{
+		ID: "session-logout-safe", Title: "Session ended at sign-out", Class: "auth", CWE: 613,
+		Method: "POST", Path: "/safe/xenon-portal/logout", Twin: "session-logout",
+		Description: "Signing out (a POST form) ends the session on the server.",
+	},
+	{
+		ID: "jwt-signature-unverified", Title: "JWT signature not verified", Class: "jwt", CWE: 347,
+		Method: "GET", Path: "/xenon-jwt/api/me", Vulnerable: true, Twin: "jwt-verified",
+		Description: "The API reads the bearer token's claims without checking its signature. Tokens come from " +
+			"/xenon-jwt/token; not linked (start at /xenon-jwt/).",
+	},
+	{
+		ID: "jwt-none-accepted", Title: "Unsigned JWT accepted (alg none)", Class: "jwt", CWE: 347,
+		Method: "GET", Path: "/xenon-jwt/api/legacy", Vulnerable: true,
+		Description: "Verifies HS256 tokens, but accepts tokens whose alg is \"none\" (in any case) with no signature.",
+	},
+	{
+		ID: "jwt-jwk-trusted", Title: "JWT verified with a key embedded in the token", Class: "jwt", CWE: 347,
+		Method: "GET", Path: "/xenon-jwt/api/keys", Vulnerable: true,
+		Description: "Verifies RS256 tokens with the RSA key in their own jwk header, so anyone can sign one.",
+	},
+	{
+		ID: "jwt-kid-traversal", Title: "JWT key chosen by a path in kid", Class: "jwt", CWE: 22,
+		Method: "GET", Path: "/xenon-jwt/api/files", Vulnerable: true,
+		Description: "Uses the kid header as a key file path: a kid that resolves to /dev/null selects an empty " +
+			"key, so tokens signed with an empty HMAC key are accepted. Simulated; nothing is read from disk.",
+	},
+	{
+		ID: "jwt-verified", Title: "JWT verified with the server's key", Class: "jwt", CWE: 347,
+		Method: "GET", Path: "/safe/xenon-jwt/api/me", Twin: "jwt-signature-unverified",
+		Description: "Only HS256 tokens signed with the server's secret are accepted.",
+	},
+	{
+		ID: "cross-origin-invalid", Title: "Unrecognized cross-origin isolation headers", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/reports/embedded", Vulnerable: true, Twin: "cross-origin-invalid-safe", Linked: true,
+		Description: "Cross-Origin-Opener-Policy: same-site and Cross-Origin-Resource-Policy: same-host are not values " +
+			"browsers recognize, so both headers are ignored.",
+	},
+	{
+		ID: "cross-origin-invalid-safe", Title: "Valid cross-origin isolation headers", Class: "headers", CWE: 693,
+		Method: "GET", Path: "/safe/reports/embedded", Twin: "cross-origin-invalid", Linked: true,
+		Description: "COOP same-origin, COEP require-corp, CORP same-origin.",
+	},
+	{
+		ID: "cookie-duplicate", Title: "Cookie set twice in one response", Class: "cookie", CWE: 436,
+		Method: "GET", Path: "/preferences", Vulnerable: true, Twin: "cookie-duplicate-safe", Linked: true,
+		Description: "The theme cookie is set twice, with different values, for the same path.",
+	},
+	{
+		ID: "cookie-duplicate-safe", Title: "Cookie set once", Class: "cookie", CWE: 436,
+		Method: "GET", Path: "/safe/preferences", Twin: "cookie-duplicate", Linked: true,
+		Description: "The theme cookie is set once.",
+	},
+	{
+		ID: "cookie-password", Title: "Password stored in a cookie", Class: "cookie", CWE: 312,
+		Method: "GET", Path: "/remember", Vulnerable: true, Twin: "cookie-password-safe", Linked: true,
+		Description: "A remember-me cookie, remember_password, holds the user name and a (fake) password, Base64 encoded.",
+	},
+	{
+		ID: "cookie-password-safe", Title: "Remember-me token in a cookie", Class: "cookie", CWE: 312,
+		Method: "GET", Path: "/safe/remember", Twin: "cookie-password", Linked: true,
+		Description: "The remember-me cookie holds a random token.",
+	},
+	{
+		ID: "referer-leak", Title: "Full URL sent to other sites in the Referer header", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/reset/done", Parameter: "token", In: "query", Vulnerable: true, Twin: "referer-leak-safe", Linked: true,
+		Description: "The page's URL carries a reset token, its Referrer-Policy is unsafe-url, and it loads an image " +
+			"from, and links to, other sites: each gets the full URL, token included.",
+	},
+	{
+		ID: "referer-leak-safe", Title: "Only the origin sent to other sites", Class: "info-disclosure", CWE: 200,
+		Method: "GET", Path: "/safe/reset/done", Parameter: "token", In: "query", Twin: "referer-leak", Linked: true,
+		Description: "Referrer-Policy: strict-origin-when-cross-origin sends other sites only the origin.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

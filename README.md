@@ -30,6 +30,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `spa-user-enum` | `POST /spa/session` (form rendered by `/spa/`) | User enumeration behind a client-rendered app: the sign-in form exists only after the app's script runs | `/safe/spa/` |
 | `session-expiry` | `/members/` (with `Options.SessionRequests` / `-session-requests`) | Sessions end after that many members-area requests, which then redirect to `/login`: the scanner must sign in again | |
 | `members-sqli` | `GET /members/invoice?id=` | SQL injection in the members area, which needs a session from `/login` (an authenticated scan) | `/safe/members/invoice` |
+| `session-fixation`, `session-logout` | `/xenon-portal/login`, `/xenon-portal/logout` (not linked) | A portal whose sign-in keeps the anonymous session ID (`portal_sid`), and whose Sign out link clears the cookie but leaves the session valid on the server | `/safe/xenon-portal/` (new ID at sign-in; sign-out, a POST form, ends the session) |
+| `jwt-signature-unverified`, `jwt-none-accepted`, `jwt-jwk-trusted`, `jwt-kid-traversal` | `/xenon-jwt/api/me`, `/legacy`, `/keys`, `/files` (not linked; start at `/xenon-jwt/`, token from `/xenon-jwt/token`) | Bearer-token APIs that skip the signature check, accept `alg: none`, trust a key embedded in the token, or take an empty key when `kid` resolves to `/dev/null` (simulated; nothing is read from disk) | `/safe/xenon-jwt/api/me` |
 | `phpinfo-linked` | `GET /tools/server-diag.php` (linked from `/tools`) | A phpinfo() page under a name no wordlist would guess | |
 | `csp-weak` | `GET /promo` | Weak CSP: `'unsafe-inline'`, an allowlisted CDN hosting AngularJS, an unquoted `self` | `/safe/promo` (nonce, `'strict-dynamic'`) |
 | `dom-xss` | `GET /dom/welcome#name` | DOM-based XSS: the fragment written with `innerHTML`; a hash-based CSP keeps injected markup from running | `/safe/dom/welcome` |
@@ -101,6 +103,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `django-debug` | `/shop/` (linked) | Django's debug 404 page (`DEBUG = True`) | |
 | `security-txt-expired` | `/.well-known/security.txt` | security.txt whose Expires is in the past | |
 | `swagger-ui-spec`, `api-sqli-swagger-ui` | `/swagger-ui/` (linked), `GET /partner/v1/lookup?ref=` | Swagger UI whose initializer names an OpenAPI document no probe guesses; SQL injection in the API it describes | `/partner/v1/safe/lookup` |
+| `cross-origin-invalid` | `/reports/embedded` (linked) | COOP `same-site` and CORP `same-host`, values browsers don't recognize | `/safe/reports/embedded` |
+| `cookie-duplicate`, `cookie-password` | `/preferences`, `/remember` (linked) | A cookie set twice in one response; a remember-me cookie holding a user name and (fake) password, Base64 encoded | `/safe/preferences`, `/safe/remember` |
+| `referer-leak` | `/reset/done?token=` (linked) | A page whose URL carries a token, with `Referrer-Policy: unsafe-url`, loading an image from and linking to other sites | `/safe/reset/done` |
 | `cookie-prefix`, `cookie-domain` | `/prefs` (linked; HTTPS only) | A `__Host-` cookie with a Path; a remember-me cookie with a Domain | |
 | `cache-poisoning-news` | `/news` (linked) | A cache keyed on the URL alone in front of a page that builds a script URL from `X-Forwarded-Host` | `/safe/news` (header in the key) |
 | `csrf-forms` | POST forms (`/ping` and others) | No anti-CSRF tokens, with a session cookie (`ASP.NET_SessionId`) lacking SameSite | |

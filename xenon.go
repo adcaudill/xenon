@@ -58,13 +58,21 @@ type app struct {
 	// sessionUses counts each session's members-area requests
 	// (Options.SessionRequests).
 	sessionUses sync.Map
+	// portal holds the portal's sessions (portal.go).
+	portal portalSessions
+	// jwtSecret signs the JWT API's tokens (jwtapi.go).
+	jwtSecret string
 }
 
 // New returns the xenon HTTP handler.
 func New(opts Options) http.Handler {
 	opts.defaults()
-	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}, jspUploads: uploadStore{files: map[string]string{}}}
+	a := &app{opts: opts, managerLock: lockout{failures: map[string]int{}}, jspUploads: uploadStore{files: map[string]string{}},
+		portal: portalSessions{users: map[string]string{}}, jwtSecret: sessionToken()}
 	mux := http.NewServeMux()
+	a.portalRoutes(mux)
+	a.jwtRoutes(mux)
+	crossOriginRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)
