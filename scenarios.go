@@ -1192,6 +1192,54 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/cards", Parameter: "name", In: "query", Twin: "csti-angular", Linked: true,
 		Description: "The name is reflected inside an ng-non-bindable element, which AngularJS doesn't compile.",
 	},
+	{
+		ID: "dom-cookie", Title: "DOM cookie manipulation", Class: "dom", CWE: 565,
+		Method: "GET", Path: "/dom/lang", Parameter: "lang", In: "query", Vulnerable: true, Twin: "dom-cookie-safe", Linked: true,
+		Description: "The page's script writes the lang parameter into document.cookie unencoded.",
+	},
+	{
+		ID: "dom-cookie-safe", Title: "Cookie from an allowlisted value", Class: "dom", CWE: 565,
+		Method: "GET", Path: "/safe/dom/lang", Parameter: "lang", In: "query", Twin: "dom-cookie", Linked: true,
+		Description: "The value is checked against an allowlist and encoded.",
+	},
+	{
+		ID: "dom-storage", Title: "DOM Web Storage manipulation", Class: "dom", CWE: 20,
+		Method: "GET", Path: "/dom/theme", Vulnerable: true, Linked: true,
+		Description: "The page's script stores the URL fragment in localStorage.",
+	},
+	{
+		ID: "dom-websocket", Title: "WebSocket URL from the query string", Class: "dom", CWE: 346,
+		Method: "GET", Path: "/dom/live", Parameter: "server", In: "query", Vulnerable: true, Linked: true,
+		Description: "The page opens a WebSocket to wss://<server>/prices, with the host from the query string " +
+			"(by default a .invalid host).",
+	},
+	{
+		ID: "dom-document-domain", Title: "document.domain from the fragment", Class: "dom", CWE: 20,
+		Method: "GET", Path: "/dom/region", Vulnerable: true, Linked: true,
+		Description: "The page's script sets document.domain from the URL fragment.",
+	},
+	{
+		ID: "dom-message", Title: "DOM XSS through an unchecked web message", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/dom/widget", Vulnerable: true, Twin: "dom-message-safe", Linked: true,
+		Description: "A message handler writes event.data to innerHTML without checking the sender; the page can be " +
+			"framed.",
+	},
+	{
+		ID: "dom-message-safe", Title: "Message handler that checks the sender", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/dom/widget", Twin: "dom-message", Linked: true,
+		Description: "The handler ignores messages from other origins, and writes text, not HTML.",
+	},
+	{
+		ID: "prototype-pollution", Title: "Client-side prototype pollution", Class: "dom", CWE: 1321,
+		Method: "GET", Path: "/dom/filters", In: "query", Vulnerable: true, Twin: "prototype-pollution-safe", Linked: true,
+		Description: "The page's query-string parser writes nested keys (a[b], a.b) into an object, so __proto__[x] or " +
+			"constructor[prototype][x] sets x on Object.prototype.",
+	},
+	{
+		ID: "prototype-pollution-safe", Title: "Query-string parser that refuses prototype keys", Class: "dom", CWE: 1321,
+		Method: "GET", Path: "/safe/dom/filters", In: "query", Twin: "prototype-pollution", Linked: true,
+		Description: "The parser ignores __proto__, constructor, and prototype in keys, and creates only own properties.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
