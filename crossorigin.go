@@ -37,6 +37,7 @@ func preferences(safe bool) http.HandlerFunc {
 		if safe {
 			name = "theme_safe"
 		}
+		w.Header().Set("Cache-Control", "no-store")
 		set := func(v string) {
 			http.SetCookie(w, &http.Cookie{Name: name, Value: v, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteLaxMode})
 		}
@@ -60,6 +61,7 @@ func remember(safe bool) http.HandlerFunc {
 		if safe {
 			c.Name, c.Value = "remember_token", sessionToken()
 		}
+		w.Header().Set("Cache-Control", "no-store")
 		http.SetCookie(w, c)
 		render(w, http.StatusOK, "Remember Me", backLink+"<h1>Remember Me</h1><p>You will stay signed in on this device.</p>")
 	}
