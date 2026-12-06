@@ -45,6 +45,12 @@ const homeBody = `
   <li><a href="/rsc/">Storefront</a></li>
   <li><a href="/spring/greeting?name=friend">Spring Greeting</a></li>
   <li><a href="/cards?name=friend">Greeting Cards</a></li>
+  <li><a href="/dom/lang?lang=en">Language</a></li>
+  <li><a href="/dom/theme">Theme</a></li>
+  <li><a href="/dom/live?server=feed.xenon.invalid">Live Prices</a></li>
+  <li><a href="/dom/region">Region</a></li>
+  <li><a href="/dom/widget">Widget</a></li>
+  <li><a href="/dom/filters?color=blue">Filters</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -111,6 +117,9 @@ const homeBody = `
   <li><a href="/safe/rsc/">Storefront (safe)</a></li>
   <li><a href="/safe/spring/greeting?name=friend">Spring Greeting (safe)</a></li>
   <li><a href="/safe/cards?name=friend">Greeting Cards (safe)</a></li>
+  <li><a href="/safe/dom/lang?lang=en">Language (safe)</a></li>
+  <li><a href="/safe/dom/widget">Widget (safe)</a></li>
+  <li><a href="/safe/dom/filters?color=blue">Filters (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
