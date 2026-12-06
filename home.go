@@ -38,6 +38,10 @@ const homeBody = `
   <li><a href="/legacy/default.aspx">Legacy Portal</a></li>
   <li><a href="/wiki">Internal Wiki</a></li>
   <li><a href="/legacy/report.aspx">Legacy Report</a></li>
+  <li><a href="/reports/embedded">Embedded Reports</a></li>
+  <li><a href="/preferences">Preferences</a></li>
+  <li><a href="/remember">Remember Me</a></li>
+  <li><a href="/reset/done?token=7f3a9c2e41d8b605">Password Reset Done</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -97,6 +101,10 @@ const homeBody = `
   <li><a href="/safe/news">News (safe)</a></li>
   <li><a href="/safe/account/recover">Recover Account (safe)</a></li>
   <li><a href="/safe/api/token">API: Token (safe)</a></li>
+  <li><a href="/safe/reports/embedded">Embedded Reports (safe)</a></li>
+  <li><a href="/safe/preferences">Preferences (safe)</a></li>
+  <li><a href="/safe/remember">Remember Me (safe)</a></li>
+  <li><a href="/safe/reset/done?token=7f3a9c2e41d8b605">Password Reset Done (safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
