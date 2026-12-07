@@ -11,7 +11,7 @@ import (
 func render(w http.ResponseWriter, status int, title, body string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.WriteHeader(status)
-	fmt.Fprintf(w, layout, title, body) //nolint:gosec // body is unescaped by design; callers escape unless simulating XSS
+	fmt.Fprintf(w, layout, title, body) //nolint:gosec,nolintlint // body is unescaped by design (callers escape unless simulating XSS); gosec reports it only on some builds
 }
 
 const backLink = `<div style="margin-bottom:10px;"><a href="/" class="back-link">&larr; Back to Home</a></div>`
