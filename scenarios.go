@@ -187,6 +187,46 @@ var scenarios = []Scenario{
 			"else, which is echoed back in the error, as sanitizers do.",
 	},
 	{
+		ID: "xpath-staff", Title: "XPath injection", Class: "xpath", CWE: 643,
+		Method: "GET", Path: "/staff", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "xpath-staff-safe", Linked: true,
+		Description: "A simulated //user[name='<name>']/email: an odd quote shows the JDK's XPath error, and " +
+			"' and count(/*)=1 and 'a'='a holds.",
+	},
+	{
+		ID: "xpath-staff-safe", Title: "Staff directory with an XPath variable", Class: "xpath", CWE: 643,
+		Method: "GET", Path: "/safe/staff", Parameter: "name", In: "query",
+		Twin: "xpath-staff", Linked: true,
+		Description: "The name is matched as a value, never as XPath.",
+	},
+	{
+		ID: "xinclude-notes", Title: "XInclude injection", Class: "xinclude", CWE: 91,
+		Method: "GET", Path: "/notes", Parameter: "note", In: "query", Vulnerable: true,
+		Twin: "xinclude-notes-safe", Linked: true,
+		Description: "The note is concatenated into a simulated XML document parsed with XInclude: an include of " +
+			"/etc/passwd shows the (simulated) file, character references and CDATA are decoded, and a closing tag is " +
+			"a parse error.",
+	},
+	{
+		ID: "xinclude-notes-safe", Title: "Order notes escaped for XML", Class: "xinclude", CWE: 91,
+		Method: "GET", Path: "/safe/notes", Parameter: "note", In: "query",
+		Twin: "xinclude-notes", Linked: true,
+		Description: "The note is escaped before it goes into the document.",
+	},
+	{
+		ID: "xslt-card", Title: "XSLT injection", Class: "xslt", CWE: 91,
+		Method: "GET", Path: "/card-preview", Parameter: "greeting", In: "query", Vulnerable: true,
+		Twin: "xslt-card-safe", Linked: true,
+		Description: "The greeting is concatenated into a simulated XSLT template: xsl:value-of of a product, and " +
+			"of system-property('xsl:vendor'), is evaluated.",
+	},
+	{
+		ID: "xslt-card-safe", Title: "Greeting card escaped for XSLT", Class: "xslt", CWE: 91,
+		Method: "GET", Path: "/safe/card-preview", Parameter: "greeting", In: "query",
+		Twin: "xslt-card", Linked: true,
+		Description: "The greeting is escaped before it goes into the stylesheet.",
+	},
+	{
 		ID: "el-spel", Title: "Expression language injection (SpEL)", Class: "el", CWE: 917,
 		Method: "GET", Path: "/quote", Parameter: "weight", In: "query", Vulnerable: true,
 		Twin: "el-spel-safe", Linked: true,
