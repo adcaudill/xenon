@@ -790,6 +790,17 @@ var scenarios = []Scenario{
 		Description: "The /safe/reports/ Tomcat application refuses PUT (403).",
 	},
 	{
+		ID: "nginx-alias-traversal", Title: "nginx alias traversal (off-by-slash)", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/brochures/brochure.txt", Vulnerable: true, Twin: "nginx-alias-traversal-safe", Linked: true,
+		Description: "location /brochures { alias /srv/site/files/; }: /brochures../ reaches the site's directory, " +
+			"with a (fake) .env.",
+	},
+	{
+		ID: "nginx-alias-traversal-safe", Title: "nginx alias with a trailing slash", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/safe/brochures/brochure.txt", Twin: "nginx-alias-traversal", Linked: true,
+		Description: "location /safe/brochures/: /safe/brochures../ doesn't exist.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
