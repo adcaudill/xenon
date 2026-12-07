@@ -207,6 +207,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/api/orders", a.safeAPIOrders)
 	mux.HandleFunc("GET /calendar", a.calendar)
 	mux.HandleFunc("GET /safe/calendar", a.safeCalendar)
+	mux.HandleFunc("/cart/", a.cart(false))
+	mux.HandleFunc("/safe/cart/", a.cart(true))
 	mux.HandleFunc("GET /reports/", a.reports)
 	mux.HandleFunc("PUT /reports/", a.reportsPut)
 	mux.HandleFunc("GET /reports/cgi-bin/hello.bat", helloBat(true))
