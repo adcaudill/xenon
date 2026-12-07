@@ -102,6 +102,12 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /greet", a.greet)
 	mux.HandleFunc("GET /safe/greet", a.safeGreet)
 
+	mux.HandleFunc("GET /staff", a.xpathStaff(false))
+	mux.HandleFunc("GET /safe/staff", a.xpathStaff(true))
+	mux.HandleFunc("GET /notes", a.xincludeNotes(false))
+	mux.HandleFunc("GET /safe/notes", a.xincludeNotes(true))
+	mux.HandleFunc("GET /card-preview", a.xsltCard(false))
+	mux.HandleFunc("GET /safe/card-preview", a.xsltCard(true))
 	mux.HandleFunc("GET /quote", a.elQuote(false))
 	mux.HandleFunc("GET /safe/quote", a.elQuote(true))
 	mux.HandleFunc("GET /nosql/catalog", a.nosqlCatalog(false))
