@@ -187,6 +187,19 @@ var scenarios = []Scenario{
 			"else, which is echoed back in the error, as sanitizers do.",
 	},
 	{
+		ID: "wordpress-wp2shell", Title: "WordPress wp2shell (CVE-2026-63030, CVE-2026-60137)", Class: "wordpress", CWE: 89,
+		Method: "POST", Path: "/press/wp-json/batch/v1", Parameter: "author_exclude", Vulnerable: true,
+		Twin: "wordpress-wp2shell-safe",
+		Description: "A simulated WordPress 7.0.1, version hidden: in wp2shell's nested batch, the request for a " +
+			"post answers with the posts list, and author_exclude's condition decides whether it lists the post.",
+	},
+	{
+		ID: "wordpress-wp2shell-safe", Title: "WordPress 7.0.2's batch endpoint", Class: "wordpress", CWE: 89,
+		Method: "POST", Path: "/safe/press/wp-json/batch/v1", Parameter: "author_exclude",
+		Twin: "wordpress-wp2shell",
+		Description: "Each sub-request runs with its own handler: creating a post is refused.",
+	},
+	{
 		ID: "xpath-staff", Title: "XPath injection", Class: "xpath", CWE: 643,
 		Method: "GET", Path: "/staff", Parameter: "name", In: "query", Vulnerable: true,
 		Twin: "xpath-staff-safe", Linked: true,

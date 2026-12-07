@@ -102,6 +102,12 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /greet", a.greet)
 	mux.HandleFunc("GET /safe/greet", a.safeGreet)
 
+	mux.HandleFunc("GET /press/{$}", a.press("/press/"))
+	mux.HandleFunc("GET /press/wp-json/{$}", func(w http.ResponseWriter, _ *http.Request) { pressJSON(w, http.StatusOK, pressIndex) })
+	mux.HandleFunc("POST /press/wp-json/batch/v1", a.pressBatch(false))
+	mux.HandleFunc("GET /safe/press/{$}", a.press("/safe/press/"))
+	mux.HandleFunc("GET /safe/press/wp-json/{$}", func(w http.ResponseWriter, _ *http.Request) { pressJSON(w, http.StatusOK, pressIndex) })
+	mux.HandleFunc("POST /safe/press/wp-json/batch/v1", a.pressBatch(true))
 	mux.HandleFunc("GET /staff", a.xpathStaff(false))
 	mux.HandleFunc("GET /safe/staff", a.xpathStaff(true))
 	mux.HandleFunc("GET /notes", a.xincludeNotes(false))
