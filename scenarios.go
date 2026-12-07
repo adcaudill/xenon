@@ -801,6 +801,19 @@ var scenarios = []Scenario{
 		Description: "The same cart; partial PUTs write nothing the session store reads.",
 	},
 	{
+		ID: "tomcat-rewrite-traversal", Title: "Tomcat RewriteValve path traversal (CVE-2025-55752)", Class: "traversal", CWE: 23,
+		Method: "GET", Path: "/docs/download", Parameter: "file", In: "query", Vulnerable: true,
+		Twin: "tomcat-rewrite-traversal-safe", Linked: true,
+		Description: "file is rewritten into /docs/files/ and normalized before it's decoded: %2e%2e/WEB-INF/web.xml " +
+			"reads the (fake) deployment descriptor; plain ../ is refused.",
+	},
+	{
+		ID: "tomcat-rewrite-traversal-safe", Title: "Tomcat RewriteValve, fixed", Class: "traversal", CWE: 23,
+		Method: "GET", Path: "/safe/docs/download", Parameter: "file", In: "query",
+		Twin: "tomcat-rewrite-traversal", Linked: true,
+		Description: "The same rule, decoded before it's normalized.",
+	},
+	{
 		ID: "tomcat-cgi-rce", Title: "Tomcat CGI command injection (CVE-2019-0232)", Class: "rce", CWE: 78,
 		Method: "GET", Path: "/reports/cgi-bin/hello.bat", Vulnerable: true, Twin: "tomcat-cgi-rce-safe",
 		Description: "A batch CGI script that, given \"?&ver\", prints a Windows version as if ver ran (nothing is run).",
