@@ -196,7 +196,7 @@ var scenarios = []Scenario{
 	{
 		ID: "wordpress-wp2shell-safe", Title: "WordPress 7.0.2's batch endpoint", Class: "wordpress", CWE: 89,
 		Method: "POST", Path: "/safe/press/wp-json/batch/v1", Parameter: "author_exclude",
-		Twin: "wordpress-wp2shell",
+		Twin:        "wordpress-wp2shell",
 		Description: "Each sub-request runs with its own handler: creating a post is refused.",
 	},
 	{
