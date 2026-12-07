@@ -102,6 +102,11 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /greet", a.greet)
 	mux.HandleFunc("GET /safe/greet", a.safeGreet)
 
+	mux.HandleFunc("GET /nosql/catalog", a.nosqlCatalog(false))
+	mux.HandleFunc("GET /safe/nosql/catalog", a.nosqlCatalog(true))
+	mux.HandleFunc("/nosql/login", a.nosqlLogin(false))
+	mux.HandleFunc("/safe/nosql/login", a.nosqlLogin(true))
+
 	mux.HandleFunc("GET /ping", a.pingForm(false))
 	mux.HandleFunc("POST /ping", a.pingPost)
 	mux.HandleFunc("GET /safe/ping", a.pingForm(true))
