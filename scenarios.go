@@ -980,29 +980,44 @@ var scenarios = []Scenario{
 	},
 	{
 		ID: "graphql-suggestions", Title: "GraphQL field suggestions with introspection off", Class: "api", CWE: 200,
-		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-suggestions-safe", Linked: true,
 		Description: `Introspection is refused, but errors for unknown fields suggest the real ones (Did you mean "accounts"?).`,
 	},
 	{
+		ID: "graphql-suggestions-safe", Title: "GraphQL errors without suggestions", Class: "api", CWE: 200,
+		Method: "POST", Path: "/safe/partner/graphql", Twin: "graphql-suggestions", Linked: true,
+		Description: "Errors for unknown fields name only the field asked for.",
+	},
+	{
 		ID: "graphql-ide", Title: "GraphiQL served", Class: "api", CWE: 200,
-		Method: "GET", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Method: "GET", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-ide-safe", Linked: true,
 		Description: "A browser's request (Accept: text/html) gets GraphiQL.",
 	},
 	{
+		ID: "graphql-ide-safe", Title: "GraphQL without an IDE", Class: "api", CWE: 200,
+		Method: "GET", Path: "/safe/partner/graphql", Twin: "graphql-ide", Linked: true,
+		Description: "A browser's request gets a GraphQL error.",
+	},
+	{
 		ID: "graphql-batching", Title: "GraphQL batching", Class: "api", CWE: 799,
-		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-batching-safe", Linked: true,
 		Description: "An array of operations is answered with an array of results.",
 	},
 	{
+		ID: "graphql-batching-safe", Title: "GraphQL without batching", Class: "api", CWE: 799,
+		Method: "POST", Path: "/safe/partner/graphql", Twin: "graphql-batching", Linked: true,
+		Description: "An array of operations is refused.",
+	},
+	{
 		ID: "graphql-csrf", Title: "GraphQL operations from form posts", Class: "csrf", CWE: 352,
-		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-csrf-safe", Linked: true,
 		Description: "application/x-www-form-urlencoded posts are run, mutations included (mutation { __typename } " +
 			"answers; addReview is refused).",
 	},
 	{
-		ID: "graphql-config-safe", Title: "GraphQL API, hardened", Class: "api", CWE: 200,
-		Method: "POST", Path: "/safe/partner/graphql", Twin: "graphql-suggestions", Linked: true,
-		Description: "No suggestions, IDE, or batching; only application/json posts.",
+		ID: "graphql-csrf-safe", Title: "GraphQL over JSON only", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/safe/partner/graphql", Twin: "graphql-csrf", Linked: true,
+		Description: "Only application/json posts are read.",
 	},
 	{
 		ID: "graphql-sqli", Title: "SQL injection in a GraphQL argument", Class: "sqli", CWE: 89,
