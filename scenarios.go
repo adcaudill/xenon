@@ -801,6 +801,19 @@ var scenarios = []Scenario{
 		Description: "The same cart; partial PUTs write nothing the session store reads.",
 	},
 	{
+		ID: "java-webinf-traversal", Title: "Path traversal to WEB-INF in a Java application", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/reports/attachment", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "java-webinf-traversal-safe", Linked: true,
+		Description: "name is resolved under /attachments/ within the application, as getResourceAsStream does: " +
+			"../WEB-INF/web.xml reads the (fake) deployment descriptor; nothing outside the application is reachable.",
+	},
+	{
+		ID: "java-webinf-traversal-safe", Title: "Attachments by base name", Class: "traversal", CWE: 22,
+		Method: "GET", Path: "/safe/reports/attachment", Parameter: "name", In: "query",
+		Twin: "java-webinf-traversal", Linked: true,
+		Description: "Only the base name is used.",
+	},
+	{
 		ID: "tomcat-rewrite-traversal", Title: "Tomcat RewriteValve path traversal (CVE-2025-55752)", Class: "traversal", CWE: 23,
 		Method: "GET", Path: "/docs/download", Parameter: "file", In: "query", Vulnerable: true,
 		Twin: "tomcat-rewrite-traversal-safe", Linked: true,
