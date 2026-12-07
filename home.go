@@ -90,6 +90,8 @@ const homeBody = `
   <li><a href="/store/">Store</a></li>
   <li><a href="/quick-login">Quick Sign-in</a></li>
   <li><a href="/maps">Store Locator</a></li>
+  <li><a href="/username-check">Username Check</a></li>
+  <li><a href="/press-releases">Press Releases</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -148,6 +150,8 @@ const homeBody = `
   <li><a href="/safe/store/">Store (safe)</a></li>
   <li><a href="/safe/quick-login">Quick Sign-in (safe)</a></li>
   <li><a href="/safe/maps">Store Locator (safe)</a></li>
+  <li><a href="/safe/username-check">Username Check (safe)</a></li>
+  <li><a href="/safe/press-releases">Press Releases (safe)</a></li>
   <li><a href="/safe/prefs/email">Email Preferences (safe)</a></li>
   <li><a href="/safe/notices/">Notifications (safe)</a></li>
   <li><a href="/safe/soap/inventory.asmx">Inventory Service (SOAP, safe)</a></li>
