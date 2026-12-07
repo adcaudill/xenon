@@ -92,6 +92,7 @@ const homeBody = `
   <li><a href="/maps">Store Locator</a></li>
   <li><a href="/username-check">Username Check</a></li>
   <li><a href="/press-releases">Press Releases</a></li>
+  <li><a href="/partner/graphql">Partner GraphQL API</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -127,6 +128,7 @@ const homeBody = `
   <li><a href="/safe/forum/index.php">Forum (safe)</a></li>
   <li><a href="/safe/reports/q3">Q3 Report (safe)</a></li>
   <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
+  <li><a href="/safe/partner/graphql">Partner GraphQL API (safe)</a></li>
   <li><a href="/safe/checkout">Checkout (safe)</a></li>
   <li><a href="/safe/preview?name=friend">Card Preview (safe)</a></li>
   <li><a href="/safe/lang?set=en">Language: English (safe)</a></li>

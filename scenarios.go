@@ -979,6 +979,32 @@ var scenarios = []Scenario{
 		Description: "Introspection is refused with Apollo Server's error message.",
 	},
 	{
+		ID: "graphql-suggestions", Title: "GraphQL field suggestions with introspection off", Class: "api", CWE: 200,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Description: `Introspection is refused, but errors for unknown fields suggest the real ones (Did you mean "accounts"?).`,
+	},
+	{
+		ID: "graphql-ide", Title: "GraphiQL served", Class: "api", CWE: 200,
+		Method: "GET", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Description: "A browser's request (Accept: text/html) gets GraphiQL.",
+	},
+	{
+		ID: "graphql-batching", Title: "GraphQL batching", Class: "api", CWE: 799,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Description: "An array of operations is answered with an array of results.",
+	},
+	{
+		ID: "graphql-csrf", Title: "GraphQL operations from form posts", Class: "csrf", CWE: 352,
+		Method: "POST", Path: "/partner/graphql", Vulnerable: true, Twin: "graphql-config-safe", Linked: true,
+		Description: "application/x-www-form-urlencoded posts are run, mutations included (mutation { __typename } " +
+			"answers; addReview is refused).",
+	},
+	{
+		ID: "graphql-config-safe", Title: "GraphQL API, hardened", Class: "api", CWE: 200,
+		Method: "POST", Path: "/safe/partner/graphql", Twin: "graphql-suggestions", Linked: true,
+		Description: "No suggestions, IDE, or batching; only application/json posts.",
+	},
+	{
 		ID: "graphql-sqli", Title: "SQL injection in a GraphQL argument", Class: "sqli", CWE: 89,
 		Method: "POST", Path: "/graphql", Parameter: "product.name", In: "body-json", Vulnerable: true,
 		Twin: "graphql-sqli-safe",
