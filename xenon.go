@@ -211,6 +211,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/docs/download", a.docsDownload(true))
 	mux.HandleFunc("/cart/", a.cart(false))
 	mux.HandleFunc("/safe/cart/", a.cart(true))
+	mux.HandleFunc("GET /reports/attachment", a.reportsAttachment(false))
+	mux.HandleFunc("GET /safe/reports/attachment", a.reportsAttachment(true))
 	mux.HandleFunc("GET /reports/", a.reports)
 	mux.HandleFunc("PUT /reports/", a.reportsPut)
 	mux.HandleFunc("GET /reports/cgi-bin/hello.bat", helloBat(true))

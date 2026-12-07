@@ -91,3 +91,39 @@ func (a *app) docsDownload(safe bool) http.HandlerFunc {
 		_, _ = w.Write([]byte(body))
 	}
 }
+
+// reportsWebXML is the /reports/ application's (fake) deployment
+// descriptor.
+const reportsWebXML = `<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="http://xmlns.jcp.org/xml/ns/javaee" version="3.1">
+  <display-name>Reports</display-name>
+  <context-param><param-name>reports.db.password</param-name><param-value>xenon-fake-1111</param-value></context-param>
+</web-app>
+`
+
+var reportsFiles = map[string]string{"/attachments/q3.txt": "Q3 summary\n", "/WEB-INF/web.xml": reportsWebXML}
+
+// reportsAttachment serves /reports/attachments/ + name, resolved as
+// ServletContext.getResourceAsStream does: anywhere in the application,
+// WEB-INF included, but not above its root (scenario
+// java-webinf-traversal). The safe twin keeps only the base name.
+func (a *app) reportsAttachment(safe bool) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		name := r.URL.Query().Get("name")
+		if name == "" {
+			render(w, http.StatusOK, "Attachments", backLink+`<h1>Attachments</h1><p><a href="?name=q3.txt">Q3 summary</a></p>`)
+			return
+		}
+		if safe {
+			name = path.Base(name)
+		}
+		target, ok := resolve("/attachments/" + name)
+		body, found := reportsFiles[target]
+		if !ok || !found {
+			tomcatError(w, http.StatusNotFound, "Not Found", "The requested resource is not available")
+			return
+		}
+		w.Header().Set("Content-Type", "text/plain;charset=UTF-8")
+		_, _ = w.Write([]byte(body))
+	}
+}
