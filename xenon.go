@@ -209,6 +209,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/calendar", a.safeCalendar)
 	mux.HandleFunc("GET /docs/download", a.docsDownload(false))
 	mux.HandleFunc("GET /safe/docs/download", a.docsDownload(true))
+	mux.HandleFunc("/shared/", a.shared(false))
+	mux.HandleFunc("/safe/shared/", a.shared(true))
 	mux.HandleFunc("/cart/", a.cart(false))
 	mux.HandleFunc("/safe/cart/", a.cart(true))
 	mux.HandleFunc("GET /reports/attachment", a.reportsAttachment(false))

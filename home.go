@@ -94,6 +94,7 @@ const homeBody = `
   <li><a href="/press-releases">Press Releases</a></li>
   <li><a href="/partner/graphql">Partner GraphQL API</a></li>
   <li><a href="/cart/">Cart</a></li>
+  <li><a href="/shared/readme.txt">Shared Folder</a></li>
   <li><a href="/docs/download?file=handbook.txt">Employee Handbook</a></li>
   <li><a href="/reports/attachment?name=q3.txt">Q3 Summary</a></li>
 </ul>
@@ -133,6 +134,7 @@ const homeBody = `
   <li><a href="/safe/graphql">GraphQL API (safe)</a></li>
   <li><a href="/safe/partner/graphql">Partner GraphQL API (safe)</a></li>
   <li><a href="/safe/cart/">Cart (safe)</a></li>
+  <li><a href="/safe/shared/readme.txt">Shared Folder (safe)</a></li>
   <li><a href="/safe/docs/download?file=handbook.txt">Employee Handbook (safe)</a></li>
   <li><a href="/safe/reports/attachment?name=q3.txt">Q3 Summary (safe)</a></li>
   <li><a href="/safe/checkout">Checkout (safe)</a></li>

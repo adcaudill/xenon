@@ -790,6 +790,17 @@ var scenarios = []Scenario{
 		Description: "The /safe/reports/ Tomcat application refuses PUT (403).",
 	},
 	{
+		ID: "put-writable", Title: "Files written with PUT", Class: "methods", CWE: 434,
+		Method: "GET", Path: "/shared/readme.txt", Vulnerable: true, Twin: "put-writable-safe", Linked: true,
+		Description: "/shared/ (linked through its readme) stores files sent with PUT and serves them (up to 50 " +
+			"files of 4 KB, as plain text in a sandbox), and deletes them on DELETE.",
+	},
+	{
+		ID: "put-writable-safe", Title: "Read-only shared folder", Class: "methods", CWE: 434,
+		Method: "GET", Path: "/safe/shared/readme.txt", Twin: "put-writable", Linked: true,
+		Description: "/safe/shared/ refuses PUT and DELETE (405).",
+	},
+	{
 		ID: "tomcat-partial-put", Title: "Tomcat partial PUT session deserialization (CVE-2025-24813)", Class: "rce", CWE: 502,
 		Method: "PUT", Path: "/cart/", Vulnerable: true, Twin: "tomcat-partial-put-safe", Linked: true,
 		Description: "A partial PUT to /cart/x/session \"writes\" .x.session where the session store looks; the cart " +
