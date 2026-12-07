@@ -315,6 +315,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /catalog/item/{id}", a.catalogItem(false))
 	mux.HandleFunc("GET /safe/catalog/item/{id}", a.catalogItem(true))
 	mux.HandleFunc("DELETE /api/v2/orders/{id}", a.deleteOrder)
+	mux.HandleFunc("/partner/graphql", a.partnerGraphQL(false))
+	mux.HandleFunc("/safe/partner/graphql", a.partnerGraphQL(true))
 	mux.HandleFunc("GET /graphql", a.graphQL(false))
 	mux.HandleFunc("POST /graphql", a.graphQL(false))
 	mux.HandleFunc("GET /safe/graphql", a.graphQL(true))
