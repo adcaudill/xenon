@@ -790,6 +790,12 @@ var scenarios = []Scenario{
 		Description: "The /safe/reports/ Tomcat application refuses PUT (403).",
 	},
 	{
+		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
+		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
+		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
+			"which \"runs\" a POSTed echo of a sum (only that is simulated). Not linked: found at its stock path.",
+	},
+	{
 		ID: "put-writable", Title: "Files written with PUT", Class: "methods", CWE: 434,
 		Method: "GET", Path: "/shared/readme.txt", Vulnerable: true, Twin: "put-writable-safe", Linked: true,
 		Description: "/shared/ (linked through its readme) stores files sent with PUT and serves them (up to 50 " +
