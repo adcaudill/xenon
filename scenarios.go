@@ -790,6 +790,17 @@ var scenarios = []Scenario{
 		Description: "The /safe/reports/ Tomcat application refuses PUT (403).",
 	},
 	{
+		ID: "tomcat-partial-put", Title: "Tomcat partial PUT session deserialization (CVE-2025-24813)", Class: "rce", CWE: 502,
+		Method: "PUT", Path: "/cart/", Vulnerable: true, Twin: "tomcat-partial-put-safe", Linked: true,
+		Description: "A partial PUT to /cart/x/session \"writes\" .x.session where the session store looks; the cart " +
+			"page then loads it for the session ID .x (only an inert session: nothing is deserialized).",
+	},
+	{
+		ID: "tomcat-partial-put-safe", Title: "Fixed Tomcat (random partial PUT file names)", Class: "rce", CWE: 502,
+		Method: "PUT", Path: "/safe/cart/", Twin: "tomcat-partial-put", Linked: true,
+		Description: "The same cart; partial PUTs write nothing the session store reads.",
+	},
+	{
 		ID: "tomcat-cgi-rce", Title: "Tomcat CGI command injection (CVE-2019-0232)", Class: "rce", CWE: 78,
 		Method: "GET", Path: "/reports/cgi-bin/hello.bat", Vulnerable: true, Twin: "tomcat-cgi-rce-safe",
 		Description: "A batch CGI script that, given \"?&ver\", prints a Windows version as if ver ran (nothing is run).",
