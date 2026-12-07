@@ -479,6 +479,32 @@ var scenarios = []Scenario{
 		Description: "The same cookie; the links don't carry it.",
 	},
 	{
+		ID: "redos-username", Title: "Regular expression denial of service", Class: "redos", CWE: 1333,
+		Method: "GET", Path: "/username-check", Parameter: "username", In: "query", Vulnerable: true,
+		Twin: "redos-username-safe", Linked: true,
+		Description: "^([a-zA-Z0-9]+[._-]?)*$ backtracks over a run of letters ended by a character it can't match: " +
+			"each letter past 18 doubles the time (simulated with a capped sleep).",
+	},
+	{
+		ID: "redos-username-safe", Title: "Username check with a linear pattern", Class: "redos", CWE: 1333,
+		Method: "GET", Path: "/safe/username-check", Parameter: "username", In: "query",
+		Twin: "redos-username", Linked: true,
+		Description: "^[a-zA-Z0-9]+(?:[._-][a-zA-Z0-9]+)*$: each character matches one way.",
+	},
+	{
+		ID: "redos-if-none-match", Title: "Quadratic If-None-Match parsing", Class: "redos", CWE: 1333,
+		Method: "GET", Path: "/press-releases", Parameter: "If-None-Match", In: "header", Vulnerable: true,
+		Twin: "redos-if-none-match-safe", Linked: true,
+		Description: "The page has an ETag, and If-None-Match is split on /\\s*,\\s*/, quadratic over a run of spaces " +
+			"(as Rails before 7.0.4.1 on Ruby before 3.2; simulated with a capped sleep).",
+	},
+	{
+		ID: "redos-if-none-match-safe", Title: "If-None-Match split on commas", Class: "redos", CWE: 1333,
+		Method: "GET", Path: "/safe/press-releases", Parameter: "If-None-Match", In: "header",
+		Twin: "redos-if-none-match", Linked: true,
+		Description: "The same page, splitting on commas and trimming each tag.",
+	},
+	{
 		ID: "password-get-form", Title: "Sign-in form submitted with GET", Class: "auth", CWE: 598,
 		Method: "GET", Path: "/quick-login", Parameter: "password", In: "query", Vulnerable: true, Twin: "password-get-form-safe", Linked: true,
 		Description: "method=\"get\" puts the password in the URL. No password is accepted.",
