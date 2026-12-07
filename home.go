@@ -85,6 +85,11 @@ const homeBody = `
   <li><a href="/account/recover">Recover Account</a></li>
   <li><a href="/api/token">API: Token</a></li>
   <li><a href="/api/session-legacy">API: Legacy Session</a></li>
+  <li><a href="/api/settings">API: Settings</a></li>
+  <li><a href="/api/billing">API: Billing</a></li>
+  <li><a href="/store/">Store</a></li>
+  <li><a href="/quick-login">Quick Sign-in</a></li>
+  <li><a href="/maps">Store Locator</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -138,6 +143,11 @@ const homeBody = `
   <li><a href="/safe/dom/lang?lang=en">Language (safe)</a></li>
   <li><a href="/safe/dom/widget">Widget (safe)</a></li>
   <li><a href="/safe/dom/filters?color=blue">Filters (safe)</a></li>
+  <li><a href="/safe/api/settings">API: Settings (safe)</a></li>
+  <li><a href="/safe/api/billing">API: Billing (safe)</a></li>
+  <li><a href="/safe/store/">Store (safe)</a></li>
+  <li><a href="/safe/quick-login">Quick Sign-in (safe)</a></li>
+  <li><a href="/safe/maps">Store Locator (safe)</a></li>
   <li><a href="/safe/prefs/email">Email Preferences (safe)</a></li>
   <li><a href="/safe/notices/">Notifications (safe)</a></li>
   <li><a href="/safe/soap/inventory.asmx">Inventory Service (SOAP, safe)</a></li>
