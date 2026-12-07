@@ -27,6 +27,7 @@ const homeBody = `
   <li><a href="/nosql/catalog?category=tools">Catalog</a></li>
   <li><a href="/quote?weight=12">Shipping Quote</a></li>
   <li><a href="/staff?name=alice">Staff Directory</a></li>
+  <li><a href="/press/">Press</a></li>
   <li><a href="/notes?note=leave+at+door">Order Notes</a></li>
   <li><a href="/card-preview?greeting=Happy+birthday">Greeting Card</a></li>
   <li><a href="/nosql/login">Store Sign-in</a></li>
@@ -99,6 +100,7 @@ const homeBody = `
   <li><a href="/safe/nosql/catalog?category=tools">Catalog (safe)</a></li>
   <li><a href="/safe/quote?weight=12">Shipping Quote (safe)</a></li>
   <li><a href="/safe/staff?name=alice">Staff Directory (safe)</a></li>
+  <li><a href="/safe/press/">Press (safe)</a></li>
   <li><a href="/safe/notes?note=leave+at+door">Order Notes (safe)</a></li>
   <li><a href="/safe/card-preview?greeting=Happy+birthday">Greeting Card (safe)</a></li>
   <li><a href="/safe/nosql/login">Store Sign-in (safe)</a></li>
