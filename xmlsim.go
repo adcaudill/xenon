@@ -88,7 +88,10 @@ func (a *app) xincludeNotes(safe bool) http.HandlerFunc {
 			note = xinclude.ReplaceAllString(note, passwd)
 			note = cdata.ReplaceAllString(note, "$1")
 			note = charRef.ReplaceAllStringFunc(note, func(m string) string {
-				n, _ := strconv.Atoi(m[2 : len(m)-1])
+				n, err := strconv.ParseInt(m[2:len(m)-1], 10, 32)
+				if err != nil {
+					return m
+				}
 				return string(rune(n))
 			})
 		}
