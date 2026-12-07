@@ -449,6 +449,56 @@ var scenarios = []Scenario{
 		Description: "Access-Control-Allow-Origin: * on a public, unauthenticated API (low risk).",
 	},
 	{
+		ID: "cors-prefix-match", Title: "CORS allow-list checked by prefix", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/api/settings", Vulnerable: true, Twin: "cors-prefix-match-safe", Linked: true,
+		Description: "Origins starting with https://<host> are allowed with credentials, so https://<host>.attacker.example is too.",
+	},
+	{
+		ID: "cors-prefix-match-safe", Title: "CORS allow-list compared exactly", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/safe/api/settings", Twin: "cors-prefix-match", Linked: true,
+		Description: "Only https://<host> is allowed.",
+	},
+	{
+		ID: "cors-http-origin", Title: "CORS trusts the site over http://", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/api/billing", Vulnerable: true, Twin: "cors-http-origin-safe", Linked: true,
+		Description: "The origin's host is compared, not its scheme, so http://<host> is allowed with credentials (reported over HTTPS).",
+	},
+	{
+		ID: "cors-http-origin-safe", Title: "CORS trusts the site over https:// only", Class: "cors", CWE: 942,
+		Method: "GET", Path: "/safe/api/billing", Twin: "cors-http-origin", Linked: true,
+		Description: "Only https://<host> is allowed.",
+	},
+	{
+		ID: "session-in-url", Title: "Session ID in the URL", Class: "session", CWE: 598,
+		Method: "GET", Path: "/store/", Vulnerable: true, Twin: "session-in-url-safe", Linked: true,
+		Description: "Links carry ;jsessionid=, the value of the JSESSIONID cookie the page sets, as servlet containers rewrite URLs.",
+	},
+	{
+		ID: "session-in-url-safe", Title: "Session ID in a cookie only", Class: "session", CWE: 598,
+		Method: "GET", Path: "/safe/store/", Twin: "session-in-url", Linked: true,
+		Description: "The same cookie; the links don't carry it.",
+	},
+	{
+		ID: "password-get-form", Title: "Sign-in form submitted with GET", Class: "auth", CWE: 598,
+		Method: "GET", Path: "/quick-login", Parameter: "password", In: "query", Vulnerable: true, Twin: "password-get-form-safe", Linked: true,
+		Description: "method=\"get\" puts the password in the URL. No password is accepted.",
+	},
+	{
+		ID: "password-get-form-safe", Title: "Sign-in form submitted with POST", Class: "auth", CWE: 598,
+		Method: "POST", Path: "/safe/quick-login", Parameter: "password", In: "body-form", Twin: "password-get-form", Linked: true,
+		Description: "The same form, posted.",
+	},
+	{
+		ID: "api-key-in-url", Title: "API key in a URL", Class: "info-disclosure", CWE: 598,
+		Method: "GET", Path: "/maps", Parameter: "api_key", In: "query", Vulnerable: true, Twin: "api-key-in-url-safe", Linked: true,
+		Description: "The map link carries api_key=. The key opens nothing.",
+	},
+	{
+		ID: "api-key-in-url-safe", Title: "Map links without a key", Class: "info-disclosure", CWE: 598,
+		Method: "GET", Path: "/safe/maps", Twin: "api-key-in-url", Linked: true,
+		Description: "The tiles need no key.",
+	},
+	{
 		ID: "internal-ip", Title: "Internal IP address disclosed", Class: "info-disclosure", CWE: 200,
 		Method: "GET", Path: "/about", Vulnerable: true, Linked: true,
 		Description: "An HTML comment mentions 10.0.4.12.",
