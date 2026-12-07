@@ -24,6 +24,8 @@ const homeBody = `
   <li><a href="/go?url=/blog">Outbound Link</a></li>
   <li><a href="/dom/welcome">Personal Welcome</a></li>
   <li><a href="/ping">Ping Page</a></li>
+  <li><a href="/nosql/catalog?category=tools">Catalog</a></li>
+  <li><a href="/nosql/login">Store Sign-in</a></li>
   <li><a href="/card?color=blue">Profile Card</a></li>
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
   <li><a href="/user?name=alice">User Directory</a></li>
@@ -90,6 +92,8 @@ const homeBody = `
   <li><a href="/safe/go?url=/blog">Outbound Link (safe)</a></li>
   <li><a href="/safe/dom/welcome">Personal Welcome (safe)</a></li>
   <li><a href="/safe/ping">Ping Page (safe)</a></li>
+  <li><a href="/safe/nosql/catalog?category=tools">Catalog (safe)</a></li>
+  <li><a href="/safe/nosql/login">Store Sign-in (safe)</a></li>
   <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
   <li><a href="/safe/user?name=alice">User Directory (safe)</a></li>

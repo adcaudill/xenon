@@ -187,6 +187,32 @@ var scenarios = []Scenario{
 			"else, which is echoed back in the error, as sanitizers do.",
 	},
 	{
+		ID: "nosqli-catalog", Title: "NoSQL injection (query operators)", Class: "nosqli", CWE: 943,
+		Method: "GET", Path: "/nosql/catalog", Parameter: "category", In: "query", Vulnerable: true,
+		Twin: "nosqli-catalog-safe", Linked: true,
+		Description: "An Express-style catalog (qs parsing) passes category to a simulated MongoDB find: " +
+			"category[$ne]=x lists everything, and an unknown operator shows MongoDB's error.",
+	},
+	{
+		ID: "nosqli-catalog-safe", Title: "Catalog casting its input to a string", Class: "nosqli", CWE: 943,
+		Method: "GET", Path: "/safe/nosql/catalog", Parameter: "category", In: "query",
+		Twin: "nosqli-catalog", Linked: true,
+		Description: "The category is cast to a string, so operators arrive as \"[object Object]\".",
+	},
+	{
+		ID: "nosqli-login", Title: "NoSQL injection login bypass", Class: "nosqli", CWE: 943,
+		Method: "POST", Path: "/nosql/login", Parameter: "username", In: "body-form", Vulnerable: true,
+		Twin: "nosqli-login-safe", Linked: true,
+		Description: "A simulated findOne({username, password}) with errors hidden: username[$ne] and password[$ne] " +
+			"sign in.",
+	},
+	{
+		ID: "nosqli-login-safe", Title: "Sign-in casting its input to strings", Class: "nosqli", CWE: 943,
+		Method: "POST", Path: "/safe/nosql/login", Parameter: "username", In: "body-form",
+		Twin: "nosqli-login", Linked: true,
+		Description: "Username and password are cast to strings.",
+	},
+	{
 		ID: "user-enum-login-timing", Title: "Login timing side-channel", Class: "user-enum", CWE: 208,
 		Method: "POST", Path: "/login", Parameter: "username", In: "body-form", Vulnerable: true,
 		Twin: "user-enum-login-safe", Linked: true,
