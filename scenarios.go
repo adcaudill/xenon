@@ -187,6 +187,19 @@ var scenarios = []Scenario{
 			"else, which is echoed back in the error, as sanitizers do.",
 	},
 	{
+		ID: "el-spel", Title: "Expression language injection (SpEL)", Class: "el", CWE: 917,
+		Method: "GET", Path: "/quote", Parameter: "weight", In: "query", Vulnerable: true,
+		Twin: "el-spel-safe", Linked: true,
+		Description: "The weight is evaluated as a simulated Spring expression (parseExpression(weight)): integer " +
+			"arithmetic is computed, anything else shows SpEL's exception.",
+	},
+	{
+		ID: "el-spel-safe", Title: "Shipping quote parsing a number", Class: "el", CWE: 917,
+		Method: "GET", Path: "/safe/quote", Parameter: "weight", In: "query",
+		Twin: "el-spel", Linked: true,
+		Description: "The weight is parsed as a number; anything else is rejected.",
+	},
+	{
 		ID: "nosqli-catalog", Title: "NoSQL injection (query operators)", Class: "nosqli", CWE: 943,
 		Method: "GET", Path: "/nosql/catalog", Parameter: "category", In: "query", Vulnerable: true,
 		Twin: "nosqli-catalog-safe", Linked: true,
