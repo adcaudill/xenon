@@ -74,6 +74,10 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
 | `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
 | `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
+| `wcd-matrix-delimiter` | `GET /wallet/balance` | Web cache deception: `/wallet/balance;x.css` is the page (Spring's `;`), and the edge cache stores static extensions ignoring the origin's headers | `/safe/wallet/balance` (no-store, honored) |
+| `wcd-path-info` | `GET /billing/statement.php` | Web cache deception: `/billing/statement.php/x.css` is the page (PATH_INFO) | `/safe/billing/statement.php` (404 for more path) |
+| `wcd-format-extension` | `GET /rewards/summary` | Web cache deception: `/rewards/summary.css` is the page (a Rails action without `respond_to`); the cache keys on the query string | `/safe/rewards/summary` (406 for other formats) |
+| `wcd-static-normalization` | `GET /documents/inbox` | Web cache deception: a cache rule for `/media/` matched on the raw URL, and a web server that resolves `/media/x/..%2f..%2fdocuments/inbox` | `/safe/documents/inbox` (`Vary: Cookie`) |
 | `cswsh-support-chat` | `GET /support/live` (WebSocket) | Cross-site WebSocket hijacking: a cookie session (no SameSite) and no origin check | `/safe/support/live` (403 for other origins) |
 | `cswsh-notifications-prefix` | `GET /notifications/live` (WebSocket) | Origin checked with a prefix match, so `<site>.attacker.example` gets through | `/safe/notifications/live` (101, then close 1008) |
 | `cswsh-board-lax` | `GET /board/live` (WebSocket) | No origin check, but the session cookie is `SameSite=Lax` (subdomains only) | |
