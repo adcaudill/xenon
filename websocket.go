@@ -51,14 +51,21 @@ var (
 		greeting: `{"type":"board","member":"jordan","pinned":["Q3 roadmap (draft)"]}`}
 )
 
+// lax is s with its cookie SameSite=Lax, for the safe twins: their
+// sockets check the origin, and their cookies are set correctly too.
+func (s wsSession) lax() wsSession {
+	s.sameSite = "Lax"
+	return s
+}
+
 func websocketRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /support/{$}", wsPage("Support Chat", "/support/live", supportSession))
 	mux.HandleFunc("GET /support/live", wsSocket(supportSession, "none"))
-	mux.HandleFunc("GET /safe/support/{$}", wsPage("Support Chat (safe)", "/safe/support/live", supportSession))
+	mux.HandleFunc("GET /safe/support/{$}", wsPage("Support Chat (safe)", "/safe/support/live", supportSession.lax()))
 	mux.HandleFunc("GET /safe/support/live", wsSocket(supportSession, "exact"))
 	mux.HandleFunc("GET /notifications/{$}", wsPage("Notifications", "/notifications/live", notifySession))
 	mux.HandleFunc("GET /notifications/live", wsSocket(notifySession, "prefix"))
-	mux.HandleFunc("GET /safe/notifications/{$}", wsPage("Notifications (safe)", "/safe/notifications/live", notifySession))
+	mux.HandleFunc("GET /safe/notifications/{$}", wsPage("Notifications (safe)", "/safe/notifications/live", notifySession.lax()))
 	mux.HandleFunc("GET /safe/notifications/live", wsSocket(notifySession, "after"))
 	mux.HandleFunc("GET /board/{$}", wsPage("Team Board", "/board/live", boardSession))
 	mux.HandleFunc("GET /board/live", wsSocket(boardSession, "none"))
@@ -74,11 +81,12 @@ func wsPage(title, path string, s wsSession) http.HandlerFunc {
 			if c, err := r.Cookie(s.cookie); err != nil || c.Value == "" {
 				b := make([]byte, 12)
 				_, _ = rand.Read(b)
-				http.SetCookie(w, &http.Cookie{ //nolint:gosec // the scenarios' cookies lack SameSite (and Secure) on purpose
-					Name: s.cookie, Value: hex.EncodeToString(b), Path: "/", HttpOnly: true,
+				http.SetCookie(w, &http.Cookie{ //nolint:gosec // the scenarios' cookies lack SameSite on purpose
+					Name: s.cookie, Value: hex.EncodeToString(b), Path: "/", HttpOnly: true, Secure: r.TLS != nil,
 					SameSite: map[string]http.SameSite{"Lax": http.SameSiteLaxMode}[s.sameSite]})
 			}
 		}
+		w.Header().Set("Cache-Control", "no-store")
 		render(w, http.StatusOK, title, backLink+`<h1>`+title+`</h1><ul id="feed"></ul>
 <script>
 const sock = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "`+path+`");
