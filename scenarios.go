@@ -832,6 +832,71 @@ var scenarios = []Scenario{
 		Description: "javax.faces.ViewState is a server-side state ID.",
 	},
 	{
+		ID: "deser-java-cookie", Title: "Serialized Java object in a cookie", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/account/preferences", Parameter: "prefs", In: "cookie", Vulnerable: true,
+		Twin: "deser-java-cookie-safe", Linked: true,
+		Description: "The prefs cookie is a base64 Java serialized object (a string). The page doesn't show it, so " +
+			"only the pattern can be reported.",
+	},
+	{
+		ID: "deser-java-cookie-safe", Title: "Preferences in a signed cookie", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/safe/account/preferences", Parameter: "prefs", In: "cookie",
+		Twin: "deser-java-cookie", Linked: true,
+		Description: "The prefs cookie is a value and its HMAC.",
+	},
+	{
+		ID: "deser-php-cookie", Title: "PHP serialized cookie read back", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/shop/basket", Parameter: "basket", In: "cookie", Vulnerable: true,
+		Twin: "deser-php-cookie-safe", Linked: true,
+		Description: "The basket cookie is PHP's serialize() format, read as unserialize() would (strings and " +
+			"integers only) and its owner shown: a client's change to it is used.",
+	},
+	{
+		ID: "deser-php-cookie-safe", Title: "Basket in signed JSON", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/safe/shop/basket", Parameter: "basket", In: "cookie",
+		Twin: "deser-php-cookie", Linked: true,
+		Description: "The basket cookie is JSON and its HMAC.",
+	},
+	{
+		ID: "deser-pickle-cookie", Title: "Python pickle in a cookie", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/journal/", Parameter: "journal_session", In: "cookie", Vulnerable: true,
+		Twin: "deser-pickle-cookie-safe", Linked: true,
+		Description: "The journal_session cookie is a pickle, loaded by a pickle machine that knows only " +
+			"builtins.getattr and builtins.str: a client's getattr(str, \"upper\")(...) runs and is shown.",
+	},
+	{
+		ID: "deser-pickle-cookie-safe", Title: "Journal session signed", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/safe/journal/", Parameter: "journal_session", In: "cookie",
+		Twin: "deser-pickle-cookie", Linked: true,
+		Description: "The journal_session cookie is JSON and its HMAC.",
+	},
+	{
+		ID: "deser-jackson-api", Title: "JSON API with Jackson default typing", Class: "deserialization", CWE: 502,
+		Method: "POST", Path: "/api/v2/reports/render", In: "body-json", Vulnerable: true,
+		Twin: "deser-jackson-api-safe",
+		Description: "A field may name its type ([\"type\", value]); an unknown type is named in Jackson's " +
+			"\"Could not resolve type id\" error. Known from /openapi.json.",
+	},
+	{
+		ID: "deser-jackson-api-safe", Title: "JSON API without default typing", Class: "deserialization", CWE: 502,
+		Method: "POST", Path: "/api/v2/safe/reports/render", In: "body-json",
+		Twin:        "deser-jackson-api",
+		Description: "Arrays and objects where a string belongs are refused; no type is looked up.",
+	},
+	{
+		ID: "shiro-rememberme-default-key", Title: "Apache Shiro rememberMe with the default key (CVE-2016-4437)",
+		Class: "deserialization", CWE: 502, Method: "GET", Path: "/intranet/", Parameter: "rememberMe", In: "cookie",
+		Vulnerable: true, Twin: "shiro-rememberme-default-key-safe", Linked: true,
+		Description: "rememberMe is decrypted with Shiro's published key (kPH+bIxk5D2deZiIxcaaaA==): one that " +
+			"decrypts to a Java object stream is accepted (xenon never reads it), anything else gets rememberMe=deleteMe.",
+	},
+	{
+		ID: "shiro-rememberme-default-key-safe", Title: "Apache Shiro rememberMe with a random key",
+		Class: "deserialization", CWE: 502, Method: "GET", Path: "/safe/intranet/", Parameter: "rememberMe", In: "cookie",
+		Twin: "shiro-rememberme-default-key", Linked: true,
+		Description: "The same, with a key made at startup.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
