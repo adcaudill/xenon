@@ -801,6 +801,17 @@ var scenarios = []Scenario{
 		Description: "location /safe/brochures/: /safe/brochures../ doesn't exist.",
 	},
 	{
+		ID: "apache-proxy-ssrf", Title: "Apache httpd mod_proxy SSRF (CVE-2021-40438)", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/app/", Vulnerable: true, Twin: "apache-proxy-ssrf-safe", Linked: true,
+		Description: "/app/ is reverse-proxied: ?unix: with a long socket path, |, and a URL on xenon's own host makes " +
+			"the proxy request that URL's path instead (other hosts get a 502).",
+	},
+	{
+		ID: "apache-proxy-ssrf-safe", Title: "Apache httpd mod_proxy, fixed", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/safe/app/", Twin: "apache-proxy-ssrf", Linked: true,
+		Description: "The same proxy on 2.4.49: the query goes to the backend, which ignores it.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +

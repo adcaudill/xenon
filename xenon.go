@@ -210,6 +210,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /docs/download", a.docsDownload(false))
 	mux.HandleFunc("GET /safe/docs/download", a.docsDownload(true))
 	mux.HandleFunc("/cgi-bin/", a.cgiBin)
+	mux.HandleFunc("/app/", a.proxiedApp(false))
+	mux.HandleFunc("/safe/app/", a.proxiedApp(true))
 	mux.HandleFunc("/brochures/", a.brochures(false))
 	mux.HandleFunc("/brochures../", a.brochures(false))
 	mux.HandleFunc("/brochures./", a.brochures(false))

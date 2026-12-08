@@ -18,6 +18,7 @@ const homeBody = `
 <h2>Explore Xenon</h2>
 <ul class="links">
   <li><a href="/login">Login Page</a></li>
+  <li><a href="/app/">Customer App</a></li>
   <li><a href="/search">Search Page</a></li>
   <li><a href="/product?id=1">Product Catalog</a></li>
   <li><a href="/greet?name=guest">Greeting Page</a></li>
@@ -137,6 +138,7 @@ const homeBody = `
   <li><a href="/safe/cart/">Cart (safe)</a></li>
   <li><a href="/safe/shared/readme.txt">Shared Folder (safe)</a></li>
   <li><a href="/safe/brochures/brochure.txt">Brochure (safe)</a></li>
+  <li><a href="/safe/app/">Customer App (safe)</a></li>
   <li><a href="/safe/docs/download?file=handbook.txt">Employee Handbook (safe)</a></li>
   <li><a href="/safe/reports/attachment?name=q3.txt">Q3 Summary (safe)</a></li>
   <li><a href="/safe/checkout">Checkout (safe)</a></li>
