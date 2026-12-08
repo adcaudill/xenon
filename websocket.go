@@ -170,7 +170,7 @@ func wsUpgrade(w http.ResponseWriter, r *http.Request) *wsConn {
 		http.Error(w, "can't upgrade", http.StatusInternalServerError)
 		return nil
 	}
-	h := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC11B65")) //nolint:gosec // as RFC 6455 says
+	h := sha1.Sum([]byte(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")) //nolint:gosec // as RFC 6455 says
 	_, err = conn.Write([]byte("HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " +
 		base64.StdEncoding.EncodeToString(h[:]) + "\r\n\r\n"))
 	if err != nil {
