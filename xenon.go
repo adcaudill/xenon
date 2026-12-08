@@ -84,6 +84,7 @@ func New(opts Options) http.Handler {
 	a.csrfHeaderRoutes(mux)
 	soapRoutes(mux)
 	websocketRoutes(mux)
+	cacheDeceptionRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)
@@ -393,5 +394,5 @@ func New(opts Options) http.Handler {
 	// /safe/report.php, which are "executed").
 	mux.HandleFunc("/", a.fallback)
 
-	return a.server(mux)
+	return a.server(newEdgeCache().wrap(mux))
 }

@@ -796,6 +796,50 @@ var scenarios = []Scenario{
 			"with a (fake) .env.",
 	},
 	{
+		ID: "wcd-matrix-delimiter", Title: "Web cache deception (Spring's ; delimiter)", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/wallet/balance", Vulnerable: true, Twin: "wcd-matrix-delimiter-safe", Linked: true,
+		Description: "The wallet answers /wallet/balance;anything with the visitor's balance (matrix variables), and an " +
+			"edge cache stores static extensions ignoring the origin's headers: /wallet/balance;x.css is stored and served to anyone.",
+	},
+	{
+		ID: "wcd-matrix-delimiter-safe", Title: "Wallet page marked no-store, honored by the cache", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/safe/wallet/balance", Twin: "wcd-matrix-delimiter", Linked: true,
+		Description: "The same delimiter, but the page is Cache-Control: no-store and the cache honors it.",
+	},
+	{
+		ID: "wcd-path-info", Title: "Web cache deception (PHP PATH_INFO)", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/billing/statement.php", Vulnerable: true, Twin: "wcd-path-info-safe", Linked: true,
+		Description: "statement.php answers /billing/statement.php/anything (PATH_INFO), and the edge cache stores static " +
+			"extensions ignoring the origin's headers.",
+	},
+	{
+		ID: "wcd-path-info-safe", Title: "Statement page answering only its own path", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/safe/billing/statement.php", Twin: "wcd-path-info", Linked: true,
+		Description: "/safe/billing/statement.php/anything is a 404.",
+	},
+	{
+		ID: "wcd-format-extension", Title: "Web cache deception (Rails format extension)", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/rewards/summary", Vulnerable: true, Twin: "wcd-format-extension-safe", Linked: true,
+		Description: "The summary renders without respond_to, so /rewards/summary.css (any extension) is the page, and the " +
+			"edge cache stores static extensions ignoring the origin's headers, keyed on the query string.",
+	},
+	{
+		ID: "wcd-format-extension-safe", Title: "Summary answering other formats with 406", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/safe/rewards/summary", Twin: "wcd-format-extension", Linked: true,
+		Description: "respond_to answers only HTML: /safe/rewards/summary.css is a 406.",
+	},
+	{
+		ID: "wcd-static-normalization", Title: "Web cache deception (path resolved behind a /media/ rule)", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/documents/inbox", Vulnerable: true, Twin: "wcd-static-normalization-safe", Linked: true,
+		Description: "The edge cache stores everything under /media/, matched on the URL as it came, and the web server " +
+			"behind it decodes and resolves the path: /media/x/..%2f..%2fdocuments/inbox is the visitor's inbox, stored for anyone.",
+	},
+	{
+		ID: "wcd-static-normalization-safe", Title: "Inbox varying by cookie", Class: "cache", CWE: 525,
+		Method: "GET", Path: "/safe/documents/inbox", Twin: "wcd-static-normalization", Linked: true,
+		Description: "The same path resolution, but the inbox sends Vary: Cookie, which the cache keys on.",
+	},
+	{
 		ID: "cswsh-support-chat", Title: "Cross-site WebSocket hijacking (support chat)", Class: "cswsh", CWE: 1385,
 		Method: "GET", Path: "/support/", Vulnerable: true, Twin: "cswsh-support-chat-safe", Linked: true,
 		Description: "The support chat's WebSocket (/support/live) knows the visitor by the support_session cookie (no SameSite) and " +
