@@ -897,6 +897,45 @@ var scenarios = []Scenario{
 		Description: "The same, with a key made at startup.",
 	},
 	{
+		ID: "ldap-search-error", Title: "LDAP injection in a people search (errors shown)", Class: "ldap", CWE: 90,
+		Method: "GET", Path: "/directory/people", Parameter: "q", In: "query", Vulnerable: true,
+		Twin: "ldap-search-error-safe", Linked: true,
+		Description: "q goes into (&(objectClass=inetOrgPerson)(|(cn=*q*)(mail=*q*))) unescaped; a filter that " +
+			"doesn't parse shows PHP's \"ldap_search(): Search: Bad search filter\". Filters are evaluated over made-up entries.",
+	},
+	{
+		ID: "ldap-search-error-safe", Title: "People search escaping its filter", Class: "ldap", CWE: 90,
+		Method: "GET", Path: "/safe/directory/people", Parameter: "q", In: "query",
+		Twin: "ldap-search-error", Linked: true,
+		Description: "The value is escaped (RFC 4515).",
+	},
+	{
+		ID: "ldap-profile-blind", Title: "LDAP injection in a profile lookup (errors hidden)", Class: "ldap", CWE: 90,
+		Method: "GET", Path: "/directory/profile", Parameter: "uid", In: "query", Vulnerable: true,
+		Twin: "ldap-profile-blind-safe", Linked: true,
+		Description: "uid goes into (uid=...) unescaped; errors look like no match, so only what the filter finds " +
+			"shows: \\61lice and alic* find alice.",
+	},
+	{
+		ID: "ldap-profile-blind-safe", Title: "Profile lookup escaping its filter", Class: "ldap", CWE: 90,
+		Method: "GET", Path: "/safe/directory/profile", Parameter: "uid", In: "query",
+		Twin: "ldap-profile-blind", Linked: true,
+		Description: "The value is escaped (RFC 4515).",
+	},
+	{
+		ID: "ldap-login-oracle", Title: "LDAP injection in a sign-in form", Class: "ldap", CWE: 90,
+		Method: "POST", Path: "/directory/login", Parameter: "username", In: "body-form", Vulnerable: true,
+		Twin: "ldap-login-oracle-safe", Linked: true,
+		Description: "username goes into (&(objectClass=person)(uid=...)) unescaped, and the message says whether " +
+			"the search found an account (no password is ever right).",
+	},
+	{
+		ID: "ldap-login-oracle-safe", Title: "Directory sign-in escaping its filter", Class: "ldap", CWE: 90,
+		Method: "POST", Path: "/safe/directory/login", Parameter: "username", In: "body-form",
+		Twin: "ldap-login-oracle", Linked: true,
+		Description: "The value is escaped (RFC 4515); the messages still differ, as user enumeration.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
