@@ -796,6 +796,14 @@ var scenarios = []Scenario{
 			"with a (fake) .env.",
 	},
 	{
+		ID: "smuggling-cl-te", Title: "HTTP request smuggling (CL.TE)", Class: "smuggling", CWE: 444,
+		Method: "POST", Path: "/", Vulnerable: true, Linked: true,
+		Description: "Over plain HTTP, with DesyncListener: the front end frames requests whose Transfer-Encoding has a " +
+			"vertical tab or form feed before \"chunked\" by Content-Length, and the server behind it reads chunks " +
+			"(HAProxy 2.0.5 in legacy mode and gunicorn 19.9, CVE-2019-18277). A body Content-Length ends mid-chunk " +
+			"leaves the server waiting: a 504 after the front end's timeout. Nothing is kept between requests.",
+	},
+	{
 		ID: "wcd-matrix-delimiter", Title: "Web cache deception (Spring's ; delimiter)", Class: "cache", CWE: 525,
 		Method: "GET", Path: "/wallet/balance", Vulnerable: true, Twin: "wcd-matrix-delimiter-safe", Linked: true,
 		Description: "The wallet answers /wallet/balance;anything with the visitor's balance (matrix variables), and an " +

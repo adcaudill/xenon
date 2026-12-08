@@ -87,6 +87,7 @@ func New(opts Options) http.Handler {
 	cacheDeceptionRoutes(mux)
 
 	mux.HandleFunc("GET /{$}", a.home)
+	mux.HandleFunc("POST /{$}", a.home) // the home page answers posts too (scenario smuggling-cl-te sends them)
 	mux.HandleFunc("GET /.well-known/xenon/scenarios.json", a.manifest)
 
 	mux.HandleFunc("GET /search", a.searchForm(false))
