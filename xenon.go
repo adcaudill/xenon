@@ -116,6 +116,17 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/directory/profile", a.directoryProfile(true))
 	mux.HandleFunc("/directory/login", a.directoryLogin(false))
 	mux.HandleFunc("/safe/directory/login", a.directoryLogin(true))
+	mux.HandleFunc("GET /join", a.privacyJoin(false))
+	mux.HandleFunc("GET /safe/join", a.privacyJoin(true))
+	mux.HandleFunc("GET /password/new", a.privacyReset(false))
+	mux.HandleFunc("GET /safe/password/new", a.privacyReset(true))
+	mux.HandleFunc("GET /benefits/enroll", a.privacyEnroll(false))
+	mux.HandleFunc("GET /safe/benefits/enroll", a.privacyEnroll(true))
+	mux.HandleFunc("GET /subscribe", a.privacySubscribe(false))
+	mux.HandleFunc("GET /safe/subscribe", a.privacySubscribe(true))
+	for _, p := range []string{"/rec/bundle", "/g/collect", "/v1/t", "/tr"} {
+		mux.HandleFunc(p, collect)
+	}
 	mux.HandleFunc("GET /notes", a.xincludeNotes(false))
 	mux.HandleFunc("GET /safe/notes", a.xincludeNotes(true))
 	mux.HandleFunc("GET /card-preview", a.xsltCard(false))
