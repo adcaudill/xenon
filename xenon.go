@@ -286,6 +286,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /trace.axd", htmlText(traceAxd))
 
 	mux.HandleFunc("GET /robots.txt", a.robots)
+	mux.HandleFunc("POST /robots.txt", func(w http.ResponseWriter, _ *http.Request) { // scenario desync-pause posts here
+		w.Header().Set("Allow", "GET, HEAD")
+		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
+	})
 	mux.HandleFunc("GET /sitemap_index.xml", a.sitemapIndex)
 	mux.HandleFunc("GET /sitemaps/pages.xml", a.sitemapPages)
 	mux.HandleFunc("GET /sitemaps/archive.xml.gz", a.sitemapArchive)

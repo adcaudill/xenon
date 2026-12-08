@@ -796,6 +796,13 @@ var scenarios = []Scenario{
 			"with a (fake) .env.",
 	},
 	{
+		ID: "desync-pause", Title: "Pause-based desync (a front end answering POSTs to /robots.txt itself)", Class: "smuggling", CWE: 444,
+		Method: "GET", Path: "/robots.txt", Vulnerable: true,
+		Description: "Over plain HTTP, with DesyncListener: a POST to /robots.txt whose body doesn't come within 2s gets " +
+			"the front end's 405 with the connection kept open, so what comes next is read as a new request (Varnish " +
+			"before 7.0.2 on synth responses, CVE-2022-23959). A body that comes in time is read with the request.",
+	},
+	{
 		ID: "smuggling-cl-te", Title: "HTTP request smuggling (CL.TE)", Class: "smuggling", CWE: 444,
 		Method: "POST", Path: "/", Vulnerable: true, Linked: true,
 		Description: "Over plain HTTP, with DesyncListener: the front end frames requests whose Transfer-Encoding has a " +
