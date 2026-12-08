@@ -124,6 +124,12 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/benefits/enroll", a.privacyEnroll(true))
 	mux.HandleFunc("GET /subscribe", a.privacySubscribe(false))
 	mux.HandleFunc("GET /safe/subscribe", a.privacySubscribe(true))
+	mux.HandleFunc("/club/join", a.clubJoin(false))
+	mux.HandleFunc("/safe/club/join", a.clubJoin(true))
+	mux.HandleFunc("/club/password", a.clubPassword(false))
+	mux.HandleFunc("/safe/club/password", a.clubPassword(true))
+	mux.HandleFunc("/club/apply", a.clubApply(false))
+	mux.HandleFunc("/safe/club/apply", a.clubApply(true))
 	for _, p := range []string{"/rec/bundle", "/g/collect", "/v1/t", "/tr"} {
 		mux.HandleFunc(p, collect)
 	}

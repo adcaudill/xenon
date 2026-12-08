@@ -976,6 +976,36 @@ var scenarios = []Scenario{
 		Description: "The pixel carries the event only.",
 	},
 	{
+		ID: "password-policy-page", Title: "Registration with composition rules, a 16-character maximum, paste blocked, and a security question", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/club/join", Parameter: "password", In: "body-form", Vulnerable: true, Twin: "password-policy-page-safe", Linked: true,
+		Description: "The password field's pattern requires an uppercase letter and a digit (8 characters); its maxlength is 16; pasting is blocked; a security question is asked. The server checks the same rules. Nothing is stored.",
+	},
+	{
+		ID: "password-policy-page-safe", Title: "Registration requiring 15 characters", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/safe/club/join", Parameter: "password", In: "body-form", Twin: "password-policy-page", Linked: true,
+		Description: "15 characters, nothing else.",
+	},
+	{
+		ID: "password-policy-change", Title: "Password change with composition rules in its script", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/club/password", Parameter: "password", In: "body-form", Vulnerable: true, Twin: "password-policy-change-safe", Linked: true,
+		Description: "The form's script requires an uppercase letter and a digit (8 characters). The server never changes anything.",
+	},
+	{
+		ID: "password-policy-change-safe", Title: "Password change requiring 15 characters", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/safe/club/password", Parameter: "password", In: "body-form", Twin: "password-policy-change", Linked: true,
+		Description: "The script requires 15 characters, nothing else.",
+	},
+	{
+		ID: "password-policy-server", Title: "Registration with password rules on the server only", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/club/apply", Parameter: "password", In: "body-form", Vulnerable: true, Twin: "password-policy-server-safe", Linked: true,
+		Description: "No rules in the page; the server requires a special character and 6 to 32 characters (and a valid email address). Nothing is stored.",
+	},
+	{
+		ID: "password-policy-server-safe", Title: "Registration requiring 15 characters on the server", Class: "password-policy", CWE: 521,
+		Method: "GET", Path: "/safe/club/apply", Parameter: "password", In: "body-form", Twin: "password-policy-server", Linked: true,
+		Description: "The server requires 15 characters, nothing else.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
