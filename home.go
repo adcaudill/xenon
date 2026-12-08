@@ -103,6 +103,9 @@ const homeBody = `
   <li><a href="/shop/basket">Basket</a></li>
   <li><a href="/journal/">Journal</a></li>
   <li><a href="/intranet/">Intranet</a></li>
+  <li><a href="/directory/people?q=and">People Search</a></li>
+  <li><a href="/directory/profile?uid=alice">Staff Profile</a></li>
+  <li><a href="/directory/login">Directory Sign-in</a></li>
   <li><a href="/docs/download?file=handbook.txt">Employee Handbook</a></li>
   <li><a href="/reports/attachment?name=q3.txt">Q3 Summary</a></li>
 </ul>
@@ -150,6 +153,9 @@ const homeBody = `
   <li><a href="/safe/shop/basket">Basket (safe)</a></li>
   <li><a href="/safe/journal/">Journal (safe)</a></li>
   <li><a href="/safe/intranet/">Intranet (safe)</a></li>
+  <li><a href="/safe/directory/people?q=and">People Search (safe)</a></li>
+  <li><a href="/safe/directory/profile?uid=alice">Staff Profile (safe)</a></li>
+  <li><a href="/safe/directory/login">Directory Sign-in (safe)</a></li>
   <li><a href="/safe/app/">Customer App (safe)</a></li>
   <li><a href="/safe/docs/download?file=handbook.txt">Employee Handbook (safe)</a></li>
   <li><a href="/safe/reports/attachment?name=q3.txt">Q3 Summary (safe)</a></li>
