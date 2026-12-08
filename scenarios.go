@@ -936,6 +936,46 @@ var scenarios = []Scenario{
 		Description: "The value is escaped (RFC 4515); the messages still differ, as user enumeration.",
 	},
 	{
+		ID: "privacy-replay-inputs", Title: "Session replay recording what is typed, the password included", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/join", Vulnerable: true, Twin: "privacy-replay-inputs-safe", Linked: true,
+		Description: "A replay script sends every input's value to a third party (FullStory's /rec/bundle on localhost); the password field is a text field styled to look masked.",
+	},
+	{
+		ID: "privacy-replay-inputs-safe", Title: "Session replay with inputs masked", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/safe/join", Twin: "privacy-replay-inputs", Linked: true,
+		Description: "The same script sends asterisks.",
+	},
+	{
+		ID: "privacy-token-analytics", Title: "Reset token sent to analytics in the page URL", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/password/new", Parameter: "token", Vulnerable: true, Twin: "privacy-token-analytics-safe", Linked: true,
+		Description: "The page view sends location.href, its token included, to Google Analytics' /g/collect on localhost.",
+	},
+	{
+		ID: "privacy-token-analytics-safe", Title: "Page view without the query", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/safe/password/new", Parameter: "token", Twin: "privacy-token-analytics", Linked: true,
+		Description: "The page view sends the URL without its query.",
+	},
+	{
+		ID: "privacy-sensitive-events", Title: "SSN and diagnosis sent in analytics events", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/benefits/enroll", Vulnerable: true, Twin: "privacy-sensitive-events-safe", Linked: true,
+		Description: "Each field's value goes into a track call (Segment's /v1/t on localhost).",
+	},
+	{
+		ID: "privacy-sensitive-events-safe", Title: "Analytics events without the values", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/safe/benefits/enroll", Twin: "privacy-sensitive-events", Linked: true,
+		Description: "The track calls name the field only.",
+	},
+	{
+		ID: "privacy-hashed-email", Title: "Hashed email sent to an ad pixel", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/subscribe", Parameter: "email", Vulnerable: true, Twin: "privacy-hashed-email-safe", Linked: true,
+		Description: "A pixel (Meta's /tr on localhost) carries SHA-256 of the email address (advanced matching): an observation, not a finding.",
+	},
+	{
+		ID: "privacy-hashed-email-safe", Title: "Ad pixel without matching", Class: "privacy", CWE: 359,
+		Method: "GET", Path: "/safe/subscribe", Parameter: "email", Twin: "privacy-hashed-email", Linked: true,
+		Description: "The pixel carries the event only.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
