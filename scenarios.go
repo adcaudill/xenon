@@ -796,6 +796,41 @@ var scenarios = []Scenario{
 			"with a (fake) .env.",
 	},
 	{
+		ID: "cswsh-support-chat", Title: "Cross-site WebSocket hijacking (support chat)", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/support/", Vulnerable: true, Twin: "cswsh-support-chat-safe", Linked: true,
+		Description: "The support chat's WebSocket (/support/live) knows the visitor by the support_session cookie (no SameSite) and " +
+			"checks no origin: any site's page can open it as the visitor and read the chat history.",
+	},
+	{
+		ID: "cswsh-support-chat-safe", Title: "Support chat WebSocket checking the origin", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/safe/support/", Twin: "cswsh-support-chat", Linked: true,
+		Description: "/safe/support/live refuses handshakes from any origin but the site's own with 403.",
+	},
+	{
+		ID: "cswsh-notifications-prefix", Title: "Cross-site WebSocket hijacking (origin checked by prefix)", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/notifications/", Vulnerable: true, Twin: "cswsh-notifications-after", Linked: true,
+		Description: "The notifications socket (/notifications/live) knows the visitor by the notify_session cookie, and accepts origins that " +
+			"start with the site's scheme and host name, so http(s)://<host>.attacker.example gets through.",
+	},
+	{
+		ID: "cswsh-notifications-after", Title: "Notifications WebSocket checking the origin after the handshake", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/safe/notifications/", Twin: "cswsh-notifications-prefix", Linked: true,
+		Description: "/safe/notifications/live switches protocols for any origin, then closes with 1008 (policy violation) unless the " +
+			"origin is the site's own: a 101 that isn't an accepted connection.",
+	},
+	{
+		ID: "cswsh-board-lax", Title: "Cross-site WebSocket hijacking (SameSite=Lax session)", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/board/", Vulnerable: true, Linked: true,
+		Description: "The team board's socket (/board/live) checks no origin, but its board_session cookie is SameSite=Lax: browsers " +
+			"send it only from the site and its subdomains, so only a subdomain's page can use the socket as the visitor.",
+	},
+	{
+		ID: "websocket-origin-not-checked", Title: "WebSocket accepting any origin (public feed)", Class: "cswsh", CWE: 1385,
+		Method: "GET", Path: "/ticker/", Vulnerable: true, Linked: true,
+		Description: "A price feed (/ticker/live) any origin may open. It has no session, so there is nothing to take, but nothing " +
+			"checks who is connecting either.",
+	},
+	{
 		ID: "nginx-alias-traversal-safe", Title: "nginx alias with a trailing slash", Class: "traversal", CWE: 22,
 		Method: "GET", Path: "/safe/brochures/brochure.txt", Twin: "nginx-alias-traversal", Linked: true,
 		Description: "location /safe/brochures/: /safe/brochures../ doesn't exist.",
