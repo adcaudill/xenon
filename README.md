@@ -74,6 +74,10 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
 | `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
 | `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
+| `cswsh-support-chat` | `GET /support/live` (WebSocket) | Cross-site WebSocket hijacking: a cookie session (no SameSite) and no origin check | `/safe/support/live` (403 for other origins) |
+| `cswsh-notifications-prefix` | `GET /notifications/live` (WebSocket) | Origin checked with a prefix match, so `<site>.attacker.example` gets through | `/safe/notifications/live` (101, then close 1008) |
+| `cswsh-board-lax` | `GET /board/live` (WebSocket) | No origin check, but the session cookie is `SameSite=Lax` (subdomains only) | |
+| `websocket-origin-not-checked` | `GET /ticker/live` (WebSocket) | A public feed that accepts any origin, with no session | |
 | `internal-ip` | `GET /about` | 10.0.4.12 in an HTML comment | |
 | `mixed-content` | `GET /gallery` | `http://` script and image (over HTTPS), cross-origin script without SRI | `/safe/gallery` |
 | `trace-enabled`, `options-methods`, `webdav-enabled` | any path | TRACE echo, `Allow`/`Public` with risky methods, PROPFIND 207 | |
