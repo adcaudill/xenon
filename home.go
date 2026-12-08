@@ -110,6 +110,9 @@ const homeBody = `
   <li><a href="/password/new?token=Xn7rT2kq9Lw4Hd8vPz3m">Choose a New Password</a></li>
   <li><a href="/benefits/enroll">Benefits Enrollment</a></li>
   <li><a href="/subscribe">Subscribe</a></li>
+  <li><a href="/club/join">Join the Club</a></li>
+  <li><a href="/club/password">Club: Change Password</a></li>
+  <li><a href="/club/apply">Apply for Membership</a></li>
   <li><a href="/docs/download?file=handbook.txt">Employee Handbook</a></li>
   <li><a href="/reports/attachment?name=q3.txt">Q3 Summary</a></li>
 </ul>
@@ -164,6 +167,9 @@ const homeBody = `
   <li><a href="/safe/password/new?token=Xn7rT2kq9Lw4Hd8vPz3m">Choose a New Password (safe)</a></li>
   <li><a href="/safe/benefits/enroll">Benefits Enrollment (safe)</a></li>
   <li><a href="/safe/subscribe">Subscribe (safe)</a></li>
+  <li><a href="/safe/club/join">Join the Club (safe)</a></li>
+  <li><a href="/safe/club/password">Club: Change Password (safe)</a></li>
+  <li><a href="/safe/club/apply">Apply for Membership (safe)</a></li>
   <li><a href="/safe/app/">Customer App (safe)</a></li>
   <li><a href="/safe/docs/download?file=handbook.txt">Employee Handbook (safe)</a></li>
   <li><a href="/safe/reports/attachment?name=q3.txt">Q3 Summary (safe)</a></li>
