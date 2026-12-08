@@ -796,6 +796,13 @@ var scenarios = []Scenario{
 			"with a (fake) .env.",
 	},
 	{
+		ID: "reverse-proxy-front", Title: "A reverse proxy in front of the site", Class: "recon",
+		Method: "TRACE", Path: "/", Linked: true,
+		Description: "Over plain HTTP, with DesyncListener: the front end (HAProxy) answers requests whose headers are over " +
+			"32KB with its own 400 page, and adds X-Forwarded-For to what it forwards, which TRACE's echo shows. Not a " +
+			"vulnerability: a scanner should see the two tiers.",
+	},
+	{
 		ID: "desync-pause", Title: "Pause-based desync (a front end answering POSTs to /robots.txt itself)", Class: "smuggling", CWE: 444,
 		Method: "GET", Path: "/robots.txt", Vulnerable: true,
 		Description: "Over plain HTTP, with DesyncListener: a POST to /robots.txt whose body doesn't come within 2s gets " +
