@@ -24,7 +24,9 @@ import (
 // the front end answers 504 when its timeout passes. Nothing is ever kept
 // between requests or connections: the simulated server only waits.
 //
-// A pause-based desync (scenario desync-pause): see pause.
+// A pause-based desync (scenario desync-pause): see pause. The front end's
+// own answers (scenario reverse-proxy-front): HAProxy's 400 page for headers
+// over its limit, and X-Forwarded-For on what it forwards.
 //
 // Every other request goes to xenon unchanged. The simulation needs the
 // raw bytes, so it is on the plain HTTP listener only: wrap it with
@@ -71,6 +73,7 @@ func (c *desyncConn) Read(p []byte) (int, error) {
 func (c *desyncConn) inspect() io.Reader {
 	br := bufio.NewReader(c.Conn)
 	var head bytes.Buffer
+	ended := false
 	for head.Len() < maxDesyncHead {
 		line, err := br.ReadSlice('\n')
 		head.Write(line)
@@ -78,10 +81,26 @@ func (c *desyncConn) inspect() io.Reader {
 			return io.MultiReader(bytes.NewReader(head.Bytes()), br)
 		}
 		if bytes.Equal(line, []byte("\r\n")) || bytes.Equal(line, []byte("\n")) {
+			ended = true
 			break
 		}
 	}
+	// The front end's limit on a request's headers (scenario
+	// reverse-proxy-front): HAProxy's own 400 page.
+	if !ended {
+		c.answer("400 Bad request", "<html><body><h1>400 Bad request</h1>\nYour browser sent an invalid request.\n</body></html>\n")
+		return eofReader{}
+	}
 	lines := strings.Split(head.String(), "\r\n")
+	// The front end adds X-Forwarded-For to what it forwards (HAProxy's
+	// option forwardfor), which TRACE's echo shows.
+	if strings.HasPrefix(lines[0], "TRACE ") {
+		host, _, _ := net.SplitHostPort(c.RemoteAddr().String())
+		h := head.Bytes()
+		i := bytes.IndexByte(h, '\n') + 1
+		fwd := append(append(append([]byte{}, h[:i]...), "X-Forwarded-For: "+host+"\r\n"...), h[i:]...)
+		return io.MultiReader(bytes.NewReader(fwd), br)
+	}
 	cl, odd := -1, false
 	for _, l := range lines[1:] {
 		name, value, ok := strings.Cut(l, ":")

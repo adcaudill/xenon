@@ -101,3 +101,35 @@ func TestDesyncListenerPause(t *testing.T) {
 		t.Fatalf("in time: %d", resp.StatusCode)
 	}
 }
+
+func TestDesyncListenerFront(t *testing.T) {
+	srv := httptest.NewUnstartedServer(New(Options{}))
+	srv.Listener = DesyncListener(srv.Listener, time.Second)
+	srv.Start()
+	t.Cleanup(srv.Close)
+	send := func(req string) (int, string) {
+		t.Helper()
+		c, err := net.Dial("tcp", strings.TrimPrefix(srv.URL, "http://"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		_ = c.SetDeadline(time.Now().Add(5 * time.Second))
+		_, _ = c.Write([]byte(req))
+		resp, err := http.ReadResponse(bufio.NewReader(c), nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	status, body := send("GET / HTTP/1.1\r\nHost: x\r\nX-Pad: " + strings.Repeat("a", 40000) + "\r\nConnection: close\r\n\r\n")
+	if status != 400 || !strings.Contains(body, "Your browser sent an invalid request.") {
+		t.Errorf("over-long header: %d %q", status, body)
+	}
+	status, body = send("TRACE / HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n")
+	if status != 200 || !strings.Contains(body, "X-Forwarded-For: 127.0.0.1") {
+		t.Errorf("TRACE: %d %q", status, body)
+	}
+}
