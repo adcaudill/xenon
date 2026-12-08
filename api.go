@@ -11,7 +11,7 @@ import (
 )
 
 // An API that no page links to: it is described by an OpenAPI document at
-// /openapi.json (scenarios openapi-spec, api-sqli-openapi-*), and a GraphQL
+// /openapi.json (scenarios openapi-spec, api-sqli-openapi-*, deser-jackson-api), and a GraphQL
 // endpoint at /graphql answers introspection (graphql-introspection,
 // graphql-sqli*). Scanners find these endpoints only from the API
 // descriptions.
@@ -62,6 +62,18 @@ const openAPISpec = `{
           "schema": {"$ref": "#/components/schemas/OrderSearch"}}}},
         "responses": {"200": {"description": "Matching orders"}}}
     },
+    "/reports/render": {
+      "post": {"operationId": "renderReport", "summary": "Queue a report",
+        "requestBody": {"required": true, "content": {"application/json": {
+          "schema": {"$ref": "#/components/schemas/RenderRequest"}}}},
+        "responses": {"200": {"description": "Queued"}}}
+    },
+    "/safe/reports/render": {
+      "post": {"operationId": "renderReportSafe", "summary": "Queue a report (no default typing)",
+        "requestBody": {"required": true, "content": {"application/json": {
+          "schema": {"$ref": "#/components/schemas/RenderRequest"}}}},
+        "responses": {"200": {"description": "Queued"}}}
+    },
     "/safe/orders/{orderId}": {
       "parameters": [{"name": "orderId", "in": "path", "required": true, "schema": {"type": "integer", "example": 1001}}],
       "get": {"operationId": "getOrderSafe", "summary": "One order (validated)", "responses": {"200": {"description": "The order"}}}
@@ -84,6 +96,9 @@ const openAPISpec = `{
       "StockImport": {"type": "object", "xml": {"name": "stock"}, "properties": {
         "sku": {"type": "string", "example": "WID-001"},
         "quantity": {"type": "integer", "example": 12}}},
+      "RenderRequest": {"type": "object", "properties": {
+        "template": {"type": "string", "example": "quarterly"},
+        "format": {"type": "string", "example": "pdf"}}},
       "Customer": {"type": "object", "properties": {
         "email": {"type": "string", "format": "email"}}}
     }

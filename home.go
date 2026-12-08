@@ -99,6 +99,10 @@ const homeBody = `
   <li><a href="/brochures/brochure.txt">Brochure</a></li>
   <li><a href="/legacy/profile.aspx">Profile (WebForms)</a></li>
   <li><a href="/jsf/catalog.xhtml">Catalog (JSF)</a></li>
+  <li><a href="/account/preferences">Preferences</a></li>
+  <li><a href="/shop/basket">Basket</a></li>
+  <li><a href="/journal/">Journal</a></li>
+  <li><a href="/intranet/">Intranet</a></li>
   <li><a href="/docs/download?file=handbook.txt">Employee Handbook</a></li>
   <li><a href="/reports/attachment?name=q3.txt">Q3 Summary</a></li>
 </ul>
@@ -142,6 +146,10 @@ const homeBody = `
   <li><a href="/safe/brochures/brochure.txt">Brochure (safe)</a></li>
   <li><a href="/safe/legacy/profile.aspx">Profile (WebForms, safe)</a></li>
   <li><a href="/safe/jsf/catalog.xhtml">Catalog (JSF, safe)</a></li>
+  <li><a href="/safe/account/preferences">Preferences (safe)</a></li>
+  <li><a href="/safe/shop/basket">Basket (safe)</a></li>
+  <li><a href="/safe/journal/">Journal (safe)</a></li>
+  <li><a href="/safe/intranet/">Intranet (safe)</a></li>
   <li><a href="/safe/app/">Customer App (safe)</a></li>
   <li><a href="/safe/docs/download?file=handbook.txt">Employee Handbook (safe)</a></li>
   <li><a href="/safe/reports/attachment?name=q3.txt">Q3 Summary (safe)</a></li>
