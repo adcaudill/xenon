@@ -12,7 +12,8 @@ import (
 	"time"
 )
 
-// HTTP request smuggling, simulated (scenario smuggling-cl-te): xenon's
+// Desynchronization, simulated. HTTP request smuggling (scenario
+// smuggling-cl-te): xenon's
 // plain HTTP listener plays a front end and the server behind it as
 // test/labs/smuggling in yawast2 showed them, HAProxy 2.0.5 in legacy mode
 // in front of gunicorn 19.9 (CVE-2019-18277). The front end doesn't read
@@ -22,6 +23,8 @@ import (
 // Content-Length ends in the middle of a chunk leaves the server waiting:
 // the front end answers 504 when its timeout passes. Nothing is ever kept
 // between requests or connections: the simulated server only waits.
+//
+// A pause-based desync (scenario desync-pause): see pause.
 //
 // Every other request goes to xenon unchanged. The simulation needs the
 // raw bytes, so it is on the plain HTTP listener only: wrap it with
@@ -96,6 +99,9 @@ func (c *desyncConn) inspect() io.Reader {
 				strings.EqualFold(strings.Trim(v, " \t\x0b\x0c"), "chunked")
 		}
 	}
+	if strings.HasPrefix(lines[0], "POST /robots.txt ") && cl > 0 && !odd {
+		return c.pause(head.Bytes(), br, cl)
+	}
 	if !odd || cl < 0 {
 		return io.MultiReader(bytes.NewReader(head.Bytes()), br)
 	}
@@ -112,6 +118,34 @@ func (c *desyncConn) inspect() io.Reader {
 		c.answer("504 Gateway Time-out", "<html><body><h1>504 Gateway Time-out</h1>\nThe server didn't respond in time.\n</body></html>\n")
 	}
 	return eofReader{}
+}
+
+// pausedBody is how long the simulated front end waits for a POST's body
+// to /robots.txt (Varnish's idle timeout was 5s).
+var pausedBody = 2 * time.Second
+
+// pause plays Varnish before 7.0.2 answering POSTs to /robots.txt itself
+// (scenario desync-pause, CVE-2022-23959): a body that comes in time is
+// passed on with the request (xenon answers 405); one that doesn't gets
+// the front end's 405 when the wait is over, with the connection kept
+// open, so what comes next is read as a new request.
+func (c *desyncConn) pause(head []byte, br *bufio.Reader, cl int) io.Reader {
+	_ = c.SetReadDeadline(time.Now().Add(pausedBody))
+	body := make([]byte, cl)
+	n, err := io.ReadFull(br, body)
+	_ = c.SetReadDeadline(time.Time{})
+	if err == nil {
+		return io.MultiReader(bytes.NewReader(head), bytes.NewReader(body), br)
+	}
+	var ne net.Error
+	if !errors.As(err, &ne) || !ne.Timeout() {
+		return eofReader{}
+	}
+	_ = n // the part of the body that came is dropped, as Varnish did
+	_ = c.SetWriteDeadline(time.Now().Add(5 * time.Second))
+	fmt.Fprint(c.Conn, "HTTP/1.1 405 Method Not Allowed\r\nContent-Type: text/plain\r\nContent-Length: 19\r\n"+
+		"Connection: keep-alive\r\n\r\nMethod Not Allowed\n")
+	return br
 }
 
 func (c *desyncConn) answer(status, body string) {

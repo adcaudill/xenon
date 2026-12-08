@@ -2,6 +2,7 @@ package xenon
 
 import (
 	"bufio"
+	"io"
 	"net"
 	"net/http"
 	"net/http/httptest"
@@ -53,5 +54,50 @@ func TestDesyncListener(t *testing.T) {
 	// Ordinary requests reach xenon.
 	if r := get(t, srv, "/robots.txt"); r.status != 200 {
 		t.Errorf("robots.txt: %d", r.status)
+	}
+}
+
+func TestDesyncListenerPause(t *testing.T) {
+	old := pausedBody
+	pausedBody = 300 * time.Millisecond
+	t.Cleanup(func() { pausedBody = old })
+	srv := httptest.NewUnstartedServer(New(Options{}))
+	srv.Listener = DesyncListener(srv.Listener, time.Second)
+	srv.Start()
+	t.Cleanup(srv.Close)
+	c, err := net.Dial("tcp", strings.TrimPrefix(srv.URL, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	_ = c.SetDeadline(time.Now().Add(5 * time.Second))
+	start := time.Now()
+	_, _ = c.Write([]byte("POST /robots.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 40\r\n\r\n"))
+	br := bufio.NewReader(c)
+	resp, err := http.ReadResponse(br, nil)
+	if err != nil || resp.StatusCode != 405 || resp.Close || time.Since(start) < 300*time.Millisecond {
+		t.Fatalf("paused: %v %+v", err, resp)
+	}
+	_, _ = io.Copy(io.Discard, resp.Body)
+	_ = resp.Body.Close()
+	// What comes next is a new request.
+	_, _ = c.Write([]byte("GET /yw-nothing-here HTTP/1.1\r\nHost: x\r\n\r\nGET / HTTP/1.1\r\nHost: x\r\n\r\n"))
+	resp, err = http.ReadResponse(br, nil)
+	if err != nil || resp.StatusCode != 404 {
+		t.Fatalf("smuggled: %v %+v", err, resp)
+	}
+	_ = resp.Body.Close()
+	// A body that comes in time is read with the request.
+	c2, _ := net.Dial("tcp", strings.TrimPrefix(srv.URL, "http://"))
+	defer c2.Close()
+	_ = c2.SetDeadline(time.Now().Add(5 * time.Second))
+	_, _ = c2.Write([]byte("POST /robots.txt HTTP/1.1\r\nHost: x\r\nContent-Length: 3\r\nConnection: close\r\n\r\nabc"))
+	resp, err = http.ReadResponse(bufio.NewReader(c2), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusMethodNotAllowed {
+		t.Fatalf("in time: %d", resp.StatusCode)
 	}
 }
