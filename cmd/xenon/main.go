@@ -13,6 +13,7 @@ import (
 	"flag"
 	"log"
 	"math/big"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -53,7 +54,11 @@ func main() {
 			if s.TLSConfig != nil {
 				err = s.ListenAndServeTLS("", "")
 			} else {
-				err = s.ListenAndServe()
+				// The request smuggling scenario needs the raw bytes: plain HTTP only.
+				var l net.Listener
+				if l, err = net.Listen("tcp", s.Addr); err == nil {
+					err = s.Serve(xenon.DesyncListener(l, 10*time.Second))
+				}
 			}
 			if !errors.Is(err, http.ErrServerClosed) {
 				errc <- err

@@ -74,6 +74,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
 | `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
 | `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
+| `smuggling-cl-te` | `POST /` (plain HTTP, `DesyncListener`) | HTTP request smuggling, CL.TE: `Transfer-Encoding:\x0bchunked` framed by Content-Length at the front, by chunks behind it (CVE-2019-18277); a body cut mid-chunk gets a 504 after the timeout | |
 | `wcd-matrix-delimiter` | `GET /wallet/balance` | Web cache deception: `/wallet/balance;x.css` is the page (Spring's `;`), and the edge cache stores static extensions ignoring the origin's headers | `/safe/wallet/balance` (no-store, honored) |
 | `wcd-path-info` | `GET /billing/statement.php` | Web cache deception: `/billing/statement.php/x.css` is the page (PATH_INFO) | `/safe/billing/statement.php` (404 for more path) |
 | `wcd-format-extension` | `GET /rewards/summary` | Web cache deception: `/rewards/summary.css` is the page (a Rails action without `respond_to`); the cache keys on the query string | `/safe/rewards/summary` (406 for other formats) |
