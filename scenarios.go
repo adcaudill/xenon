@@ -812,6 +812,26 @@ var scenarios = []Scenario{
 		Description: "The same proxy on 2.4.49: the query goes to the backend, which ignores it.",
 	},
 	{
+		ID: "viewstate-no-mac", Title: "ASP.NET ViewState without a MAC", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/legacy/profile.aspx", Vulnerable: true, Twin: "viewstate-no-mac-safe", Linked: true,
+		Description: "The form's __VIEWSTATE is Microsoft's serialized state with nothing after it (EnableViewStateMac off).",
+	},
+	{
+		ID: "viewstate-no-mac-safe", Title: "ASP.NET ViewState with a MAC", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/safe/legacy/profile.aspx", Twin: "viewstate-no-mac", Linked: true,
+		Description: "The same state, followed by a 20-byte MAC.",
+	},
+	{
+		ID: "jsf-viewstate-unencrypted", Title: "JSF client-side state unencrypted", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/jsf/catalog.xhtml", Vulnerable: true, Twin: "jsf-viewstate-unencrypted-safe", Linked: true,
+		Description: "javax.faces.ViewState is a plain Java serialized object (a string).",
+	},
+	{
+		ID: "jsf-viewstate-unencrypted-safe", Title: "JSF server-side state", Class: "deserialization", CWE: 502,
+		Method: "GET", Path: "/safe/jsf/catalog.xhtml", Twin: "jsf-viewstate-unencrypted", Linked: true,
+		Description: "javax.faces.ViewState is a server-side state ID.",
+	},
+	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
 		Method: "GET", Path: "/cgi-bin/", Vulnerable: true,
 		Description: "Apache 2.4.49 with mod_cgi and the root directory allowed: .%2e/ from /cgi-bin/ reaches /bin/sh, " +
