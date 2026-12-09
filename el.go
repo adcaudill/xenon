@@ -10,11 +10,17 @@ import (
 )
 
 // A simulated Spring Expression Language evaluation: integer arithmetic
-// (+ - *) is computed; anything else is a SpEL parse or evaluation error.
-// Nothing else runs.
-var spelArith = regexp.MustCompile(`^\s*(\d{1,9})\s*([+*-])\s*(\d{1,9})\s*$`)
+// (+ - *) and joining two string literals are computed; anything else is a
+// SpEL parse or evaluation error. Nothing else runs.
+var (
+	spelArith  = regexp.MustCompile(`^\s*(\d{1,9})\s*([+*-])\s*(\d{1,9})\s*$`)
+	spelConcat = regexp.MustCompile(`^\s*'([A-Za-z0-9]{1,64})'\s*\+\s*'([A-Za-z0-9]{1,64})'\s*$`)
+)
 
 func spelEval(expr string) (string, error) {
+	if m := spelConcat.FindStringSubmatch(expr); m != nil {
+		return m[1] + m[2], nil
+	}
 	if m := spelArith.FindStringSubmatch(expr); m != nil {
 		a, _ := strconv.Atoi(m[1])
 		b, _ := strconv.Atoi(m[3])

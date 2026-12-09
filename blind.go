@@ -21,8 +21,9 @@ var (
 	quotedExpr = regexp.MustCompile(`(?is)^'([^']*)'(?:\s+(and|or)\s+(.+))?$`)
 	andSplit   = regexp.MustCompile(`(?i)\s+and\s+`)
 	sleepExpr  = regexp.MustCompile(`(?i)^sleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)$`)
-	sleepAny   = regexp.MustCompile(`(?i)\bsleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)`)
-	cmpExpr    = regexp.MustCompile(`^('?)(\w+)'?\s*=\s*('?)(\w+)'?$`)
+	// Not after a dot: x.sleep(1) is a function in schema x, not SLEEP.
+	sleepAny = regexp.MustCompile(`(?i)(?:^|[^.\w])sleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)`)
+	cmpExpr  = regexp.MustCompile(`^('?)(\w+)'?\s*=\s*('?)(\w+)'?$`)
 )
 
 // stripSQLComment removes a trailing "-- " or "#" comment that is not inside

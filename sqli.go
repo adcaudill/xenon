@@ -89,8 +89,9 @@ var products = map[int]productInfo{
 var (
 	// "<n> AND|OR <a>=<b>" with optional trailing SQL comment.
 	boolCond = regexp.MustCompile(`(?i)^\s*(\d+)\s+(and|or)\s+(\d+)\s*=\s*(\d+)\s*(?:--.*|#.*)?$`)
-	sleepFn  = regexp.MustCompile(`(?i)\bsleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)`)
-	leadNum  = regexp.MustCompile(`^\s*\d+`)
+	// Not after a dot: x.sleep(1) is a function in schema x, not SLEEP.
+	sleepFn = regexp.MustCompile(`(?i)(?:^|[^.\w])sleep\s*\(\s*(\d+(?:\.\d+)?)\s*\)`)
+	leadNum = regexp.MustCompile(`^\s*\d+`)
 )
 
 // product simulates: SELECT ... FROM products WHERE id = <id>
