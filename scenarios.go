@@ -2202,6 +2202,36 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/notice/", Parameter: "note", In: "body-form", Twin: "hidden-param-xss", Linked: true,
 		Description: "The same page escapes the note.",
 	},
+	{
+		ID: "market-dom-xss", Title: "DOM XSS in a client-side route's query", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/market/", Parameter: "#/lookup?ref", In: "fragment", Vulnerable: true, Linked: false,
+		Description: "Xenon Market (/market/) is routed by the fragment, like Juice Shop: its router table names #/lookup, " +
+			"whose ref the script writes with innerHTML (Juice Shop's #/search?q).",
+	},
+	{
+		ID: "market-feedback-sqli", Title: "SQL injection in a form a script sends as JSON", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/market/api/feedback", Parameter: "comment", In: "body-json", Vulnerable: true, Linked: false,
+		Description: "The #/feedback form has no action: its script sends {comment, rating} to /market/api/feedback, " +
+			"which builds SQL from the comment and reports MySQL's error.",
+	},
+	{
+		ID: "market-order-nosqli", Title: "JavaScript injection in an API path's id", Class: "nosqli", CWE: 943,
+		Method: "GET", Path: "/market/api/orders/1", Parameter: "path[market/api/orders/{}]", In: "path", Vulnerable: true, Linked: false,
+		Description: "The #/orders route fetches /market/api/orders/1, which puts the id in a $where expression " +
+			"(Juice Shop's /rest/track-order/:id).",
+	},
+	{
+		ID: "market-sandbox-code", Title: "Code injection in a sandbox that shows only its errors", Class: "code", CWE: 94,
+		Method: "POST", Path: "/market/api/bulk", Parameter: "lines", In: "body-json", Vulnerable: true, Linked: false,
+		Description: "The #/orders route posts {lines} to /market/api/bulk, which evaluates the whole value in a JavaScript " +
+			"sandbox: the result isn't shown, its parser's errors are (Juice Shop's B2B orders).",
+	},
+	{
+		ID: "market-account-ssti", Title: "Template injection shown after a redirect, on a page only a script names", Class: "ssti", CWE: 1336,
+		Method: "POST", Path: "/market/account", Parameter: "name", In: "body-form", Vulnerable: true, Linked: false,
+		Description: "The app's script names /market/account, which no HTML links to. Its form saves a name and redirects " +
+			"back to the page, which evaluates #{a*b} in it (Juice Shop's /profile).",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
