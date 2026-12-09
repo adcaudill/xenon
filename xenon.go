@@ -190,6 +190,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/print", a.safePrint)
 	mux.HandleFunc("GET /story", a.story)
 	mux.HandleFunc("GET /safe/story", a.safeStory)
+	mux.HandleFunc("/account/password", a.accountPassword)
+	mux.HandleFunc("/safe/account/password", a.safeAccountPassword)
 	mux.HandleFunc("GET /account/sign-in", a.accountSignIn)
 	mux.HandleFunc("POST /account/sign-in", a.accountSignInPost)
 	mux.HandleFunc("GET /safe/account/sign-in", a.safeAccountSignIn)

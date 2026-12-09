@@ -317,6 +317,19 @@ var scenarios = []Scenario{
 		Description: "The attribute value is fully HTML-encoded.",
 	},
 	{
+		ID: "password-change-no-current", Title: "Password change without the current password", Class: "auth", CWE: 620,
+		Method: "GET", Path: "/account/password", Vulnerable: true,
+		Twin: "password-change-no-current-safe", Linked: true,
+		Description: "The change password form asks for a new password and its confirmation, not the current one. " +
+			"Posts are refused: nothing changes.",
+	},
+	{
+		ID: "password-change-no-current-safe", Title: "Password change asking for the current password", Class: "auth", CWE: 620,
+		Method: "GET", Path: "/safe/account/password",
+		Twin: "password-change-no-current", Linked: true,
+		Description: "The form asks for the current password too.",
+	},
+	{
 		ID: "ssi-injection", Title: "Server-side include injection (SSI parsed by the front end)", Class: "ssi", CWE: 97,
 		Method: "GET", Path: "/announce", Parameter: "msg", In: "query", Vulnerable: true,
 		Twin: "ssi-injection-safe", Linked: true,
