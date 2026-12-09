@@ -87,3 +87,57 @@ func (a *app) safeWelcome(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Security-Policy", noScriptCSP)
 	render(w, http.StatusOK, "Xenon Welcome", welcomeBody(escapeJS.Replace(r.URL.Query().Get("ref"))))
 }
+
+// jsStringEscape escapes for a JavaScript string with \uXXXX, as
+// json_encode's JSON_HEX_* flags do: nothing in it can end the string or
+// the script, decoded or not.
+var jsStringEscape = strings.NewReplacer(`\`, `\\`, `'`, u("0027"), `"`, u("0022"), `<`, u("003c"), `>`, u("003e"), `&`, u("0026"),
+	"\n", `\n`, "\r", `\r`)
+
+// u is a JavaScript \uXXXX escape for the hex code hex.
+func u(hex string) string { return `\` + "u" + hex }
+
+func voteBody(action, js string) string {
+	return backLink + `<h1>Was this review helpful?</h1>
+<form method="get" action="` + action + `"><input type="text" name="review" placeholder="Review" /><button>Show</button></form>
+<button type="button" onclick="vote('` + js + `')">Yes</button>`
+}
+
+// vote HTML-encodes the review into a string in an onclick handler: the
+// browser decodes &#39; before it runs the handler, so the string ends
+// there (scenario xss-handler-encoded).
+func (a *app) vote(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Security-Policy", noScriptCSP)
+	render(w, http.StatusOK, "Xenon Reviews", voteBody("/vote", html.EscapeString(r.URL.Query().Get("review"))))
+}
+
+// safeVote escapes for JavaScript, then for HTML.
+func (a *app) safeVote(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Security-Policy", noScriptCSP)
+	render(w, http.StatusOK, "Xenon Reviews", voteBody("/safe/vote", html.EscapeString(jsStringEscape.Replace(r.URL.Query().Get("review")))))
+}
+
+// escapeQuotesAngles escapes quotes and angle brackets for a script string,
+// and forgets backslashes.
+var escapeQuotesAngles = strings.NewReplacer(`'`, `\'`, `"`, `\"`, "<", `\x3c`, ">", `\x3e`)
+
+func suggestBody(term string) string {
+	return backLink + `<h1>Suggestions</h1>
+<form method="get"><input type="text" name="term" placeholder="Search" /><button>Suggest</button></form>
+<script>
+  var term = '` + term + `';
+</script>`
+}
+
+// suggest puts term in a script string with quotes and angle brackets
+// escaped but not backslashes: \' becomes \\', and the quote ends the
+// string (scenario xss-script-backslash).
+func (a *app) suggest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Security-Policy", noScriptCSP)
+	render(w, http.StatusOK, "Xenon Suggestions", suggestBody(escapeQuotesAngles.Replace(r.URL.Query().Get("term"))))
+}
+
+func (a *app) safeSuggest(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Security-Policy", noScriptCSP)
+	render(w, http.StatusOK, "Xenon Suggestions", suggestBody(jsStringEscape.Replace(r.URL.Query().Get("term"))))
+}

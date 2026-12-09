@@ -513,6 +513,32 @@ var scenarios = []Scenario{
 		Description: "The base URL is fixed.",
 	},
 	{
+		ID: "xss-handler-encoded", Title: "Reflected XSS (HTML-encoded in an event handler)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/vote", Parameter: "review", In: "query", Vulnerable: true,
+		Twin: "xss-handler-encoded-safe", Linked: true,
+		Description: "The review is HTML-encoded into a string in an onclick handler. The browser decodes &#39; before " +
+			"it runs the handler, so an encoded quote still ends the string. Script-blocking CSP.",
+	},
+	{
+		ID: "xss-handler-encoded-safe", Title: "Event handler string escaped for JavaScript, then HTML", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/vote", Parameter: "review", In: "query",
+		Twin: "xss-handler-encoded", Linked: true,
+		Description: "The review is escaped with \\u0027-style escapes for the string, then HTML-encoded.",
+	},
+	{
+		ID: "xss-script-backslash", Title: "Reflected XSS (script string, backslash not escaped)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/suggest", Parameter: "term", In: "query", Vulnerable: true,
+		Twin: "xss-script-backslash-safe", Linked: true,
+		Description: "The term is put in a script string with quotes and angle brackets escaped, but not backslashes: " +
+			"\\' becomes \\\\', and the quote ends the string. Script-blocking CSP.",
+	},
+	{
+		ID: "xss-script-backslash-safe", Title: "Script string fully escaped", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/suggest", Parameter: "term", In: "query",
+		Twin: "xss-script-backslash", Linked: true,
+		Description: "Backslashes are escaped too, with every other special character.",
+	},
+	{
 		ID: "xss-reflected-script", Title: "Reflected XSS (script block)", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/welcome", Parameter: "ref", In: "query", Vulnerable: true,
 		Twin: "xss-reflected-script-safe", Linked: true,
