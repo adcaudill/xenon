@@ -34,6 +34,12 @@ const homeBody = `
   <li><a href="/nosql/login">Store Sign-in</a></li>
   <li><a href="/card?color=blue">Profile Card</a></li>
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
+  <li><a href="/theme?accent=teal">Theme Preview</a></li>
+  <li><a href="/banner?bg=white">Announcement Banner</a></li>
+  <li><a href="/print?stylesheet=/static/css/print-default.css">Printable Invoice</a></li>
+  <li><a href="/story?back=/">Release Notes</a></li>
+  <li><a href="/account/sign-in?continue=/account/sign-in">Account Sign-in</a></li>
+  <li><a href="/handbook/?base=/handbook/">Employee Handbook</a></li>
   <li><a href="/user?name=alice">User Directory</a></li>
   <li><a href="/lookup?host=example.com">DNS Lookup</a></li>
   <li><a href="/blog">Blog</a></li>
@@ -144,6 +150,12 @@ const homeBody = `
   <li><a href="/safe/nosql/login">Store Sign-in (safe)</a></li>
   <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
+  <li><a href="/safe/theme?accent=teal">Theme Preview (safe)</a></li>
+  <li><a href="/safe/banner?bg=white">Announcement Banner (safe)</a></li>
+  <li><a href="/safe/print?style=default">Printable Invoice (safe)</a></li>
+  <li><a href="/safe/story?back=/">Release Notes (safe)</a></li>
+  <li><a href="/safe/account/sign-in?continue=/">Account Sign-in (safe)</a></li>
+  <li><a href="/safe/handbook/">Employee Handbook (safe)</a></li>
   <li><a href="/safe/user?name=alice">User Directory (safe)</a></li>
   <li><a href="/safe/lookup?host=example.com">DNS Lookup (safe)</a></li>
   <li><a href="/safe/account">My Account (safe)</a></li>
