@@ -2159,6 +2159,49 @@ var scenarios = []Scenario{
 		Description: "The lookup page reads the member cookie into a query; the form that sets it is opened by a " +
 			"script, and the crawl sees no Set-Cookie (DVWA's blind SQL injection, high level).",
 	},
+	{
+		ID: "session-token-visitor", Title: "Session ID that counts visitors", Class: "session", CWE: 330,
+		Method: "GET", Path: "/arcade/", Parameter: "arcade_sid", In: "cookie", Vulnerable: true, Linked: true,
+		Description: "Each new visitor gets arcade_sid, the number of visitors so far: one value gives away the rest " +
+			"(DVWA's weak session IDs, low level).",
+	},
+	{
+		ID: "session-token-generate", Title: "Session token that hashes the time", Class: "session", CWE: 330,
+		Method: "POST", Path: "/kiosk/", Parameter: "kioskSession", In: "cookie", Vulnerable: true, Twin: "session-token-random", Linked: true,
+		Description: "A form with only a Generate button sets kioskSession to the MD5 hash of the time, in seconds.",
+	},
+	{
+		ID: "session-token-random", Title: "Random session token", Class: "session", CWE: 330,
+		Method: "POST", Path: "/safe/kiosk/", Parameter: "kioskSession", In: "cookie", Twin: "session-token-generate", Linked: true,
+		Description: "The same form sets 20 random bytes.",
+	},
+	{
+		ID: "jsonp-arbitrary", Title: "JSONP endpoint writing back any callback", Class: "jsonp", CWE: 79,
+		Method: "GET", Path: "/weather/api", Parameter: "callback", In: "query", Vulnerable: true, Twin: "jsonp-json", Linked: false,
+		Description: "The weather page's script loads api?callback=showForecast; the endpoint writes the callback back as " +
+			"sent, so it runs any script, and the page's script-src 'self' trusts it (DVWA's CSP page, high level).",
+	},
+	{
+		ID: "jsonp-function-name", Title: "JSONP endpoint taking a function name", Class: "jsonp", CWE: 693,
+		Method: "GET", Path: "/weather/quote", Parameter: "cb", In: "query", Vulnerable: true, Linked: false,
+		Description: "The callback must be a function's name; the answer is still a script any page can load.",
+	},
+	{
+		ID: "jsonp-json", Title: "JSON endpoint ignoring callbacks", Class: "jsonp", CWE: 79,
+		Method: "GET", Path: "/safe/weather/api", Parameter: "callback", In: "query", Twin: "jsonp-arbitrary", Linked: false,
+		Description: "Answers JSON, with nosniff, whatever callback it's sent.",
+	},
+	{
+		ID: "hidden-param-xss", Title: "Cross-site scripting in a parameter no form shows", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/notice/", Parameter: "note", In: "body-form", Vulnerable: true, Twin: "hidden-param-escaped", Linked: true,
+		Description: "The preview form has only a button; the page shows the note it's sent, unescaped (DVWA's CSP page, " +
+			"high level, and its include).",
+	},
+	{
+		ID: "hidden-param-escaped", Title: "A parameter no form shows, escaped", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/safe/notice/", Parameter: "note", In: "body-form", Twin: "hidden-param-xss", Linked: true,
+		Description: "The same page escapes the note.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
