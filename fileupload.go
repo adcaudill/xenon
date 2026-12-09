@@ -82,8 +82,9 @@ func inertMarkup(b []byte) bool {
 
 // readUpload returns the uploaded file's name, its declared type, and its
 // content, if it fits.
-func readUpload(r *http.Request, field string) (string, string, []byte, bool) {
-	if err := r.ParseMultipartForm(64 << 10); err != nil {
+func readUpload(w http.ResponseWriter, r *http.Request, field string) (string, string, []byte, bool) {
+	r.Body = http.MaxBytesReader(w, r.Body, 64<<10)
+	if err := r.ParseMultipartForm(64 << 10); err != nil { //nolint:gosec // the body is capped at 64KB just above
 		return "", "", nil, false
 	}
 	f, h, err := r.FormFile(field)
@@ -115,7 +116,7 @@ func (a *app) profilePhoto(w http.ResponseWriter, r *http.Request) {
 		render(w, http.StatusOK, "Xenon "+title, uploadFormBody(title, action, "photo", "image/*", ""))
 		return
 	}
-	name, ctype, b, ok := readUpload(r, "photo")
+	name, ctype, b, ok := readUpload(w, r, "photo")
 	if !ok || !strings.HasPrefix(ctype, "image/") {
 		render(w, http.StatusBadRequest, "Xenon "+title, uploadFormBody(title, action, "photo", "image/*", alertError("Rejected:", "images only.")))
 		return
@@ -135,7 +136,7 @@ func (a *app) supportAttach(w http.ResponseWriter, r *http.Request) {
 		render(w, http.StatusOK, "Xenon "+title, uploadFormBody(title, action, "attachment", "", ""))
 		return
 	}
-	name, _, b, ok := readUpload(r, "attachment")
+	name, _, b, ok := readUpload(w, r, "attachment")
 	if !ok || serverExt.MatchString(name) {
 		render(w, http.StatusBadRequest, "Xenon "+title, uploadFormBody(title, action, "attachment", "", alertError("Rejected:", "that type of file isn't allowed.")))
 		return
@@ -150,7 +151,7 @@ func (a *app) supportAttach(w http.ResponseWriter, r *http.Request) {
 func safeUpload(title, action, field, accept string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method == http.MethodPost {
-			_, _, _, _ = readUpload(r, field)
+			_, _, _, _ = readUpload(w, r, field)
 			render(w, http.StatusOK, "Xenon "+title, uploadFormBody(title, action, field, accept, "<p>Thanks: it will appear once reviewed.</p>"))
 			return
 		}
