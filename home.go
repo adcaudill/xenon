@@ -145,6 +145,10 @@ const homeBody = `
   <li><a href="/club/apply">Apply for Membership</a></li>
   <li><a href="/docs/download?file=handbook.txt">Employee Handbook</a></li>
   <li><a href="/reports/attachment?name=q3.txt">Q3 Summary</a></li>
+  <li><a href="/photos/upload">Photo Upload</a></li>
+  <li><a href="/leave?to=/blog/welcome">Visit the Blog</a></li>
+  <li><a href="/tools/connectivity">Connectivity Check</a></li>
+  <li><a href="/directory/lookup/">Member Lookup</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">

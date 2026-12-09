@@ -2134,6 +2134,31 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/soap/inventory.asmx", Parameter: "GetItem/id", In: "body-xml", Twin: "soap-sqli", Linked: true,
 		Description: "The same service; the id is bound, and quotes never produce an error.",
 	},
+	{
+		ID: "upload-png-only", Title: "Upload checking only the declared image type", Class: "upload", CWE: 434,
+		Method: "POST", Path: "/photos/upload", Parameter: "image", In: "body-multipart", Vulnerable: true, Linked: true,
+		Description: "Acts only when the Upload button is sent, takes any file declared image/png or image/jpeg " +
+			"(not image/gif) whatever its name, and names where it went in text, not a link: a .php sent as " +
+			"image/png runs (DVWA's medium level).",
+	},
+	{
+		ID: "open-redirect-contains", Title: "Open redirect behind a substring check", Class: "redirect", CWE: 601,
+		Method: "GET", Path: "/leave", Parameter: "to", In: "query", Vulnerable: true, Linked: true,
+		Description: "Redirects anywhere the target contains /blog/: https://other.host/?/blog/welcome passes " +
+			"(DVWA's high level).",
+	},
+	{
+		ID: "cmdi-blind-slow", Title: "Blind OS command injection on a slow endpoint", Class: "cmdi", CWE: 78,
+		Method: "POST", Path: "/tools/connectivity", Parameter: "host", In: "body-form", Vulnerable: true, Linked: true,
+		Description: "ping <host> >/dev/null after the ping's own wait: every response takes 700ms, and a sleep " +
+			"adds on top (DVWA's API connectivity check).",
+	},
+	{
+		ID: "sqli-cookie-member", Title: "SQL injection in a cookie set by another page", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/directory/lookup/", Parameter: "member", In: "cookie", Vulnerable: true, Linked: true,
+		Description: "The lookup page reads the member cookie into a query; the form that sets it is opened by a " +
+			"script, and the crawl sees no Set-Cookie (DVWA's blind SQL injection, high level).",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
