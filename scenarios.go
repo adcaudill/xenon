@@ -330,6 +330,51 @@ var scenarios = []Scenario{
 		Description: "The form asks for the current password too.",
 	},
 	{
+		ID: "xss-stored-visitors", Title: "Stored XSS (visitor book)", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/visitors", Parameter: "note", In: "body-form", Vulnerable: true,
+		Twin: "xss-stored-visitors-safe", Linked: true,
+		Description: "Notes are shown as posted on the visitor book (after a redirect); names are encoded. Kept in " +
+			"memory (300 entries). Script-blocking CSP.",
+	},
+	{
+		ID: "xss-stored-visitors-safe", Title: "Visitor book with encoded notes", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/safe/visitors", Parameter: "note", In: "body-form",
+		Twin: "xss-stored-visitors", Linked: true,
+		Description: "Notes are HTML-encoded.",
+	},
+	{
+		ID: "xss-stored-team-attribute", Title: "Stored XSS (nickname shown on another page, in an attribute)", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/nickname", Parameter: "nickname", In: "body-form", Vulnerable: true,
+		Twin: "xss-stored-team-attribute-safe", Linked: true,
+		Description: "A nickname saved on /nickname is shown on /team in a single-quoted attribute, encoded except for " +
+			"single quotes (htmlspecialchars with ENT_COMPAT). Script-blocking CSP.",
+	},
+	{
+		ID: "xss-stored-team-attribute-safe", Title: "Nickname fully encoded on the team page", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/safe/nickname", Parameter: "nickname", In: "body-form",
+		Twin: "xss-stored-team-attribute", Linked: true,
+		Description: "Nicknames are fully HTML-encoded on /safe/team.",
+	},
+	{
+		ID: "xss-stored-ticket-preview", Title: "Stored XSS after a preview step", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/tickets/preview", Parameter: "subject", In: "body-form", Vulnerable: true,
+		Twin: "xss-stored-ticket-preview-safe",
+		Description: "A ticket's subject is previewed (encoded), then created with a second form, and listed on /tickets " +
+			"as posted: the multi-step stored XSS that the scanners in \"Why Johnny Can't Pentest\" all missed. " +
+			"Script-blocking CSP.",
+	},
+	{
+		ID: "xss-stored-ticket-preview-safe", Title: "Tickets listed encoded", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/safe/tickets/preview", Parameter: "subject", In: "body-form",
+		Twin:        "xss-stored-ticket-preview",
+		Description: "Subjects are HTML-encoded on /safe/tickets.",
+	},
+	{
+		ID: "xss-stored-moderated", Title: "Suggestions held for moderation", Class: "xss", CWE: 79,
+		Method: "POST", Path: "/ideas", Parameter: "idea", In: "body-form", Linked: true,
+		Description: "Suggestions are kept and never shown (none is approved): nothing to find.",
+	},
+	{
 		ID: "ssi-injection", Title: "Server-side include injection (SSI parsed by the front end)", Class: "ssi", CWE: 97,
 		Method: "GET", Path: "/announce", Parameter: "msg", In: "query", Vulnerable: true,
 		Twin: "ssi-injection-safe", Linked: true,
