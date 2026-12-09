@@ -47,6 +47,7 @@ const homeBody = `
   <li><a href="/print?stylesheet=/static/css/print-default.css">Printable Invoice</a></li>
   <li><a href="/story?back=/">Release Notes</a></li>
   <li><a href="/account/sign-in?continue=/account/sign-in">Account Sign-in</a></li>
+  <li><a href="/account/password">Change Password</a></li>
   <li><a href="/handbook/?base=/handbook/">Employee Handbook</a></li>
   <li><a href="/user?name=alice">User Directory</a></li>
   <li><a href="/lookup?host=example.com">DNS Lookup</a></li>
@@ -171,6 +172,7 @@ const homeBody = `
   <li><a href="/safe/print?style=default">Printable Invoice (safe)</a></li>
   <li><a href="/safe/story?back=/">Release Notes (safe)</a></li>
   <li><a href="/safe/account/sign-in?continue=/">Account Sign-in (safe)</a></li>
+  <li><a href="/safe/account/password">Change Password (safe)</a></li>
   <li><a href="/safe/handbook/">Employee Handbook (safe)</a></li>
   <li><a href="/safe/user?name=alice">User Directory (safe)</a></li>
   <li><a href="/safe/lookup?host=example.com">DNS Lookup (safe)</a></li>
