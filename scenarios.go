@@ -317,6 +317,83 @@ var scenarios = []Scenario{
 		Description: "The attribute value is fully HTML-encoded.",
 	},
 	{
+		ID: "css-injection-style-attr", Title: "CSS injection (style attribute)", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/theme", Parameter: "accent", In: "query", Vulnerable: true,
+		Twin: "css-injection-style-attr-safe", Linked: true,
+		Description: "The accent color is HTML-encoded into a style attribute: no cross-site scripting, but a " +
+			"semicolon adds declarations of the attacker's (an overlay, a background image that calls out).",
+	},
+	{
+		ID: "css-injection-style-attr-safe", Title: "Style attribute from an allowlist", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/safe/theme", Parameter: "accent", In: "query",
+		Twin: "css-injection-style-attr", Linked: true,
+		Description: "Only a hex color or a color name is used.",
+	},
+	{
+		ID: "css-injection-style-block", Title: "CSS injection (style element)", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/banner", Parameter: "bg", In: "query", Vulnerable: true,
+		Twin: "css-injection-style-block-safe", Linked: true,
+		Description: "The background is HTML-encoded into a <style> element, so </style> can't close it, but " +
+			"braces add rules of the attacker's (attribute selectors that read the page).",
+	},
+	{
+		ID: "css-injection-style-block-safe", Title: "Style element value from an allowlist", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/safe/banner", Parameter: "bg", In: "query",
+		Twin: "css-injection-style-block", Linked: true,
+		Description: "Only a hex color or a color name is used.",
+	},
+	{
+		ID: "css-injection-import", Title: "Style sheet imported from a URL in the request", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/print", Parameter: "stylesheet", In: "query", Vulnerable: true,
+		Twin: "css-injection-import-safe", Linked: true,
+		Description: "The page's <link rel=stylesheet> takes its URL from the query: any host's style sheet.",
+	},
+	{
+		ID: "css-injection-import-safe", Title: "Style sheet chosen by name", Class: "css-injection", CWE: 74,
+		Method: "GET", Path: "/safe/print", Parameter: "style", In: "query",
+		Twin: "css-injection-import", Linked: true,
+		Description: "A style name picks one of the site's own style sheets.",
+	},
+	{
+		ID: "link-manipulation", Title: "Link manipulation", Class: "link-manipulation", CWE: 601,
+		Method: "GET", Path: "/story", Parameter: "back", In: "query", Vulnerable: true,
+		Twin: "link-manipulation-safe", Linked: true,
+		Description: "The back link's URL comes from the query; javascript: is refused, but any http(s) host, " +
+			"or //host, is linked.",
+	},
+	{
+		ID: "link-manipulation-safe", Title: "Back link to the site's own paths", Class: "link-manipulation", CWE: 601,
+		Method: "GET", Path: "/safe/story", Parameter: "back", In: "query",
+		Twin: "link-manipulation", Linked: true,
+		Description: "Only paths on the site (not //host) are linked.",
+	},
+	{
+		ID: "form-action-hijacking", Title: "Form action hijacking (sign-in form)", Class: "form-action", CWE: 601,
+		Method: "GET", Path: "/account/sign-in", Parameter: "continue", In: "query", Vulnerable: true,
+		Twin: "form-action-hijacking-safe", Linked: true,
+		Description: "The sign-in form, with a password field, posts to the URL in continue (http(s) or a path): " +
+			"another host's, if the link says so. The CSP's form-action 'self' keeps browsers from sending it.",
+	},
+	{
+		ID: "form-action-hijacking-safe", Title: "Sign-in form posting to itself", Class: "form-action", CWE: 601,
+		Method: "GET", Path: "/safe/account/sign-in", Parameter: "continue", In: "query",
+		Twin: "form-action-hijacking", Linked: true,
+		Description: "The form posts to itself and carries continue in a hidden field.",
+	},
+	{
+		ID: "base-href-injection", Title: "Base URL from the request (relative script)", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/handbook/", Parameter: "base", In: "query", Vulnerable: true,
+		Twin: "base-href-injection-safe", Linked: true,
+		Description: "<base href> comes from the query (http(s) or a path), and the page loads js/handbook.js by a " +
+			"relative URL: another host's base loads that host's script. CSP blocks it in browsers.",
+	},
+	{
+		ID: "base-href-injection-safe", Title: "Fixed base URL", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/handbook/", Parameter: "base", In: "query",
+		Twin: "base-href-injection", Linked: true,
+		Description: "The base URL is fixed.",
+	},
+	{
 		ID: "xss-reflected-script", Title: "Reflected XSS (script block)", Class: "xss", CWE: 79,
 		Method: "GET", Path: "/welcome", Parameter: "ref", In: "query", Vulnerable: true,
 		Twin: "xss-reflected-script-safe", Linked: true,

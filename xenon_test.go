@@ -294,7 +294,7 @@ func TestManifest(t *testing.T) {
 		queue = queue[1:]
 		for _, mm := range hrefRe.FindAllStringSubmatch(get(t, srv, page).body, -1) {
 			u, err := url.Parse(mm[1])
-			if err != nil || u.Host != "" || linked[u.Path] {
+			if err != nil || u.Host != "" || !strings.HasPrefix(u.Path, "/") || linked[u.Path] { // relative: /handbook/'s script
 				continue
 			}
 			linked[u.Path] = true
