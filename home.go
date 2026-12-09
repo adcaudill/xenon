@@ -149,9 +149,16 @@ const homeBody = `
   <li><a href="/leave?to=/blog/welcome">Visit the Blog</a></li>
   <li><a href="/tools/connectivity">Connectivity Check</a></li>
   <li><a href="/directory/lookup/">Member Lookup</a></li>
+  <li><a href="/arcade/">Arcade</a></li>
+  <li><a href="/kiosk/">Kiosk</a></li>
+  <li><a href="/weather/">Weather</a></li>
+  <li><a href="/notice/">Notice Board</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
+  <li><a href="/safe/kiosk/">Kiosk (safe)</a></li>
+  <li><a href="/safe/weather/">Weather (safe)</a></li>
+  <li><a href="/safe/notice/">Notice Board (safe)</a></li>
   <li><a href="/safe/login">Login Page (safe)</a></li>
   <li><a href="/safe/search">Search Page (safe)</a></li>
   <li><a href="/safe/product?id=1">Product Catalog (safe)</a></li>
