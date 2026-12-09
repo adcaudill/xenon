@@ -164,6 +164,10 @@ func New(opts Options) http.Handler {
 
 	mux.HandleFunc("GET /card", a.card)
 	mux.HandleFunc("GET /safe/card", a.safeCard)
+	mux.HandleFunc("GET /vote", a.vote)
+	mux.HandleFunc("GET /safe/vote", a.safeVote)
+	mux.HandleFunc("GET /suggest", a.suggest)
+	mux.HandleFunc("GET /safe/suggest", a.safeSuggest)
 	mux.HandleFunc("GET /announce", a.announce)
 	mux.HandleFunc("GET /safe/announce", a.safeAnnounce)
 	mux.HandleFunc("GET /offers", a.offers)
