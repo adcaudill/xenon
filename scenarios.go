@@ -317,6 +317,33 @@ var scenarios = []Scenario{
 		Description: "The attribute value is fully HTML-encoded.",
 	},
 	{
+		ID: "upload-type-check", Title: "File upload checking only the declared type", Class: "upload", CWE: 434,
+		Method: "POST", Path: "/profile/photo", Parameter: "photo", In: "body-multipart", Vulnerable: true,
+		Twin: "upload-type-check-safe", Linked: true,
+		Description: "Accepts any file sent as image/*, keeps its name, and serves it from /media/profile/, where a .php " +
+			"file runs (simulated: only PHP blocks holding nothing but a comment, which vanish; other PHP is refused) " +
+			"and inert SVG is served as SVG. No sign-in.",
+	},
+	{
+		ID: "upload-type-check-safe", Title: "Profile photo held for review", Class: "upload", CWE: 434,
+		Method: "POST", Path: "/safe/profile/photo", Parameter: "photo", In: "body-multipart",
+		Twin: "upload-type-check", Linked: true,
+		Description: "Uploads are kept where nothing serves them until reviewed.",
+	},
+	{
+		ID: "upload-active-content", Title: "File upload serving HTML from the site", Class: "upload", CWE: 434,
+		Method: "POST", Path: "/support/attach", Parameter: "attachment", In: "body-multipart", Vulnerable: true,
+		Twin: "upload-active-content-safe", Linked: true,
+		Description: "Refuses server page extensions, but keeps HTML and serves it inline from /attachments/ (only inert " +
+			"tags; anything else is a download). No sign-in.",
+	},
+	{
+		ID: "upload-active-content-safe", Title: "Support attachment held for review", Class: "upload", CWE: 434,
+		Method: "POST", Path: "/safe/support/attach", Parameter: "attachment", In: "body-multipart",
+		Twin: "upload-active-content", Linked: true,
+		Description: "Uploads are kept where nothing serves them until reviewed.",
+	},
+	{
 		ID: "code-injection-php-calc", Title: "PHP code injection (calculator eval)", Class: "code-injection", CWE: 95,
 		Method: "GET", Path: "/tools/calc", Parameter: "expr", In: "query", Vulnerable: true,
 		Twin: "code-injection-php-calc-safe", Linked: true,

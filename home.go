@@ -34,6 +34,8 @@ const homeBody = `
   <li><a href="/nosql/login">Store Sign-in</a></li>
   <li><a href="/card?color=blue">Profile Card</a></li>
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
+  <li><a href="/profile/photo">Profile Photo</a></li>
+  <li><a href="/support/attach">Support Attachment</a></li>
   <li><a href="/tools/calc?expr=6*7">Calculator</a></li>
   <li><a href="/greeting?name=friend">Greeting</a></li>
   <li><a href="/notes/save?title=groceries">Save a Note</a></li>
@@ -154,6 +156,8 @@ const homeBody = `
   <li><a href="/safe/nosql/login">Store Sign-in (safe)</a></li>
   <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
+  <li><a href="/safe/profile/photo">Profile Photo (safe)</a></li>
+  <li><a href="/safe/support/attach">Support Attachment (safe)</a></li>
   <li><a href="/safe/tools/calc?expr=6*7">Calculator (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
   <li><a href="/safe/notes/save?title=groceries">Save a Note (safe)</a></li>
