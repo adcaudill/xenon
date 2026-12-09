@@ -317,6 +317,58 @@ var scenarios = []Scenario{
 		Description: "The attribute value is fully HTML-encoded.",
 	},
 	{
+		ID: "code-injection-php-calc", Title: "PHP code injection (calculator eval)", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/tools/calc", Parameter: "expr", In: "query", Vulnerable: true,
+		Twin: "code-injection-php-calc-safe", Linked: true,
+		Description: "Simulates eval('return ' . $expr . ';'): arithmetic, and strrev('...') is evaluated (shown " +
+			"reversed); anything else is PHP's parse error for eval()'d code. Nothing is evaluated.",
+	},
+	{
+		ID: "code-injection-php-calc-safe", Title: "Calculator with its own arithmetic parser", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/safe/tools/calc", Parameter: "expr", In: "query",
+		Twin: "code-injection-php-calc", Linked: true,
+		Description: "Only two numbers and an operator are computed.",
+	},
+	{
+		ID: "code-injection-python-greeting", Title: "Python code injection (string literal in eval)", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/greeting", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "code-injection-python-greeting-safe", Linked: true,
+		Description: "Simulates eval(\"'Hello, \" + name + \"'\"): '+'...'[::-1]+' is shown reversed, Python-only " +
+			"expressions evaluating to '' leave the page as it was, anything else that breaks the literal is a 500.",
+	},
+	{
+		ID: "code-injection-python-greeting-safe", Title: "Greeting without eval", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/safe/greeting", Parameter: "name", In: "query",
+		Twin: "code-injection-python-greeting", Linked: true,
+		Description: "The name is HTML-encoded into the page.",
+	},
+	{
+		ID: "code-injection-ruby-errors", Title: "Ruby code injection (eval errors shown)", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/notes/save", Parameter: "title", In: "query", Vulnerable: true,
+		Twin: "code-injection-ruby-errors-safe", Linked: true,
+		Description: "Simulates eval(\"title = '\" + title + \"'\"): the result isn't shown, but an unterminated string " +
+			"shows Ruby's SyntaxError for (eval at /app/notes.rb:12).",
+	},
+	{
+		ID: "code-injection-ruby-errors-safe", Title: "Note saved without eval", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/safe/notes/save", Parameter: "title", In: "query",
+		Twin: "code-injection-ruby-errors", Linked: true,
+		Description: "Every title is saved.",
+	},
+	{
+		ID: "code-injection-node-blind", Title: "Node.js code injection (nothing shown)", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/events/log", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "code-injection-node-blind-safe", Linked: true,
+		Description: "Simulates vm.runInNewContext(\"event = '\" + name + \"'\"): JavaScript-only expressions evaluating " +
+			"to '' leave the page as it was, anything else that breaks the literal is a 500. Nothing is shown.",
+	},
+	{
+		ID: "code-injection-node-blind-safe", Title: "Event logged without eval", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/safe/events/log", Parameter: "name", In: "query",
+		Twin: "code-injection-node-blind", Linked: true,
+		Description: "Every event is logged.",
+	},
+	{
 		ID: "css-injection-style-attr", Title: "CSS injection (style attribute)", Class: "css-injection", CWE: 74,
 		Method: "GET", Path: "/theme", Parameter: "accent", In: "query", Vulnerable: true,
 		Twin: "css-injection-style-attr-safe", Linked: true,

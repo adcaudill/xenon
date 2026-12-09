@@ -34,6 +34,10 @@ const homeBody = `
   <li><a href="/nosql/login">Store Sign-in</a></li>
   <li><a href="/card?color=blue">Profile Card</a></li>
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
+  <li><a href="/tools/calc?expr=6*7">Calculator</a></li>
+  <li><a href="/greeting?name=friend">Greeting</a></li>
+  <li><a href="/notes/save?title=groceries">Save a Note</a></li>
+  <li><a href="/events/log?name=signup">Log an Event</a></li>
   <li><a href="/theme?accent=teal">Theme Preview</a></li>
   <li><a href="/banner?bg=white">Announcement Banner</a></li>
   <li><a href="/print?stylesheet=/static/css/print-default.css">Printable Invoice</a></li>
@@ -150,6 +154,10 @@ const homeBody = `
   <li><a href="/safe/nosql/login">Store Sign-in (safe)</a></li>
   <li><a href="/safe/card?color=blue">Profile Card (safe)</a></li>
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
+  <li><a href="/safe/tools/calc?expr=6*7">Calculator (safe)</a></li>
+  <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
+  <li><a href="/safe/notes/save?title=groceries">Save a Note (safe)</a></li>
+  <li><a href="/safe/events/log?name=signup">Log an Event (safe)</a></li>
   <li><a href="/safe/theme?accent=teal">Theme Preview (safe)</a></li>
   <li><a href="/safe/banner?bg=white">Announcement Banner (safe)</a></li>
   <li><a href="/safe/print?style=default">Printable Invoice (safe)</a></li>
