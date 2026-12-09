@@ -164,6 +164,10 @@ func New(opts Options) http.Handler {
 
 	mux.HandleFunc("GET /card", a.card)
 	mux.HandleFunc("GET /safe/card", a.safeCard)
+	mux.HandleFunc("GET /announce", a.announce)
+	mux.HandleFunc("GET /safe/announce", a.safeAnnounce)
+	mux.HandleFunc("GET /offers", a.offers)
+	mux.HandleFunc("GET /safe/offers", a.safeOffers)
 	mux.HandleFunc("/profile/photo", a.profilePhoto)
 	mux.HandleFunc("/safe/profile/photo", safeUpload("Profile Photo", "/safe/profile/photo", "photo", "image/*"))
 	mux.HandleFunc("GET /media/profile/{name}", serveUpload(&photoStore))

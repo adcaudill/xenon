@@ -317,6 +317,33 @@ var scenarios = []Scenario{
 		Description: "The attribute value is fully HTML-encoded.",
 	},
 	{
+		ID: "ssi-injection", Title: "Server-side include injection (SSI parsed by the front end)", Class: "ssi", CWE: 97,
+		Method: "GET", Path: "/announce", Parameter: "msg", In: "query", Vulnerable: true,
+		Twin: "ssi-injection-safe", Linked: true,
+		Description: "msg is reflected unencoded into a page the front end parses for SSI, as nginx's ssi on does. " +
+			"Simulated: set and echo of a variable work; every other directive (exec, include) is the SSI error " +
+			"text. Script-blocking CSP.",
+	},
+	{
+		ID: "ssi-injection-safe", Title: "SSI-parsed page with HTML-encoded input", Class: "ssi", CWE: 97,
+		Method: "GET", Path: "/safe/announce", Parameter: "msg", In: "query",
+		Twin: "ssi-injection", Linked: true,
+		Description: "msg is HTML-encoded, so no directive can come from it.",
+	},
+	{
+		ID: "esi-injection", Title: "Edge side include injection (ESI parsed by the cache)", Class: "esi", CWE: 97,
+		Method: "GET", Path: "/offers", Parameter: "code", In: "query", Vulnerable: true,
+		Twin: "esi-injection-safe", Linked: true,
+		Description: "code is reflected unencoded into a page the cache parses for ESI, as Varnish's do_esi does. " +
+			"Simulated: esi:remove works; esi:include and everything else is left as text. Script-blocking CSP.",
+	},
+	{
+		ID: "esi-injection-safe", Title: "ESI-parsed page with HTML-encoded input", Class: "esi", CWE: 97,
+		Method: "GET", Path: "/safe/offers", Parameter: "code", In: "query",
+		Twin: "esi-injection", Linked: true,
+		Description: "code is HTML-encoded, so no ESI tag can come from it.",
+	},
+	{
 		ID: "upload-type-check", Title: "File upload checking only the declared type", Class: "upload", CWE: 434,
 		Method: "POST", Path: "/profile/photo", Parameter: "photo", In: "body-multipart", Vulnerable: true,
 		Twin: "upload-type-check-safe", Linked: true,
