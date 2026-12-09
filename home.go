@@ -36,6 +36,11 @@ const homeBody = `
   <li><a href="/welcome?ref=home">Welcome Page</a></li>
   <li><a href="/vote?review=42">Review Votes</a></li>
   <li><a href="/suggest?term=widgets">Suggestions</a></li>
+  <li><a href="/visitors">Visitor Book</a></li>
+  <li><a href="/nickname">Your Nickname</a></li>
+  <li><a href="/team">Team</a></li>
+  <li><a href="/tickets">Support Tickets</a></li>
+  <li><a href="/ideas">Ideas</a></li>
   <li><a href="/announce?msg=hello">Announcements</a></li>
   <li><a href="/offers?code=WELCOME">Offers</a></li>
   <li><a href="/profile/photo">Profile Photo</a></li>
@@ -163,6 +168,10 @@ const homeBody = `
   <li><a href="/safe/welcome?ref=home">Welcome Page (safe)</a></li>
   <li><a href="/safe/vote?review=42">Review Votes (safe)</a></li>
   <li><a href="/safe/suggest?term=widgets">Suggestions (safe)</a></li>
+  <li><a href="/safe/visitors">Visitor Book (safe)</a></li>
+  <li><a href="/safe/nickname">Your Nickname (safe)</a></li>
+  <li><a href="/safe/team">Team (safe)</a></li>
+  <li><a href="/safe/tickets">Support Tickets (safe)</a></li>
   <li><a href="/safe/announce?msg=hello">Announcements (safe)</a></li>
   <li><a href="/safe/offers?code=WELCOME">Offers (safe)</a></li>
   <li><a href="/safe/profile/photo">Profile Photo (safe)</a></li>
