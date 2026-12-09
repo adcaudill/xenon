@@ -102,8 +102,8 @@ func (a *app) connectivity(w http.ResponseWriter, r *http.Request) {
 func (a *app) memberLookup(w http.ResponseWriter, r *http.Request) {
 	body := backLink + `<h1>Member Lookup</h1>
 <p><a href="#" onclick="window.open('/directory/lookup/set', 'pick', 'width=400,height=300'); return false;">Choose a member</a> to look up.</p>`
-	if c, err := r.Cookie("member"); err == nil {
-		name, delay := userQuery(c.Value)
+	if v, ok := rawCookie(r, "member"); ok {
+		name, delay := userQuery(v)
 		if delay > 0 {
 			a.sleep(r.Context(), delay)
 		}
@@ -114,6 +114,19 @@ func (a *app) memberLookup(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	render(w, http.StatusOK, "Xenon Member Lookup", body)
+}
+
+// rawCookie returns a cookie's value as sent, as PHP reads it: Go's
+// r.Cookie drops (and logs) the quotes a payload holds.
+func rawCookie(r *http.Request, name string) (string, bool) {
+	for _, h := range r.Header.Values("Cookie") {
+		for _, part := range strings.Split(h, ";") {
+			if k, v, ok := strings.Cut(strings.TrimSpace(part), "="); ok && k == name {
+				return v, true
+			}
+		}
+	}
+	return "", false
 }
 
 // memberLookupSet stores the chosen member in a cookie.
