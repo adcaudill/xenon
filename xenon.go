@@ -64,6 +64,9 @@ type app struct {
 	jwtSecret string
 	// csrf holds the anti-CSRF tokens issued by the preferences forms.
 	csrf csrfTokens
+	// changes are the administrative actions /members/site-admin/ was
+	// asked to take (siteadmin.go).
+	changes siteChanges
 }
 
 // New returns the xenon HTTP handler.
@@ -293,6 +296,11 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("GET /safe/press-releases", a.pressReleases(true))
 	mux.HandleFunc("GET /about", a.about)
 	mux.HandleFunc("GET /members/{$}", a.members)
+	mux.HandleFunc("GET /members/site-admin/{$}", a.siteAdmin)
+	mux.HandleFunc("/members/site-admin/extensions", a.siteAdminAction("extensions"))
+	mux.HandleFunc("/members/site-admin/update", a.siteAdminAction("update"))
+	mux.HandleFunc("/members/site-admin/options", a.siteAdminAction("settings"))
+	mux.HandleFunc("GET /__xenon/changes", a.siteChangesList)
 	mux.HandleFunc("GET /members/invoice", a.memberInvoice)
 	mux.HandleFunc("GET /safe/members/invoice", a.safeMemberInvoice)
 	for _, base := range []string{"/spa", "/safe/spa"} {
