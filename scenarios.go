@@ -2232,6 +2232,34 @@ var scenarios = []Scenario{
 		Description: "The app's script names /market/account, which no HTML links to. Its form saves a name and redirects " +
 			"back to the page, which evaluates #{a*b} in it (Juice Shop's /profile).",
 	},
+	{
+		ID: "goat-json-html-xss", Title: "XSS in HTML an API answers with", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/lessons/charge", Parameter: "card", In: "query", Vulnerable: true, Twin: "goat-json-html-escaped", Linked: true,
+		Description: "Answers JSON whose output field is HTML the server built, the card number in it unescaped, which the " +
+			"page writes as HTML (WebGoat's reflected XSS lesson).",
+	},
+	{
+		ID: "goat-json-html-escaped", Title: "HTML an API answers with, escaped", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/lessons/charge", Parameter: "card", In: "query", Twin: "goat-json-html-xss", Linked: true,
+		Description: "The same answer, the card number escaped.",
+	},
+	{
+		ID: "goat-hsqldb-sqli", Title: "SQL injection showing HSQLDB's errors", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/lessons/employees", Parameter: "last_name", In: "query", Vulnerable: true, Linked: true,
+		Description: "A quote breaks the query, and HSQLDB's \"malformed string\" is in the JSON answer (WebGoat's SQL " +
+			"injection lessons).",
+	},
+	{
+		ID: "goat-java-deserialization", Title: "Java deserialization of a token a form leaves empty", Class: "deserialization", CWE: 502,
+		Method: "POST", Path: "/lessons/task", Parameter: "token", In: "body-form", Vulnerable: true, Twin: "goat-java-magic", Linked: true,
+		Description: "Reads the base64 token with ObjectInputStream: a harmless object is answered differently from a broken " +
+			"stream (WebGoat's insecure deserialization lesson).",
+	},
+	{
+		ID: "goat-java-magic", Title: "A token checked for serialized data, not deserialized", Class: "deserialization", CWE: 502,
+		Method: "POST", Path: "/safe/lessons/task", Parameter: "token", In: "body-form", Twin: "goat-java-deserialization", Linked: true,
+		Description: "Refuses anything that starts as a Java stream does, without reading it.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
