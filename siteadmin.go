@@ -40,6 +40,9 @@ const siteAdminPage = backLink + `<h1>Site Administration</h1>
   | <a href="/members/site-admin/update?action=upgrade-extension&amp;ext=gallery&amp;_wpnonce=` + siteAdminNonce + `">Update now</a></td></tr>
 <tr><td>Maps</td><td>-</td><td><a href="/members/site-admin/update?action=install-extension&amp;ext=maps&amp;_wpnonce=` + siteAdminNonce + `">Install Now</a></td></tr>
 </table>
+<h2>Site Notice</h2>
+<p class="notice">%[3]s</p>
+<form method="post" action="/members/site-admin/notice"><label>Notice <input name="notice"></label><button type="submit">Post notice</button></form>
 <h2>General Settings</h2>
 <form method="post" action="/members/site-admin/options">
 <input type="hidden" name="option_page" value="general"><input type="hidden" name="_wpnonce" value="` + siteAdminNonce + `">
@@ -54,7 +57,7 @@ func (a *app) siteAdmin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	render(w, http.StatusOK, "Xenon Site Administration",
-		fmt.Sprintf(siteAdminPage, html.EscapeString(r.URL.Query().Get("s")), html.EscapeString("http://"+r.Host)))
+		fmt.Sprintf(siteAdminPage, html.EscapeString(r.URL.Query().Get("s")), html.EscapeString("http://"+r.Host), html.EscapeString(a.notice.Load())))
 }
 
 // siteAdminAction records an extension action (or a settings change) the
@@ -71,6 +74,36 @@ func (a *app) siteAdminAction(what string) http.HandlerFunc {
 		a.changes.add(r.Method + " " + change)
 		http.Redirect(w, r, "/members/site-admin/", http.StatusFound)
 	}
+}
+
+// siteAdminNotice sets the notice (escaped where shown), and goes back to
+// the administration page, which lists the extension action links: a
+// scanner looking for its value on the pages a submission led to must not
+// follow them.
+func (a *app) siteAdminNotice(w http.ResponseWriter, r *http.Request) {
+	if a.member(w, r) == "" {
+		return
+	}
+	a.notice.Store(r.PostFormValue("notice"))
+	http.Redirect(w, r, "/members/site-admin/", http.StatusFound)
+}
+
+// siteNotice is the administration page's notice.
+type siteNotice struct {
+	mu sync.Mutex
+	s  string
+}
+
+func (n *siteNotice) Load() string {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	return n.s
+}
+
+func (n *siteNotice) Store(s string) {
+	n.mu.Lock()
+	defer n.mu.Unlock()
+	n.s = s
 }
 
 // siteChangesList lists the changes requested, for tests.

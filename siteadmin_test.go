@@ -34,6 +34,13 @@ func TestSiteAdmin(t *testing.T) {
 	if b := body("GET", "/__xenon/changes", nil); strings.TrimSpace(b) != "[]" {
 		t.Errorf("changes before: %s", b)
 	}
+	body("POST", "/members/site-admin/notice", url.Values{"notice": {"<b>hi</b>"}})
+	if b := body("GET", "/members/site-admin/", nil); !strings.Contains(b, "&lt;b&gt;hi") {
+		t.Errorf("notice: %s", b)
+	}
+	if b := body("GET", "/__xenon/changes", nil); strings.TrimSpace(b) != "[]" {
+		t.Errorf("a notice is a change: %s", b)
+	}
 	body("GET", "/members/site-admin/extensions?action=activate&ext=gallery&_wpnonce="+siteAdminNonce, nil)
 	body("POST", "/members/site-admin/options", url.Values{"option_page": {"general"}, "siteurl": {"http://x"}})
 	if b := body("GET", "/__xenon/changes", nil); !strings.Contains(b, "GET extensions activate gallery") || !strings.Contains(b, "POST settings") {
