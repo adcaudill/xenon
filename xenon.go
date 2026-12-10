@@ -67,6 +67,7 @@ type app struct {
 	// changes are the administrative actions /members/site-admin/ was
 	// asked to take (siteadmin.go).
 	changes siteChanges
+	notice  siteNotice
 }
 
 // New returns the xenon HTTP handler.
@@ -300,6 +301,7 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("/members/site-admin/extensions", a.siteAdminAction("extensions"))
 	mux.HandleFunc("/members/site-admin/update", a.siteAdminAction("update"))
 	mux.HandleFunc("/members/site-admin/options", a.siteAdminAction("settings"))
+	mux.HandleFunc("POST /members/site-admin/notice", a.siteAdminNotice)
 	mux.HandleFunc("GET /__xenon/changes", a.siteChangesList)
 	mux.HandleFunc("GET /members/invoice", a.memberInvoice)
 	mux.HandleFunc("GET /safe/members/invoice", a.safeMemberInvoice)
