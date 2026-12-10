@@ -37,7 +37,8 @@ func (a *app) members(w http.ResponseWriter, r *http.Request) {
 	}
 	render(w, http.StatusOK, "Xenon Members", backLink+"<h1>Members</h1><p>Signed in as "+html.EscapeString(user)+".</p>"+
 		`<ul class="links"><li><a href="/members/invoice?id=1">Invoice #1</a></li>`+
-		`<li><a href="/safe/members/invoice?id=1">Invoice #1 (safe)</a></li><li><a href="/logout">Sign out</a></li></ul>`)
+		`<li><a href="/safe/members/invoice?id=1">Invoice #1 (safe)</a></li><li><a href="/members/site-admin/">Site administration</a></li>`+
+		`<li><a href="/logout">Sign out</a></li></ul>`)
 }
 
 // memberInvoice builds ... WHERE id = <id> AND owner = ... from the id
