@@ -2260,6 +2260,22 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/lessons/task", Parameter: "token", In: "body-form", Twin: "goat-java-deserialization", Linked: true,
 		Description: "Refuses anything that starts as a Java stream does, without reading it.",
 	},
+	{
+		ID: "store-sqli-boolean", Title: "Blind SQL injection on a page with a section that changes on every load", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/goods/item", Parameter: "id", In: "query", Vulnerable: true, Twin: "store-item-safe", Linked: true,
+		Description: "An item page whose ID is put in SQL, errors hidden (only whether the item is shown differs), with " +
+			"four \"customers also viewed\" products picked at random and a viewer count on every load.",
+	},
+	{
+		ID: "store-item-safe", Title: "An item page with a section that changes on every load", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/goods/item", Parameter: "id", In: "query", Twin: "store-sqli-boolean", Linked: true,
+		Description: "The same page, its ID parsed: every response still differs from the last.",
+	},
+	{
+		ID: "store-search-safe", Title: "A search with a section that changes on every load", Class: "xss", CWE: 79,
+		Method: "GET", Path: "/safe/goods/search", Parameter: "q", In: "query", Linked: true,
+		Description: "Shows the query escaped, and the results, with the changing section.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

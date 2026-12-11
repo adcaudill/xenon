@@ -100,6 +100,11 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("POST /safe/search", a.safeSearchPost)
 
 	mux.HandleFunc("GET /product", a.product)
+	mux.HandleFunc("GET /goods/{$}", storeHome("/goods"))
+	mux.HandleFunc("GET /safe/goods/{$}", storeHome("/safe/goods"))
+	mux.HandleFunc("GET /goods/item", storeItem(false))
+	mux.HandleFunc("GET /safe/goods/item", storeItem(true))
+	mux.HandleFunc("GET /safe/goods/search", storeSearch)
 	mux.HandleFunc("GET /safe/product", a.safeProduct)
 
 	mux.HandleFunc("GET /go", a.goRedirect)
