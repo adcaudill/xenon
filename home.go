@@ -158,6 +158,8 @@ const homeBody = `
   <li><a href="/backoffice/">Back Office</a></li>
   <li><a href="/analytics/">Analytics</a></li>
   <li><a href="/penpal/profile">Pen Pals</a></li>
+  <li><a href="/crew">Crew</a></li>
+  <li><a href="/whoami">Your Connection</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
@@ -165,6 +167,8 @@ const homeBody = `
   <li><a href="/safe/backoffice/">Back Office (safe)</a></li>
   <li><a href="/safe/analytics/">Analytics (safe)</a></li>
   <li><a href="/safe/penpal/profile">Pen Pals (safe)</a></li>
+  <li><a href="/safe/crew">Crew (safe)</a></li>
+  <li><a href="/safe/whoami">Your Connection (safe)</a></li>
   <li><a href="/safe/lessons/">Lessons (safe)</a></li>
   <li><a href="/safe/kiosk/">Kiosk (safe)</a></li>
   <li><a href="/safe/weather/">Weather (safe)</a></li>

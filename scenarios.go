@@ -2321,6 +2321,42 @@ var scenarios = []Scenario{
 		Twin: "sqli-second-order-penpal", Linked: true,
 		Description: "The same profile; /safe/penpal/letters uses the name as a parameter.",
 	},
+	{
+		ID: "idor-member-orders", Title: "One member's orders served to another (needs sign-in)", Class: "access-control", CWE: 639,
+		Method: "GET", Path: "/members/orders/1001", Vulnerable: true, Twin: "idor-member-orders-safe", Linked: false,
+		Description: "/members/orders links each member's own orders (admin's 1001 and 1002, test@example.com's 2001); " +
+			"an order's page is served to any signed-in member.",
+	},
+	{
+		ID: "idor-member-orders-safe", Title: "Orders served only to their owner", Class: "access-control", CWE: 639,
+		Method: "GET", Path: "/safe/members/orders/1001", Twin: "idor-member-orders", Linked: false,
+		Description: "The same orders; another member gets a 404.",
+	},
+	{
+		ID: "anonymous-members-export", Title: "A members page that forgot the session check", Class: "access-control", CWE: 306,
+		Method: "GET", Path: "/members/export", Vulnerable: true, Linked: false,
+		Description: "Every other members page sends a visitor without a session to /login; the export page is served to anyone.",
+	},
+	{
+		ID: "forbidden-bypass-crew", Title: "A rule that matches the path only as written", Class: "access-control", CWE: 863,
+		Method: "GET", Path: "/crew", Vulnerable: true, Twin: "forbidden-bypass-crew-safe", Linked: true,
+		Description: "/crew is refused (403); the application serves /crew/, which the rule doesn't match.",
+	},
+	{
+		ID: "forbidden-bypass-crew-safe", Title: "A page refused however it's asked for", Class: "access-control", CWE: 863,
+		Method: "GET", Path: "/safe/crew", Twin: "forbidden-bypass-crew", Linked: true,
+		Description: "Refused with a trailing slash, in upper case, and with rewrite and client-address headers too.",
+	},
+	{
+		ID: "client-ip-spoofable", Title: "The client's address taken from X-Forwarded-For", Class: "access-control", CWE: 348,
+		Method: "GET", Path: "/whoami", Parameter: "X-Forwarded-For", In: "header", Vulnerable: true, Twin: "client-ip-safe", Linked: true,
+		Description: "The page shows the client's address, the first in X-Forwarded-For when it's sent.",
+	},
+	{
+		ID: "client-ip-safe", Title: "The client's address from the connection", Class: "access-control", CWE: 348,
+		Method: "GET", Path: "/safe/whoami", Parameter: "X-Forwarded-For", In: "header", Twin: "client-ip-spoofable", Linked: true,
+		Description: "The same page, showing the connection's address.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
