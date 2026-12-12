@@ -2308,6 +2308,19 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/members/account", Twin: "password-returned-account", Linked: false,
 		Description: "The same page, the field left empty.",
 	},
+	{
+		ID: "sqli-second-order-penpal", Title: "Second-order SQL injection: a display name used in a later query", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/penpal/profile", Parameter: "display_name", In: "body-form", Vulnerable: true,
+		Twin: "sqli-second-order-safe", Linked: true,
+		Description: "The profile stores the display name safely; /penpal/letters puts it in SQL, and a quote in it " +
+			"gets MySQL's syntax error there, quoting what follows the quote.",
+	},
+	{
+		ID: "sqli-second-order-safe", Title: "A display name used with a parameter", Class: "sqli", CWE: 89,
+		Method: "POST", Path: "/safe/penpal/profile", Parameter: "display_name", In: "body-form",
+		Twin: "sqli-second-order-penpal", Linked: true,
+		Description: "The same profile; /safe/penpal/letters uses the name as a parameter.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {

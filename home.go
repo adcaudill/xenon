@@ -157,12 +157,14 @@ const homeBody = `
   <li><a href="/goods/">Goods</a></li>
   <li><a href="/backoffice/">Back Office</a></li>
   <li><a href="/analytics/">Analytics</a></li>
+  <li><a href="/penpal/profile">Pen Pals</a></li>
 </ul>
 <h2>Safe Counterparts</h2>
 <ul class="links">
   <li><a href="/safe/goods/">Goods (safe)</a></li>
   <li><a href="/safe/backoffice/">Back Office (safe)</a></li>
   <li><a href="/safe/analytics/">Analytics (safe)</a></li>
+  <li><a href="/safe/penpal/profile">Pen Pals (safe)</a></li>
   <li><a href="/safe/lessons/">Lessons (safe)</a></li>
   <li><a href="/safe/kiosk/">Kiosk (safe)</a></li>
   <li><a href="/safe/weather/">Weather (safe)</a></li>
