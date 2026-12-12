@@ -2276,6 +2276,38 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/safe/goods/search", Parameter: "q", In: "query", Linked: true,
 		Description: "Shows the query escaped, and the results, with the changing section.",
 	},
+	{
+		ID: "redirect-backoffice", Title: "Redirect to sign in that carries the page it guards", Class: "access-control", CWE: 698,
+		Method: "GET", Path: "/backoffice/", Vulnerable: true, Twin: "redirect-backoffice-safe", Linked: true,
+		Description: "Without a session, the back office redirects to /login but goes on to render the open orders as " +
+			"the redirect's body (execution after redirect).",
+	},
+	{
+		ID: "redirect-backoffice-safe", Title: "Redirect to sign in that stops", Class: "access-control", CWE: 698,
+		Method: "GET", Path: "/safe/backoffice/", Twin: "redirect-backoffice", Linked: true,
+		Description: "The same check, stopping at the redirect.",
+	},
+	{
+		ID: "sql-statement-analytics", Title: "SQL statements in a form's options", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/analytics/run", Parameter: "query", In: "query", Vulnerable: true, Twin: "sql-statement-analytics-safe", Linked: false,
+		Description: "The analytics form's options are SQL statements, sent as the query parameter (the server only looks " +
+			"them up among its reports).",
+	},
+	{
+		ID: "sql-statement-analytics-safe", Title: "Reports chosen by name", Class: "sqli", CWE: 89,
+		Method: "GET", Path: "/safe/analytics/run", Parameter: "report", In: "query", Twin: "sql-statement-analytics", Linked: false,
+		Description: "The same form, its options report names.",
+	},
+	{
+		ID: "password-returned-account", Title: "Account page that fills in the password (needs sign-in)", Class: "auth", CWE: 257,
+		Method: "GET", Path: "/members/account", Vulnerable: true, Twin: "password-returned-account-safe", Linked: false,
+		Description: "The members area's account page shows the signed-in member's password in the password field.",
+	},
+	{
+		ID: "password-returned-account-safe", Title: "Account page with an empty password field", Class: "auth", CWE: 257,
+		Method: "GET", Path: "/safe/members/account", Twin: "password-returned-account", Linked: false,
+		Description: "The same page, the field left empty.",
+	},
 }
 
 func (a *app) manifest(w http.ResponseWriter, _ *http.Request) {
