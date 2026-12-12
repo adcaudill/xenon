@@ -38,6 +38,8 @@ func (a *app) members(w http.ResponseWriter, r *http.Request) {
 	render(w, http.StatusOK, "Xenon Members", backLink+"<h1>Members</h1><p>Signed in as "+html.EscapeString(user)+".</p>"+
 		`<ul class="links"><li><a href="/members/invoice?id=1">Invoice #1</a></li>`+
 		`<li><a href="/safe/members/invoice?id=1">Invoice #1 (safe)</a></li>`+
+		`<li><a href="/members/orders">Your orders</a></li><li><a href="/safe/members/orders">Your orders (safe)</a></li>`+
+		`<li><a href="/members/export">Export</a></li>`+
 		`<li><a href="/members/account">Your account</a></li><li><a href="/safe/members/account">Your account (safe)</a></li><li><a href="/members/site-admin/">Site administration</a></li>`+
 		`<li><a href="/logout">Sign out</a></li></ul>`)
 }
