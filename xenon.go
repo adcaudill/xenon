@@ -68,6 +68,8 @@ type app struct {
 	// asked to take (siteadmin.go).
 	changes siteChanges
 	notice  siteNotice
+	// penpal holds the pen-pal display names (penpal.go).
+	penpal penpals
 }
 
 // New returns the xenon HTTP handler.
@@ -309,6 +311,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("POST /members/site-admin/notice", a.siteAdminNotice)
 	mux.HandleFunc("GET /__xenon/changes", a.siteChangesList)
 	mux.HandleFunc("GET /members/invoice", a.memberInvoice)
+	mux.HandleFunc("/penpal/profile", a.penpalProfile(false))
+	mux.HandleFunc("/safe/penpal/profile", a.penpalProfile(true))
+	mux.HandleFunc("GET /penpal/letters", a.penpalLetters(false))
+	mux.HandleFunc("GET /safe/penpal/letters", a.penpalLetters(true))
 	mux.HandleFunc("GET /members/account", a.memberAccount(false))
 	mux.HandleFunc("GET /safe/members/account", a.memberAccount(true))
 	mux.HandleFunc("GET /backoffice/{$}", a.backoffice(false))
