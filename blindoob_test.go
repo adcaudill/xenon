@@ -20,6 +20,7 @@ func TestBlindOOB(t *testing.T) {
 	}
 	q := url.QueryEscape
 	get("/jobs/greeting?name=" + q("World'.gethostbyname('a1.oast.test').'"))
+	get("/jobs/greeting?name=" + q("World'.(fn()=>gethostbyname('a3.oast.test'))().'"))
 	get("/jobs/greeting?name=" + q("World'.scalar(gethostbyname('perl.oast.test')).'"))
 	get("/safe/jobs/greeting?name=" + q("World'.gethostbyname('safe1.oast.test').'"))
 	get("/mail/welcome?name=" + q("Alice{{lipsum.__globals__.__builtins__.__import__('socket').gethostbyname('b2.oast.test')}}"))
@@ -27,7 +28,7 @@ func TestBlindOOB(t *testing.T) {
 	mu.Lock()
 	got := strings.Join(looked, ",")
 	mu.Unlock()
-	if got != "a1.oast.test,b2.oast.test" {
+	if got != "a1.oast.test,a3.oast.test,b2.oast.test" {
 		t.Errorf("looked up %q", got)
 	}
 	code := "<?php echo strrev('cba'); ?>"

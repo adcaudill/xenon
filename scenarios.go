@@ -433,7 +433,8 @@ var scenarios = []Scenario{
 		Method: "GET", Path: "/jobs/greeting", Parameter: "name", In: "query", Vulnerable: true,
 		Twin: "code-injection-php-blind-oob-safe", Linked: true,
 		Description: "Simulates a background job running eval(\"return 'Hello, \" . $name . \"';\"), which shows nothing: " +
-			"'.gethostbyname('host').' is reported through Options.Lookup, as the lookup PHP would make. Nothing is evaluated.",
+			"'.gethostbyname('host').' (or in an arrow function, '.(fn()=>gethostbyname('host'))().') is reported through Options.Lookup, " +
+			"as the lookup PHP would make. Nothing is evaluated.",
 	},
 	{
 		ID: "code-injection-php-blind-oob-safe", Title: "Greeting card job built by concatenation", Class: "code-injection", CWE: 95,

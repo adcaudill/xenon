@@ -17,9 +17,11 @@ import (
 // include of a data: URL, for the payload shape alone.
 
 var (
-	// PHP's gethostbyname, joined into a single-quoted string literal
-	// ('.gethostbyname('host').'), and not inside Perl's scalar().
-	phpLookup = regexp.MustCompile(`'\.gethostbyname\('([a-z0-9.-]{1,200})'\)\.'`)
+	// PHP's gethostbyname, joined into a single-quoted string literal,
+	// alone ('.gethostbyname('host').') or in an arrow function, which
+	// only PHP parses ('.(fn()=>gethostbyname('host'))().'); not inside
+	// Perl's scalar().
+	phpLookup = regexp.MustCompile(`'\.(?:\(fn\(\)=>)?gethostbyname\('([a-z0-9.-]{1,200})'\)(?:\)\(\))?\.'`)
 	// Jinja2's way to Python's socket.gethostbyname from a template.
 	jinjaLookup = regexp.MustCompile(`\{\{(?:lipsum|self\.__init__)\.__globals__\.__builtins__\.__import__\('socket'\)\.gethostbyname\('([a-z0-9.-]{1,200})'\)\}\}`)
 	// The PHP a data: URL carries: echo strrev('...');
