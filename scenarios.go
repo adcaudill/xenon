@@ -456,6 +456,45 @@ var scenarios = []Scenario{
 		Description: "The name is a template variable, not template source.",
 	},
 	{
+		ID: "open-proxy", Title: "Open forward proxy (absolute URLs and CONNECT)", Class: "proxy", CWE: 441,
+		Method: "GET", Path: "/", Vulnerable: true, Linked: true,
+		Description: "Server-wide (with Options.Proxy, or xenon -proxy, the default): requests for other hosts by absolute URL (GET http://example.com/) and CONNECT tunnels " +
+			"are answered as a proxy would, from canned pages only (example.com, info.cern.ch, a fake metadata index at " +
+			"169.254.169.254); any other host is passed to Options.Lookup and answered 502. Nothing is fetched.",
+	},
+	{
+		ID: "host-routing", Title: "Front end routing by the Host header", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/", Parameter: "Host", In: "header", Vulnerable: true, Linked: true,
+		Description: "Server-wide (with Options.Proxy, or xenon -proxy, the default): a Host of example.com, info.cern.ch, or 169.254.169.254 (at /latest/meta-data/) is " +
+			"answered with that host's canned page, as a front end that routes by Host would. Nothing is fetched.",
+	},
+	{
+		ID: "httpoxy", Title: "Httpoxy: a CGI page's client takes the Proxy header as HTTP_PROXY", Class: "proxy", CWE: 601,
+		Method: "GET", Path: "/legacy/rates", Parameter: "Proxy", In: "header", Vulnerable: true,
+		Twin: "httpoxy-safe", Linked: true,
+		Description: "Simulates a CGI page fetching exchange rates through the host its Proxy header names: the host is " +
+			"passed to Options.Lookup. Nothing is fetched.",
+	},
+	{
+		ID: "httpoxy-safe", Title: "CGI page ignoring the Proxy header", Class: "proxy", CWE: 601,
+		Method: "GET", Path: "/safe/legacy/rates", Parameter: "Proxy", In: "header",
+		Twin: "httpoxy", Linked: true,
+		Description: "The Proxy header is ignored, as patched CGI does.",
+	},
+	{
+		ID: "ssrf-header-referer", Title: "Server-side request forgery through the Referer (link checker)", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/blog/", Parameter: "Referer", In: "header", Vulnerable: true,
+		Twin: "ssrf-header-referer-safe", Linked: true,
+		Description: "Simulates a blog whose link checker fetches the page a visitor came from: the Referer's host is " +
+			"passed to Options.Lookup. Nothing is fetched.",
+	},
+	{
+		ID: "ssrf-header-referer-safe", Title: "Blog that checks no links", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/safe/blog/", Parameter: "Referer", In: "header",
+		Twin: "ssrf-header-referer", Linked: true,
+		Description: "The Referer is ignored.",
+	},
+	{
 		ID: "ssrf-inband-preview", Title: "Server-side request forgery, in band (link preview)", Class: "ssrf", CWE: 918,
 		Method: "GET", Path: "/tools/fetch", Parameter: "url", In: "query", Vulnerable: true,
 		Twin: "ssrf-inband-preview-safe", Linked: true,

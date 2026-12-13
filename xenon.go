@@ -39,6 +39,11 @@ type Options struct {
 	// names, where the evaluator it simulates would look the host up (an
 	// out-of-band check's DNS query). xenon makes no lookup of its own.
 	Lookup func(host string)
+	// Proxy turns on the server-wide proxy scenarios (open-proxy,
+	// host-routing): requests for other hosts, by absolute URL, CONNECT,
+	// or the Host header, answered from canned pages. Off by default:
+	// requests built by net/http/httptest carry Host example.com.
+	Proxy bool
 }
 
 func (o *Options) defaults() {
@@ -242,6 +247,10 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("/support/attach", a.supportAttach)
 	mux.HandleFunc("/safe/support/attach", safeUpload("Support Attachment", "/safe/support/attach", "attachment", ""))
 	mux.HandleFunc("GET /attachments/{name}", serveUpload(&attachStore))
+	mux.HandleFunc("GET /legacy/rates", a.legacyRates)
+	mux.HandleFunc("GET /safe/legacy/rates", a.safeLegacyRates)
+	mux.HandleFunc("GET /blog/", a.blogPost)
+	mux.HandleFunc("GET /safe/blog/", a.safeBlogPost)
 	mux.HandleFunc("GET /tools/fetch", a.toolsFetch)
 	mux.HandleFunc("GET /safe/tools/fetch", a.safeToolsFetch)
 	mux.HandleFunc("GET /jobs/greeting", a.jobsGreeting)
