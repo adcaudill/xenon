@@ -56,6 +56,9 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `traversal-download` | `GET /download?file=` | Path traversal: the name is joined to the downloads directory unchecked; `../` reaches a fake `/etc/passwd` (files come from a map) | `/safe/download` |
 | `ssti-preview` | `GET /preview?name=` | Template injection, Jinja2 syntax (`{{ a*b }}`; only integer products are evaluated) | `/safe/preview` |
 | `ssti-letter` | `POST /letter` (`greeting`) | Template injection, FreeMarker syntax (`${a*b}`) | |
+| `ssti-jinja-blind-oob` | `GET /mail/welcome?name=` | Template injection, blind: a Jinja2 template built from the name and rendered into an email nothing shows; Jinja2's way to `socket.gethostbyname` is reported through `Options.Lookup` | `/safe/mail/welcome` |
+| `code-injection-php-blind-oob` | `GET /jobs/greeting?name=` | PHP code injection, blind: a background job's `eval` of a single-quoted string; `'.gethostbyname('host').'` is reported through `Options.Lookup` | `/safe/jobs/greeting` |
+| `rfi-pages` | `GET /pages/view?page=` | Remote file inclusion: `include($page)` with `allow_url_include` on; a `data:` URL (plain or base64) holding `<?php echo strrev('...'); ?>` shows the string reversed (simulated) | `/safe/pages/view` |
 | `api-sqli-openapi-query` | `GET /api/v2/inventory?sku=` | SQL injection in an API known only from its OpenAPI document (`/openapi.json`, scenario `openapi-spec`; `$ref` parameters, a server URL) | `/api/v2/safe/inventory` |
 | `api-sqli-openapi-json` | `POST /api/v2/orders/search` (`customer.email`) | SQL injection through a JSON body described by `$ref` schemas in the OpenAPI document | `/api/v2/safe/orders/search` |
 | `graphql-sqli` | `POST /graphql`, `product(name:)` | SQL injection in a GraphQL argument, known only from introspection (scenario `graphql-introspection`); errors come back as GraphQL errors; mutations are refused | `safeProduct(name:)`; `/safe/graphql` refuses introspection |
@@ -182,6 +185,15 @@ defer srv.Close()
 ```
 
 `xenon.Scenarios()` returns the scenario list for asserting coverage.
+
+The blind scenarios make no lookups of their own: set `Options.Lookup` to
+learn the host a payload names where the evaluator xenon simulates would
+look it up (an out-of-band check's DNS query), and record it as an
+interaction:
+
+```go
+xenon.New(xenon.Options{Lookup: func(host string) { oob.Record(host) }})
+```
 
 ## Development
 

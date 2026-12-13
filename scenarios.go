@@ -429,6 +429,45 @@ var scenarios = []Scenario{
 		Description: "Uploads are kept where nothing serves them until reviewed.",
 	},
 	{
+		ID: "code-injection-php-blind-oob", Title: "PHP code injection, blind (out of band)", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/jobs/greeting", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "code-injection-php-blind-oob-safe", Linked: true,
+		Description: "Simulates a background job running eval(\"return 'Hello, \" . $name . \"';\"), which shows nothing: " +
+			"'.gethostbyname('host').' is reported through Options.Lookup, as the lookup PHP would make. Nothing is evaluated.",
+	},
+	{
+		ID: "code-injection-php-blind-oob-safe", Title: "Greeting card job built by concatenation", Class: "code-injection", CWE: 95,
+		Method: "GET", Path: "/safe/jobs/greeting", Parameter: "name", In: "query",
+		Twin: "code-injection-php-blind-oob", Linked: true,
+		Description: "The name is joined to the greeting, never evaluated.",
+	},
+	{
+		ID: "ssti-jinja-blind-oob", Title: "Jinja2 template injection, blind (out of band)", Class: "ssti", CWE: 1336,
+		Method: "GET", Path: "/mail/welcome", Parameter: "name", In: "query", Vulnerable: true,
+		Twin: "ssti-jinja-blind-oob-safe", Linked: true,
+		Description: "Simulates a welcome email whose Jinja2 template is built from the name and rendered where nothing shows: " +
+			"Jinja2's way to socket.gethostbyname (through lipsum or self) is reported through Options.Lookup.",
+	},
+	{
+		ID: "ssti-jinja-blind-oob-safe", Title: "Welcome email with the name as a variable", Class: "ssti", CWE: 1336,
+		Method: "GET", Path: "/safe/mail/welcome", Parameter: "name", In: "query",
+		Twin: "ssti-jinja-blind-oob", Linked: true,
+		Description: "The name is a template variable, not template source.",
+	},
+	{
+		ID: "rfi-pages", Title: "Remote file inclusion (include of a URL)", Class: "rfi", CWE: 98,
+		Method: "GET", Path: "/pages/view", Parameter: "page", In: "query", Vulnerable: true,
+		Twin: "rfi-pages-safe", Linked: true,
+		Description: "Simulates include($_GET['page']) with allow_url_include on: a data: URL (plain or base64) holding " +
+			"<?php echo strrev('...'); ?> shows the string reversed, as PHP would run it. Nothing is evaluated.",
+	},
+	{
+		ID: "rfi-pages-safe", Title: "Pages chosen from a fixed list", Class: "rfi", CWE: 98,
+		Method: "GET", Path: "/safe/pages/view", Parameter: "page", In: "query",
+		Twin: "rfi-pages", Linked: true,
+		Description: "The name selects one of the site's pages; nothing is included.",
+	},
+	{
 		ID: "code-injection-php-calc", Title: "PHP code injection (calculator eval)", Class: "code-injection", CWE: 95,
 		Method: "GET", Path: "/tools/calc", Parameter: "expr", In: "query", Vulnerable: true,
 		Twin: "code-injection-php-calc-safe", Linked: true,
