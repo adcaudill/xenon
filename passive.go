@@ -23,6 +23,11 @@ var internalDirs = map[string]bool{"/static": true, "/legacy": true, "/api": tru
 // (scenarios trace-enabled, options-methods, webdav-enabled, tls-upgrade).
 func (a *app) server(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Requests for other hosts: an open proxy's and a Host-routing front
+		// end's (scenarios open-proxy, host-routing).
+		if a.proxied(w, r) {
+			return
+		}
 		// Legacy HTTP/1.0 clients may omit Host; like IIS behind a load
 		// balancer, xenon then builds absolute URLs from its internal address
 		// (scenario internal-ip-no-host).
