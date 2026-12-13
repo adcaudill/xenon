@@ -49,6 +49,7 @@ const homeBody = `
   <li><a href="/jobs/greeting?name=World">Send a greeting card</a></li>
   <li><a href="/mail/welcome?name=Alice">Welcome email</a></li>
   <li><a href="/pages/view?page=home">Pages</a></li>
+  <li><a href="/tools/fetch?url=https://partner.example/">Link preview</a></li>
   <li><a href="/greeting?name=friend">Greeting</a></li>
   <li><a href="/notes/save?title=groceries">Save a Note</a></li>
   <li><a href="/events/log?name=signup">Log an Event</a></li>
@@ -208,6 +209,7 @@ const homeBody = `
   <li><a href="/safe/jobs/greeting?name=World">Send a greeting card (safe)</a></li>
   <li><a href="/safe/mail/welcome?name=Alice">Welcome email (safe)</a></li>
   <li><a href="/safe/pages/view?page=home">Pages (safe)</a></li>
+  <li><a href="/safe/tools/fetch?url=https://partner.example/">Link preview (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
   <li><a href="/safe/notes/save?title=groceries">Save a Note (safe)</a></li>
   <li><a href="/safe/events/log?name=signup">Log an Event (safe)</a></li>

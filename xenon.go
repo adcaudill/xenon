@@ -52,6 +52,8 @@ func (o *Options) defaults() {
 
 type app struct {
 	opts Options
+	// mux serves xenon's pages, for the link preview's simulated fetch.
+	mux *http.ServeMux
 	// managerLock tracks failed Tomcat Manager logins per user.
 	managerLock lockout
 	// jspUploads holds JSP files PUT into /reports/.
@@ -83,6 +85,7 @@ func New(opts Options) http.Handler {
 		portal: portalSessions{users: map[string]string{}}, jwtSecret: sessionToken(),
 		csrf: csrfTokens{byForm: map[string]string{}}}
 	mux := http.NewServeMux()
+	a.mux = mux // the link preview "fetches" xenon's own pages through it
 	a.portalRoutes(mux)
 	a.jwtRoutes(mux)
 	crossOriginRoutes(mux)
@@ -239,6 +242,8 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("/support/attach", a.supportAttach)
 	mux.HandleFunc("/safe/support/attach", safeUpload("Support Attachment", "/safe/support/attach", "attachment", ""))
 	mux.HandleFunc("GET /attachments/{name}", serveUpload(&attachStore))
+	mux.HandleFunc("GET /tools/fetch", a.toolsFetch)
+	mux.HandleFunc("GET /safe/tools/fetch", a.safeToolsFetch)
 	mux.HandleFunc("GET /jobs/greeting", a.jobsGreeting)
 	mux.HandleFunc("GET /safe/jobs/greeting", a.safeJobsGreeting)
 	mux.HandleFunc("GET /mail/welcome", a.mailWelcome)

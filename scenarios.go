@@ -456,6 +456,20 @@ var scenarios = []Scenario{
 		Description: "The name is a template variable, not template source.",
 	},
 	{
+		ID: "ssrf-inband-preview", Title: "Server-side request forgery, in band (link preview)", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/tools/fetch", Parameter: "url", In: "query", Vulnerable: true,
+		Twin: "ssrf-inband-preview-safe", Linked: true,
+		Description: "Simulates a link preview that fetches any URL and shows what came back. It answers only from itself: " +
+			"its own pages (its host, or the loopback address on any port), a fake cloud metadata index at " +
+			"http://169.254.169.254/latest/meta-data/, and the fake /etc/passwd by file:. Nothing leaves the process.",
+	},
+	{
+		ID: "ssrf-inband-preview-safe", Title: "Link preview of its partner's site only", Class: "ssrf", CWE: 918,
+		Method: "GET", Path: "/safe/tools/fetch", Parameter: "url", In: "query",
+		Twin: "ssrf-inband-preview", Linked: true,
+		Description: "Only https://partner.example/ can be previewed; nothing is fetched.",
+	},
+	{
 		ID: "rfi-pages", Title: "Remote file inclusion (include of a URL)", Class: "rfi", CWE: 98,
 		Method: "GET", Path: "/pages/view", Parameter: "page", In: "query", Vulnerable: true,
 		Twin: "rfi-pages-safe", Linked: true,
