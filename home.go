@@ -46,6 +46,9 @@ const homeBody = `
   <li><a href="/profile/photo">Profile Photo</a></li>
   <li><a href="/support/attach">Support Attachment</a></li>
   <li><a href="/tools/calc?expr=6*7">Calculator</a></li>
+  <li><a href="/jobs/greeting?name=World">Send a greeting card</a></li>
+  <li><a href="/mail/welcome?name=Alice">Welcome email</a></li>
+  <li><a href="/pages/view?page=home">Pages</a></li>
   <li><a href="/greeting?name=friend">Greeting</a></li>
   <li><a href="/notes/save?title=groceries">Save a Note</a></li>
   <li><a href="/events/log?name=signup">Log an Event</a></li>
@@ -202,6 +205,9 @@ const homeBody = `
   <li><a href="/safe/profile/photo">Profile Photo (safe)</a></li>
   <li><a href="/safe/support/attach">Support Attachment (safe)</a></li>
   <li><a href="/safe/tools/calc?expr=6*7">Calculator (safe)</a></li>
+  <li><a href="/safe/jobs/greeting?name=World">Send a greeting card (safe)</a></li>
+  <li><a href="/safe/mail/welcome?name=Alice">Welcome email (safe)</a></li>
+  <li><a href="/safe/pages/view?page=home">Pages (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
   <li><a href="/safe/notes/save?title=groceries">Save a Note (safe)</a></li>
   <li><a href="/safe/events/log?name=signup">Log an Event (safe)</a></li>

@@ -35,6 +35,10 @@ type Options struct {
 	// the members area, as an expiring session would: a scanner must sign
 	// in again (scenario session-expiry). 0 means sessions never expire.
 	SessionRequests int
+	// Lookup, if set, is called with the host a blind scenario's payload
+	// names, where the evaluator it simulates would look the host up (an
+	// out-of-band check's DNS query). xenon makes no lookup of its own.
+	Lookup func(host string)
 }
 
 func (o *Options) defaults() {
@@ -235,6 +239,12 @@ func New(opts Options) http.Handler {
 	mux.HandleFunc("/support/attach", a.supportAttach)
 	mux.HandleFunc("/safe/support/attach", safeUpload("Support Attachment", "/safe/support/attach", "attachment", ""))
 	mux.HandleFunc("GET /attachments/{name}", serveUpload(&attachStore))
+	mux.HandleFunc("GET /jobs/greeting", a.jobsGreeting)
+	mux.HandleFunc("GET /safe/jobs/greeting", a.safeJobsGreeting)
+	mux.HandleFunc("GET /mail/welcome", a.mailWelcome)
+	mux.HandleFunc("GET /safe/mail/welcome", a.safeMailWelcome)
+	mux.HandleFunc("GET /pages/view", a.pagesView)
+	mux.HandleFunc("GET /safe/pages/view", a.safePagesView)
 	mux.HandleFunc("GET /tools/calc", a.toolsCalc)
 	mux.HandleFunc("GET /safe/tools/calc", a.safeToolsCalc)
 	mux.HandleFunc("GET /greeting", a.greeting)
