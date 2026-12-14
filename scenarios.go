@@ -2259,6 +2259,17 @@ var scenarios = []Scenario{
 		Description: "The API checks the header against the token bound to a cookie set with the page.",
 	},
 	{
+		ID: "soap-action-spoofing", Title: "SOAP action spoofing: operations dispatched by the body", Class: "api", CWE: 436,
+		Method: "POST", Path: "/soap/catalog.asmx", Vulnerable: true, Twin: "soap-action-spoofing-safe", Linked: true,
+		Description: "A catalog service (GetProduct, ListOrders, both read-only) that runs the body's operation whatever " +
+			"SOAPAction names: a gateway allowing operations by SOAPAction is passed by naming one and sending another.",
+	},
+	{
+		ID: "soap-action-spoofing-safe", Title: "SOAP service refusing a mismatched SOAPAction", Class: "api", CWE: 436,
+		Method: "POST", Path: "/safe/soap/catalog.asmx", Twin: "soap-action-spoofing", Linked: true,
+		Description: "A SOAPAction that doesn't name the body's operation is a SOAP fault, as Apache CXF does.",
+	},
+	{
 		ID: "soap-sqli", Title: "SQL injection in a SOAP operation", Class: "sqli", CWE: 89,
 		Method: "POST", Path: "/soap/inventory.asmx", Parameter: "GetItem/id", In: "body-xml", Vulnerable: true,
 		Twin: "soap-sqli-safe", Linked: true,

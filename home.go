@@ -95,6 +95,7 @@ const homeBody = `
   <li><a href="/prefs/alerts">Alert Preferences</a></li>
   <li><a href="/notices/">Notifications</a></li>
   <li><a href="/soap/inventory.asmx">Inventory Service (SOAP)</a></li>
+  <li><a href="/soap/catalog.asmx">Catalog Service (SOAP)</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -302,6 +303,7 @@ const homeBody = `
   <li><a href="/safe/prefs/email">Email Preferences (safe)</a></li>
   <li><a href="/safe/notices/">Notifications (safe)</a></li>
   <li><a href="/safe/soap/inventory.asmx">Inventory Service (SOAP, safe)</a></li>
+  <li><a href="/safe/soap/catalog.asmx">Catalog Service (SOAP, safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
