@@ -13,7 +13,7 @@ import (
 // password of its own (made up), and refuses admin/admin.
 func consolePassword(safe bool) string {
 	if safe {
-		return "Xen0n-Console-Own-Pass-7" //nolint:gosec // made up, for a test target
+		return "Xen0n-Console-Own-Pass-7" // made up, for a test target
 	}
 	return "admin"
 }
@@ -42,7 +42,7 @@ func (a *app) consoleRoutes(mux *http.ServeMux) {
 		form := func(w http.ResponseWriter, r *http.Request, msg string) {
 			tok := sessionToken()
 			w.Header().Set("Cache-Control", "no-store")
-			http.SetCookie(w, &http.Cookie{Name: "console_csrf", Value: tok, Path: base, HttpOnly: true, Secure: r.TLS != nil,
+			http.SetCookie(w, &http.Cookie{Name: "console_csrf", Value: tok, Path: base, HttpOnly: true, Secure: r.TLS != nil, //nolint:gosec // Secure when served over TLS; xenon also serves plain HTTP
 				SameSite: http.SameSiteLaxMode})
 			body := `<h1>Admin Console</h1>`
 			if msg != "" {
@@ -70,7 +70,7 @@ func (a *app) consoleRoutes(mux *http.ServeMux) {
 			mu.Lock()
 			sessions[sid] = true
 			mu.Unlock()
-			http.SetCookie(w, &http.Cookie{Name: "console_sid", Value: sid, Path: base, HttpOnly: true, Secure: r.TLS != nil,
+			http.SetCookie(w, &http.Cookie{Name: "console_sid", Value: sid, Path: base, HttpOnly: true, Secure: r.TLS != nil, //nolint:gosec // Secure when served over TLS; xenon also serves plain HTTP
 				SameSite: http.SameSiteLaxMode})
 			http.Redirect(w, r, base, http.StatusFound)
 		})
@@ -89,7 +89,7 @@ func (a *app) consoleRoutes(mux *http.ServeMux) {
 				delete(sessions, sid)
 				mu.Unlock()
 			}
-			http.SetCookie(w, &http.Cookie{Name: "console_sid", Value: "", Path: base, MaxAge: -1, HttpOnly: true, Secure: r.TLS != nil,
+			http.SetCookie(w, &http.Cookie{Name: "console_sid", Value: "", Path: base, MaxAge: -1, HttpOnly: true, Secure: r.TLS != nil, //nolint:gosec // Secure when served over TLS; xenon also serves plain HTTP
 				SameSite: http.SameSiteLaxMode})
 			http.Redirect(w, r, base+"login", http.StatusFound)
 		})
