@@ -2106,6 +2106,17 @@ var scenarios = []Scenario{
 		Description: "An array is refused with a message.",
 	},
 	{
+		ID: "format-string", Title: "Greeting uses the name as a format string", Class: "injection", CWE: 134,
+		Method: "GET", Path: "/welcome-card", Parameter: "name", In: "query", Vulnerable: true, Twin: "format-string-safe", Linked: true,
+		Description: "The name is the format: a Python str.format field ({0.__class__.__name__}) becomes the visitor " +
+			"object's class name, and printf directives (%08x) print the greeting's argument. Writing directives are dropped.",
+	},
+	{
+		ID: "format-string-safe", Title: "Greeting passes the name as an argument", Class: "injection", CWE: 134,
+		Method: "GET", Path: "/safe/welcome-card", Parameter: "name", In: "query", Twin: "format-string", Linked: true,
+		Description: "The name is shown as written.",
+	},
+	{
 		ID: "hpp-client", Title: "Pager links take the sort order HTML-encoded only", Class: "injection", CWE: 235,
 		Method: "GET", Path: "/listing", Parameter: "sort", In: "query", Vulnerable: true, Twin: "hpp-client-safe", Linked: true,
 		Description: "The sort order is written into the pager links' query HTML-encoded, not URL-encoded, so an encoded " +
