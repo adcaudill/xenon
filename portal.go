@@ -128,18 +128,30 @@ func (a *app) portalHome(safe bool) http.HandlerFunc {
 		if safe {
 			signOut = `<form method="post" action="` + base + `logout"><button type="submit">Sign out</button></form>`
 		}
-		render(w, http.StatusOK, "Portal", "<h1>Portal</h1><p>Signed in as "+html.EscapeString(user)+".</p>"+signOut)
+		// Both keep an API token in localStorage, as single-page apps do;
+		// only the safe sign-out clears it (scenario session-storage-kept).
+		tok := signJWT(`{"alg":"HS256","typ":"JWT"}`, fmt.Sprintf(`{"sub":%q,"jti":%q}`, user, sessionToken()), portalTokenKey)
+		store := `<script>localStorage.setItem("portal_api_token", "` + tok + `")</script>`
+		render(w, http.StatusOK, "Portal", "<h1>Portal</h1><p>Signed in as "+html.EscapeString(user)+".</p>"+signOut+store)
 	}
 }
 
+// portalTokenKey signs the portal's API tokens (made up).
+const portalTokenKey = "xenon-portal-token-key" //nolint:gosec // made up, for a test target
+
 // portalLogout clears the cookie. The vulnerable version leaves the session
 // valid on the server, so a copy of the ID still works (scenario
-// session-logout); the safe one ends it.
+// session-logout), and the API token in the browser's storage (scenario
+// session-storage-kept); the safe one ends the session and has the browser
+// clear its storage (Clear-Site-Data).
 func (a *app) portalLogout(safe bool) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		base := portalBase(safe)
 		if id, _, ok := a.portalSession(r); ok && safe {
 			a.portal.end(id)
+		}
+		if safe {
+			w.Header().Set("Clear-Site-Data", `"cookies", "storage"`)
 		}
 		a.portalCookie(w, base, "", -1)
 		http.Redirect(w, r, base+"login", http.StatusFound)

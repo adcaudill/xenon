@@ -2085,6 +2085,17 @@ var scenarios = []Scenario{
 		Description: "Signing out (a POST form) ends the session on the server.",
 	},
 	{
+		ID: "session-storage-kept", Title: "API token left in browser storage after signing out", Class: "auth", CWE: 613,
+		Method: "GET", Path: "/xenon-portal/logout", Vulnerable: true, Twin: "session-storage-cleared",
+		Description: "The signed-in portal keeps an API token (a JWT) in localStorage, and signing out leaves it " +
+			"there for the next person at the browser.",
+	},
+	{
+		ID: "session-storage-cleared", Title: "Browser storage cleared at sign-out", Class: "auth", CWE: 613,
+		Method: "POST", Path: "/safe/xenon-portal/logout", Twin: "session-storage-kept",
+		Description: "Signing out sends Clear-Site-Data: \"cookies\", \"storage\", so the browser drops the token.",
+	},
+	{
 		ID: "jwt-signature-unverified", Title: "JWT signature not verified", Class: "jwt", CWE: 347,
 		Method: "GET", Path: "/xenon-jwt/api/me", Vulnerable: true, Twin: "jwt-verified",
 		Description: "The API reads the bearer token's claims without checking its signature. Tokens come from " +
