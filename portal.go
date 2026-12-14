@@ -137,7 +137,7 @@ func (a *app) portalHome(safe bool) http.HandlerFunc {
 }
 
 // portalTokenKey signs the portal's API tokens (made up).
-const portalTokenKey = "xenon-portal-token-key"
+const portalTokenKey = "xenon-portal-token-key" //nolint:gosec // made up, for a test target
 
 // portalLogout clears the cookie. The vulnerable version leaves the session
 // valid on the server, so a copy of the ID still works (scenario
