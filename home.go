@@ -150,6 +150,8 @@ const homeBody = `
   <li><a href="/directory/login">Directory Sign-in</a></li>
   <li><a href="/console/login">Admin Console</a></li>
   <li><a href="/listing?sort=name">Listing</a></li>
+  <li><a href="/reports/export?name=report.csv">Export Report</a></li>
+  <li><a href="/products/lookup?code=ab12">Product Lookup</a></li>
   <li><a href="/join">Join</a></li>
   <li><a href="/password/new?token=Xn7rT2kq9Lw4Hd8vPz3m">Choose a New Password</a></li>
   <li><a href="/benefits/enroll">Benefits Enrollment</a></li>
@@ -271,6 +273,8 @@ const homeBody = `
   <li><a href="/safe/directory/login">Directory Sign-in (safe)</a></li>
   <li><a href="/safe/console/login">Admin Console (safe)</a></li>
   <li><a href="/safe/listing?sort=name">Listing (safe)</a></li>
+  <li><a href="/safe/reports/export?name=report.csv">Export Report (safe)</a></li>
+  <li><a href="/safe/products/lookup?code=ab12">Product Lookup (safe)</a></li>
   <li><a href="/safe/join">Join (safe)</a></li>
   <li><a href="/safe/password/new?token=Xn7rT2kq9Lw4Hd8vPz3m">Choose a New Password (safe)</a></li>
   <li><a href="/safe/benefits/enroll">Benefits Enrollment (safe)</a></li>
