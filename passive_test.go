@@ -58,8 +58,15 @@ func TestPassiveHeaders(t *testing.T) {
 		t.Errorf("legacy headers: %v", r.header)
 	}
 	cookies := strings.Join(r.header.Values("Set-Cookie"), "\n")
+	session := ""
+	for _, c := range r.header.Values("Set-Cookie") {
+		if strings.HasPrefix(c, "ASP.NET_SessionId=") {
+			session = c
+		}
+	}
 	if !strings.Contains(cookies, "BIGipServerpool_xenon_web=1677787402.20480.0000") ||
-		!strings.Contains(cookies, "SameSite=None") || strings.Contains(cookies, "Secure") {
+		!strings.Contains(cookies, "NSC_wtfswfs_xfc=ffffffff0907d27945525d5f4f58455e445a4a423660") ||
+		!strings.Contains(session, "SameSite=None") || strings.Contains(session, "Secure") {
 		t.Errorf("legacy cookies: %s", cookies)
 	}
 

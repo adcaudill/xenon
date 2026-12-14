@@ -805,8 +805,8 @@ var scenarios = []Scenario{
 	{
 		ID: "cookie-legacy", Title: "Load balancer and SameSite=None cookies", Class: "cookie", CWE: 200,
 		Method: "GET", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
-		Description: "A BIG-IP persistence cookie encoding 10.1.1.100:80, and a SameSite=None session cookie " +
-			"without Secure, which browsers reject.",
+		Description: "A BIG-IP persistence cookie encoding 10.1.1.100:80, a NetScaler one (NSC_) encoding " +
+			"10.15.204.104:80, and a SameSite=None session cookie without Secure, which browsers reject.",
 	},
 	{
 		ID: "cache-session-public", Title: "Session cookie on a publicly cacheable response", Class: "cache", CWE: 524,

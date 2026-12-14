@@ -80,7 +80,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `header-disclosure-runtime` | `GET /api/status` | Rails `X-Runtime` | |
 | `header-legacy-misconfig` | `GET /legacy/default.aspx` | Conflicting `X-Frame-Options` (incl. obsolete `ALLOW-FROM`), `X-XSS-Protection`, `text/html` without charset | |
 | `header-content-type-missing` | `GET /legacy/export` | No `Content-Type` | |
-| `cookie-legacy` | `GET /legacy/default.aspx` | BIG-IP cookie encoding 10.1.1.100:80; `SameSite=None` without `Secure` | |
+| `cookie-legacy` | `GET /legacy/default.aspx` | BIG-IP cookie encoding 10.1.1.100:80; NetScaler `NSC_` cookie encoding 10.15.204.104:80; `SameSite=None` without `Secure` | |
 | `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
 | `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
 | `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
