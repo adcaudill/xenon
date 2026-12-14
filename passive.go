@@ -128,7 +128,7 @@ func (a *app) blog(w http.ResponseWriter, r *http.Request) {
 // legacyPage is an old ASP.NET page with several header problems
 // (scenarios header-aspnet-version, header-duplicate-xfo,
 // header-x-xss-protection, header-charset-missing, cookie-samesite-none-insecure,
-// cookie-bigip).
+// cookie-bigip, NetScaler too).
 func (a *app) legacyPage(w http.ResponseWriter, _ *http.Request) {
 	h := w.Header()
 	h.Set("X-AspNet-Version", "4.0.30319")
@@ -138,9 +138,11 @@ func (a *app) legacyPage(w http.ResponseWriter, _ *http.Request) {
 	h.Add("X-Frame-Options", "ALLOW-FROM https://partner.example.com")
 	h.Set("X-XSS-Protection", "1; mode=block")
 	h.Set("Content-Type", "text/html")
-	// Raw headers: BIG-IP persistence cookie encoding 10.1.1.100:80, and a
-	// SameSite=None session cookie without Secure.
+	// Raw headers: BIG-IP persistence cookie encoding 10.1.1.100:80, a
+	// NetScaler one encoding 10.15.204.104:80 for virtual server
+	// "vserver_web", and a SameSite=None session cookie without Secure.
 	h.Add("Set-Cookie", "BIGipServerpool_xenon_web=1677787402.20480.0000; path=/")
+	h.Add("Set-Cookie", "NSC_wtfswfs_xfc=ffffffff0907d27945525d5f4f58455e445a4a423660; path=/; Secure; HttpOnly; SameSite=Lax")
 	h.Add("Set-Cookie", "ASP.NET_SessionId=d41d8cd98f00b204e9800998; path=/; HttpOnly; SameSite=None")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`<html><head><title>Xenon Legacy Portal</title></head><body>

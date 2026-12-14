@@ -60,6 +60,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `code-injection-php-blind-oob` | `GET /jobs/greeting?name=` | PHP code injection, blind: a background job's `eval` of a single-quoted string; `'.gethostbyname('host').'` is reported through `Options.Lookup` | `/safe/jobs/greeting` |
 | `open-proxy` | `GET http://example.com/`, `CONNECT example.com:80` | Server-wide (`Options.Proxy`; `-proxy`, on by default in `cmd/xenon`) open forward proxy: absolute URLs and CONNECT tunnels answered from canned pages (example.com, info.cern.ch, a fake metadata index); other hosts go to `Options.Lookup` (simulated; nothing is fetched) | – |
 | `host-routing` | `Host: example.com` | Server-wide (`Options.Proxy`) routing by Host: example.com, info.cern.ch, and 169.254.169.254 answered from canned pages (simulated) | – |
+| `debug-chromelogger` | `GET /reports/daily` | A debug log (made up) in an `X-ChromeLogger-Data` header | `/safe/reports/daily` |
+| `debug-clockwork` | `GET /shop/offers`, `/__clockwork/<id>` | Clockwork's `X-Clockwork-Id`, and its stored record readable by that ID (made up) | – |
 | `shellshock-cgi` | `GET /legacy/cgi-bin/status.cgi`, any header | Shellshock: `() { :; }; echo yw$((a*b))` answered with the product; a lookup's host goes to `Options.Lookup` (simulated; nothing runs) | `/safe/legacy/cgi-bin/status.cgi` |
 | `text4shell` | `GET /java/search?q=` | Text4Shell: a `${url:UTF-8:http://host/}` or `${dns:…}` lookup's host goes to `Options.Lookup` (simulated) | `/safe/java/search` |
 | `httpoxy` | `GET /legacy/rates`, `Proxy:` | A CGI page whose client takes the Proxy header as HTTP_PROXY: its host goes to `Options.Lookup` (simulated) | `/safe/legacy/rates` |
@@ -80,7 +82,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `header-disclosure-runtime` | `GET /api/status` | Rails `X-Runtime` | |
 | `header-legacy-misconfig` | `GET /legacy/default.aspx` | Conflicting `X-Frame-Options` (incl. obsolete `ALLOW-FROM`), `X-XSS-Protection`, `text/html` without charset | |
 | `header-content-type-missing` | `GET /legacy/export` | No `Content-Type` | |
-| `cookie-legacy` | `GET /legacy/default.aspx` | BIG-IP cookie encoding 10.1.1.100:80; `SameSite=None` without `Secure` | |
+| `cookie-legacy` | `GET /legacy/default.aspx` | BIG-IP cookie encoding 10.1.1.100:80; NetScaler `NSC_` cookie encoding 10.15.204.104:80; `SameSite=None` without `Secure` | |
 | `cache-session-public` | `GET /account` | Session cookie with `Cache-Control: public` | `/safe/account` |
 | `cors-reflected` | `GET /api/profile` | Any `Origin` reflected with credentials | `/safe/api/profile` |
 | `cors-wildcard` | `GET /api/public` | `Access-Control-Allow-Origin: *` | |
@@ -133,6 +135,7 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `prototype-pollution` | `/dom/filters?` (linked) | A query-string parser writes nested keys into an object, so `__proto__[x]` and `constructor[prototype][x]` reach `Object.prototype` | `/safe/dom/filters` (refuses those keys) |
 | `csrf-token-ignored`, `csrf-token-optional` | `POST /prefs/email`, `POST /prefs/alerts` (linked forms) | Forms with a `csrf_token` the server never checks, or checks only when sent | `/safe/prefs/email` (bound to a cookie, checked) |
 | `csrf-header-ignored`, `csrf-header-presence` | `POST /notices/api/seen`, `/notices/api/pin` (sent by the linked app at `/notices/`) | JSON APIs called with an `X-CSRF-Token` header: one ignores it (and accepts the request cross-site, as `text/plain`), one requires it but not its value | `/safe/notices/` (checked against a cookie) |
+| `soap-action-spoofing` | `POST /soap/catalog.asmx` | GetProduct and ListOrders dispatched by the body, whatever `SOAPAction` names | `/safe/soap/catalog.asmx` (a mismatch is a fault) |
 | `soap-sqli` | `POST /soap/inventory.asmx` (linked help page; WSDL at `?wsdl`, naming an internal host) | SQL injection in a SOAP operation (GetItem's id): a quote produces a SOAP fault with MySQL's syntax error | `/safe/soap/inventory.asmx` |
 | `referer-leak` | `/reset/done?token=` (linked) | A page whose URL carries a token, with `Referrer-Policy: unsafe-url`, loading an image from and linking to other sites | `/safe/reset/done` |
 | `cookie-prefix`, `cookie-domain` | `/prefs` (linked; HTTPS only) | A `__Host-` cookie with a Path; a remember-me cookie with a Domain | |

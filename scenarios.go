@@ -469,6 +469,23 @@ var scenarios = []Scenario{
 			"answered with that host's canned page, as a front end that routes by Host would. Nothing is fetched.",
 	},
 	{
+		ID: "debug-chromelogger", Title: "Debug log sent in an X-ChromeLogger-Data header", Class: "disclosure", CWE: 215,
+		Method: "GET", Path: "/reports/daily", Vulnerable: true, Twin: "debug-chromelogger-safe", Linked: true,
+		Description: "The report page's logger sends its log (a query and a file path, made up) base64-encoded in an " +
+			"X-ChromeLogger-Data header, for the ChromeLogger browser extension.",
+	},
+	{
+		ID: "debug-chromelogger-safe", Title: "Report page logging on the server", Class: "disclosure", CWE: 215,
+		Method: "GET", Path: "/safe/reports/daily", Twin: "debug-chromelogger", Linked: true,
+		Description: "No debug headers.",
+	},
+	{
+		ID: "debug-clockwork", Title: "Clockwork recording requests, its store readable", Class: "disclosure", CWE: 489,
+		Method: "GET", Path: "/shop/offers", Vulnerable: true, Linked: true,
+		Description: "The offers page sends X-Clockwork-Id; /__clockwork/<id> serves the stored record of that request " +
+			"(made up: method, URI, controller, a query), as Clockwork does with nothing restricting it.",
+	},
+	{
 		ID: "shellshock-cgi", Title: "Shellshock: a CGI script under unpatched bash (CVE-2014-6271)", Class: "rce", CWE: 78,
 		Method: "GET", Path: "/legacy/cgi-bin/status.cgi", Parameter: "User-Agent", In: "header", Vulnerable: true,
 		Twin: "shellshock-cgi-safe", Linked: true,
@@ -805,8 +822,8 @@ var scenarios = []Scenario{
 	{
 		ID: "cookie-legacy", Title: "Load balancer and SameSite=None cookies", Class: "cookie", CWE: 200,
 		Method: "GET", Path: "/legacy/default.aspx", Vulnerable: true, Linked: true,
-		Description: "A BIG-IP persistence cookie encoding 10.1.1.100:80, and a SameSite=None session cookie " +
-			"without Secure, which browsers reject.",
+		Description: "A BIG-IP persistence cookie encoding 10.1.1.100:80, a NetScaler one (NSC_) encoding " +
+			"10.15.204.104:80, and a SameSite=None session cookie without Secure, which browsers reject.",
 	},
 	{
 		ID: "cache-session-public", Title: "Session cookie on a publicly cacheable response", Class: "cache", CWE: 524,
@@ -2240,6 +2257,17 @@ var scenarios = []Scenario{
 		Method: "POST", Path: "/safe/notices/api/seen", Parameter: "X-CSRF-Token", In: "header", Twin: "csrf-header-ignored",
 		Linked:      false,
 		Description: "The API checks the header against the token bound to a cookie set with the page.",
+	},
+	{
+		ID: "soap-action-spoofing", Title: "SOAP action spoofing: operations dispatched by the body", Class: "api", CWE: 436,
+		Method: "POST", Path: "/soap/catalog.asmx", Vulnerable: true, Twin: "soap-action-spoofing-safe", Linked: true,
+		Description: "A catalog service (GetProduct, ListOrders, both read-only) that runs the body's operation whatever " +
+			"SOAPAction names: a gateway allowing operations by SOAPAction is passed by naming one and sending another.",
+	},
+	{
+		ID: "soap-action-spoofing-safe", Title: "SOAP service refusing a mismatched SOAPAction", Class: "api", CWE: 436,
+		Method: "POST", Path: "/safe/soap/catalog.asmx", Twin: "soap-action-spoofing", Linked: true,
+		Description: "A SOAPAction that doesn't name the body's operation is a SOAP fault, as Apache CXF does.",
 	},
 	{
 		ID: "soap-sqli", Title: "SQL injection in a SOAP operation", Class: "sqli", CWE: 89,

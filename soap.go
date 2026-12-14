@@ -104,4 +104,6 @@ func inventoryService(safe bool) http.HandlerFunc {
 func soapRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/soap/inventory.asmx", inventoryService(false))
 	mux.HandleFunc("/safe/soap/inventory.asmx", inventoryService(true))
+	mux.HandleFunc("/soap/catalog.asmx", catalogService(false))
+	mux.HandleFunc("/safe/soap/catalog.asmx", catalogService(true))
 }

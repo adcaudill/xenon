@@ -52,6 +52,8 @@ const homeBody = `
   <li><a href="/tools/fetch?url=https://partner.example/">Link preview</a></li>
   <li><a href="/legacy/rates">Exchange rates</a></li>
   <li><a href="/legacy/cgi-bin/status.cgi">Server status</a></li>
+  <li><a href="/reports/daily">Daily report</a></li>
+  <li><a href="/shop/offers">Offers</a></li>
   <li><a href="/java/search?q=shoes">Product search</a></li>
   <li><a href="/blog/">Blog</a></li>
   <li><a href="/greeting?name=friend">Greeting</a></li>
@@ -93,6 +95,7 @@ const homeBody = `
   <li><a href="/prefs/alerts">Alert Preferences</a></li>
   <li><a href="/notices/">Notifications</a></li>
   <li><a href="/soap/inventory.asmx">Inventory Service (SOAP)</a></li>
+  <li><a href="/soap/catalog.asmx">Catalog Service (SOAP)</a></li>
   <li><a href="/api/orders">API: Orders</a></li>
   <li><a href="/calendar?month=5">Calendar</a></li>
   <li><a href="/legacy/export">Product Export (CSV)</a></li>
@@ -216,6 +219,7 @@ const homeBody = `
   <li><a href="/safe/tools/fetch?url=https://partner.example/">Link preview (safe)</a></li>
   <li><a href="/safe/legacy/rates">Exchange rates (safe)</a></li>
   <li><a href="/safe/legacy/cgi-bin/status.cgi">Server status (safe)</a></li>
+  <li><a href="/safe/reports/daily">Daily report (safe)</a></li>
   <li><a href="/safe/java/search?q=shoes">Product search (safe)</a></li>
   <li><a href="/safe/blog/">Blog (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
@@ -299,6 +303,7 @@ const homeBody = `
   <li><a href="/safe/prefs/email">Email Preferences (safe)</a></li>
   <li><a href="/safe/notices/">Notifications (safe)</a></li>
   <li><a href="/safe/soap/inventory.asmx">Inventory Service (SOAP, safe)</a></li>
+  <li><a href="/safe/soap/catalog.asmx">Catalog Service (SOAP, safe)</a></li>
 </ul>
 <img src="/track?ref=home" alt="" width="1" height="1">
 <img src="/safe/track?ref=home" alt="" width="1" height="1">
