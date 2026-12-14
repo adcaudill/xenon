@@ -53,6 +53,7 @@ const homeBody = `
   <li><a href="/legacy/rates">Exchange rates</a></li>
   <li><a href="/legacy/cgi-bin/status.cgi">Server status</a></li>
   <li><a href="/reports/daily">Daily report</a></li>
+  <li><a href="/shop/checkout">Checkout</a></li>
   <li><a href="/shop/offers">Offers</a></li>
   <li><a href="/java/search?q=shoes">Product search</a></li>
   <li><a href="/blog/">Blog</a></li>
@@ -220,6 +221,7 @@ const homeBody = `
   <li><a href="/safe/legacy/rates">Exchange rates (safe)</a></li>
   <li><a href="/safe/legacy/cgi-bin/status.cgi">Server status (safe)</a></li>
   <li><a href="/safe/reports/daily">Daily report (safe)</a></li>
+  <li><a href="/safe/shop/checkout">Checkout (safe)</a></li>
   <li><a href="/safe/java/search?q=shoes">Product search (safe)</a></li>
   <li><a href="/safe/blog/">Blog (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>
