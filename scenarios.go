@@ -469,6 +469,32 @@ var scenarios = []Scenario{
 			"answered with that host's canned page, as a front end that routes by Host would. Nothing is fetched.",
 	},
 	{
+		ID: "shellshock-cgi", Title: "Shellshock: a CGI script under unpatched bash (CVE-2014-6271)", Class: "rce", CWE: 78,
+		Method: "GET", Path: "/legacy/cgi-bin/status.cgi", Parameter: "User-Agent", In: "header", Vulnerable: true,
+		Twin: "shellshock-cgi-safe", Linked: true,
+		Description: "Simulates a status script under bash before its 2014 patches: in any header starting \"() { :; };\", " +
+			"echo yw$((a*b)) is answered with the product, and a lookup's host is passed to Options.Lookup. Nothing runs.",
+	},
+	{
+		ID: "shellshock-cgi-safe", Title: "CGI script under patched bash", Class: "rce", CWE: 78,
+		Method: "GET", Path: "/safe/legacy/cgi-bin/status.cgi", Parameter: "User-Agent", In: "header",
+		Twin: "shellshock-cgi", Linked: true,
+		Description: "Function definitions in headers are ignored.",
+	},
+	{
+		ID: "text4shell", Title: "Text4Shell: Commons Text 1.9 interpolating a search query (CVE-2022-42889)", Class: "rce", CWE: 94,
+		Method: "GET", Path: "/java/search", Parameter: "q", In: "query", Vulnerable: true,
+		Twin: "text4shell-safe", Linked: true,
+		Description: "Simulates a Java search page formatting its heading with StringSubstitutor.createInterpolator(): a " +
+			"${url:UTF-8:http://host/} or ${dns:address|host} lookup's host is passed to Options.Lookup. Nothing is fetched.",
+	},
+	{
+		ID: "text4shell-safe", Title: "Search page on Commons Text 1.10", Class: "rce", CWE: 94,
+		Method: "GET", Path: "/safe/java/search", Parameter: "q", In: "query",
+		Twin: "text4shell", Linked: true,
+		Description: "Lookups are left as text.",
+	},
+	{
 		ID: "httpoxy", Title: "Httpoxy: a CGI page's client takes the Proxy header as HTTP_PROXY", Class: "proxy", CWE: 601,
 		Method: "GET", Path: "/legacy/rates", Parameter: "Proxy", In: "header", Vulnerable: true,
 		Twin: "httpoxy-safe", Linked: true,
