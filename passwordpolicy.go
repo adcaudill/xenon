@@ -60,9 +60,20 @@ func clubErrors(r *http.Request, rules func(pw string) []string) []string {
 	return errs
 }
 
+// commonParts are what the most common passwords are made of: the safe
+// club refuses a password with any of them, as a blocklist of common and
+// breached passwords would.
+var commonParts = []string{"password", "passw0rd", "p@ssw0rd", "qwerty", "123456", "iloveyou", "welcome", "admin", "letmein"}
+
 func safeRules(pw string) []string {
 	if utf8.RuneCountInString(pw) < 15 {
 		return []string{"Your password must be at least 15 characters long."}
+	}
+	lower := strings.ToLower(pw)
+	for _, part := range commonParts {
+		if strings.Contains(lower, part) {
+			return []string{"That password is too common: it appears in lists of breached passwords. Choose another."}
+		}
 	}
 	return nil
 }

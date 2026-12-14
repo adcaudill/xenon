@@ -1503,7 +1503,7 @@ var scenarios = []Scenario{
 	{
 		ID: "password-policy-page-safe", Title: "Registration requiring 15 characters", Class: "password-policy", CWE: 521,
 		Method: "GET", Path: "/safe/club/join", Parameter: "password", In: "body-form", Twin: "password-policy-page", Linked: true,
-		Description: "15 characters, nothing else.",
+		Description: "15 characters, nothing else. It refuses common and breached passwords (a blocklist).",
 	},
 	{
 		ID: "password-policy-change", Title: "Password change with composition rules in its script", Class: "password-policy", CWE: 521,
@@ -1523,7 +1523,7 @@ var scenarios = []Scenario{
 	{
 		ID: "password-policy-server-safe", Title: "Registration requiring 15 characters on the server", Class: "password-policy", CWE: 521,
 		Method: "GET", Path: "/safe/club/apply", Parameter: "password", In: "body-form", Twin: "password-policy-server", Linked: true,
-		Description: "The server requires 15 characters, nothing else.",
+		Description: "The server requires 15 characters, nothing else. It refuses common and breached passwords (a blocklist).",
 	},
 	{
 		ID: "apache-cgi-traversal", Title: "Apache httpd path traversal to code execution (CVE-2021-41773)", Class: "rce", CWE: 22,
