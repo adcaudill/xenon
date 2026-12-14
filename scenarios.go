@@ -2085,6 +2085,17 @@ var scenarios = []Scenario{
 		Description: "Signing out (a POST form) ends the session on the server.",
 	},
 	{
+		ID: "mass-assignment", Title: "Settings API assigns fields its form doesn't send", Class: "auth", CWE: 915,
+		Method: "PUT", Path: "/members/api/settings", Vulnerable: true, Twin: "mass-assignment-safe", Linked: false,
+		Description: "The members' settings page (drawn by its script; sign-in needed) saves display_name with a JSON PUT, " +
+			"but the API assigns every field the request names: bio and theme, and role and is_admin too.",
+	},
+	{
+		ID: "mass-assignment-safe", Title: "Settings API assigns display_name alone", Class: "auth", CWE: 915,
+		Method: "PUT", Path: "/safe/members/api/settings", Twin: "mass-assignment", Linked: false,
+		Description: "The same page; the API ignores every field but display_name.",
+	},
+	{
 		ID: "default-credentials", Title: "Default account still active", Class: "auth", CWE: 1392,
 		Method: "POST", Path: "/console/login", Vulnerable: true, Twin: "default-credentials-safe", Linked: true,
 		Description: "The admin console still signs in with its default account, admin/admin. Its form carries a token " +
