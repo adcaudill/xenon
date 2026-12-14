@@ -2085,6 +2085,17 @@ var scenarios = []Scenario{
 		Description: "Signing out (a POST form) ends the session on the server.",
 	},
 	{
+		ID: "default-credentials", Title: "Default account still active", Class: "auth", CWE: 1392,
+		Method: "POST", Path: "/console/login", Vulnerable: true, Twin: "default-credentials-safe", Linked: true,
+		Description: "The admin console still signs in with its default account, admin/admin. Its form carries a token " +
+			"bound to a cookie the page sets, so each attempt needs the page loaded afresh.",
+	},
+	{
+		ID: "default-credentials-safe", Title: "Default account's password changed", Class: "auth", CWE: 1392,
+		Method: "POST", Path: "/safe/console/login", Twin: "default-credentials", Linked: true,
+		Description: "The same console; its admin has a password of its own.",
+	},
+	{
 		ID: "session-storage-kept", Title: "API token left in browser storage after signing out", Class: "auth", CWE: 613,
 		Method: "GET", Path: "/xenon-portal/logout", Vulnerable: true, Twin: "session-storage-cleared",
 		Description: "The signed-in portal keeps an API token (a JWT) in localStorage, and signing out leaves it " +
