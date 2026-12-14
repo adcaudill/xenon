@@ -469,6 +469,22 @@ var scenarios = []Scenario{
 			"answered with that host's canned page, as a front end that routes by Host would. Nothing is fetched.",
 	},
 	{
+		ID: "payment-page-unprotected", Title: "Payment page: a tag manager without integrity, no Content-Security-Policy", Class: "payment", CWE: 829,
+		Method: "GET", Path: "/shop/checkout", Vulnerable: true, Twin: "payment-page-protected", Linked: true,
+		Description: "A checkout with card fields (autocomplete cc-number, cc-csc) that loads Google's tag manager without " +
+			"Subresource Integrity and sends no Content-Security-Policy (PCI DSS 6.4.3, 11.6.1). Nothing is charged.",
+	},
+	{
+		ID: "payment-page-protected", Title: "Payment page: a provider's embedded form under a strict policy", Class: "payment", CWE: 829,
+		Method: "GET", Path: "/safe/shop/checkout", Twin: "payment-page-unprotected", Linked: true,
+		Description: "Stripe's embedded form, and a Content-Security-Policy allowing only the site's and Stripe's scripts.",
+	},
+	{
+		ID: "card-code-in-url", Title: "Card security code in a link", Class: "disclosure", CWE: 598,
+		Method: "GET", Path: "/shop/order/confirm", Parameter: "cvv", In: "query", Vulnerable: true, Linked: true,
+		Description: "The checkout links an order confirmation URL carrying cvv=123 (made up), which logs keep (PCI DSS 3.3.1).",
+	},
+	{
 		ID: "debug-chromelogger", Title: "Debug log sent in an X-ChromeLogger-Data header", Class: "disclosure", CWE: 215,
 		Method: "GET", Path: "/reports/daily", Vulnerable: true, Twin: "debug-chromelogger-safe", Linked: true,
 		Description: "The report page's logger sends its log (a query and a file path, made up) base64-encoded in an " +
