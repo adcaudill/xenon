@@ -2085,6 +2085,17 @@ var scenarios = []Scenario{
 		Description: "Signing out (a POST form) ends the session on the server.",
 	},
 	{
+		ID: "hpp-client", Title: "Pager links take the sort order HTML-encoded only", Class: "injection", CWE: 235,
+		Method: "GET", Path: "/listing", Parameter: "sort", In: "query", Vulnerable: true, Twin: "hpp-client-safe", Linked: true,
+		Description: "The sort order is written into the pager links' query HTML-encoded, not URL-encoded, so an encoded " +
+			"\"&\" in it adds a parameter of its own to every link.",
+	},
+	{
+		ID: "hpp-client-safe", Title: "Pager links with the sort order URL-encoded", Class: "injection", CWE: 235,
+		Method: "GET", Path: "/safe/listing", Parameter: "sort", In: "query", Twin: "hpp-client", Linked: true,
+		Description: "The sort order is URL-encoded in the links.",
+	},
+	{
 		ID: "mass-assignment", Title: "Settings API assigns fields its form doesn't send", Class: "auth", CWE: 915,
 		Method: "PUT", Path: "/members/api/settings", Vulnerable: true, Twin: "mass-assignment-safe", Linked: false,
 		Description: "The members' settings page (drawn by its script; sign-in needed) saves display_name with a JSON PUT, " +

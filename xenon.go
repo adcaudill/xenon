@@ -94,6 +94,8 @@ func New(opts Options) http.Handler {
 	a.portalRoutes(mux)
 	a.consoleRoutes(mux)
 	a.settingsRoutes(mux)
+	mux.HandleFunc("GET /listing", a.listing(false))
+	mux.HandleFunc("GET /safe/listing", a.listing(true))
 	a.jwtRoutes(mux)
 	crossOriginRoutes(mux)
 	rscRoutes(mux)
