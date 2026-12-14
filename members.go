@@ -41,6 +41,7 @@ func (a *app) members(w http.ResponseWriter, r *http.Request) {
 		`<li><a href="/members/orders">Your orders</a></li><li><a href="/safe/members/orders">Your orders (safe)</a></li>`+
 		`<li><a href="/members/export">Export</a></li>`+
 		`<li><a href="/members/account">Your account</a></li><li><a href="/safe/members/account">Your account (safe)</a></li><li><a href="/members/site-admin/">Site administration</a></li>`+
+		`<li><a href="/members/settings">Settings</a></li><li><a href="/safe/members/settings">Settings (safe)</a></li>`+
 		`<li><a href="/logout">Sign out</a></li></ul>`)
 }
 
