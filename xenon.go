@@ -92,6 +92,7 @@ func New(opts Options) http.Handler {
 	mux := http.NewServeMux()
 	a.mux = mux // the link preview "fetches" xenon's own pages through it
 	a.portalRoutes(mux)
+	a.consoleRoutes(mux)
 	a.jwtRoutes(mux)
 	crossOriginRoutes(mux)
 	rscRoutes(mux)
