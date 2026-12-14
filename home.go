@@ -150,6 +150,7 @@ const homeBody = `
   <li><a href="/directory/login">Directory Sign-in</a></li>
   <li><a href="/console/login">Admin Console</a></li>
   <li><a href="/listing?sort=name">Listing</a></li>
+  <li><a href="/widget">Widget</a></li>
   <li><a href="/welcome-card?name=friend">Welcome Card</a></li>
   <li><a href="/reports/export?name=report.csv">Export Report</a></li>
   <li><a href="/products/lookup?code=ab12">Product Lookup</a></li>
@@ -274,6 +275,7 @@ const homeBody = `
   <li><a href="/safe/directory/login">Directory Sign-in (safe)</a></li>
   <li><a href="/safe/console/login">Admin Console (safe)</a></li>
   <li><a href="/safe/listing?sort=name">Listing (safe)</a></li>
+  <li><a href="/safe/widget">Widget (safe)</a></li>
   <li><a href="/safe/welcome-card?name=friend">Welcome Card (safe)</a></li>
   <li><a href="/safe/reports/export?name=report.csv">Export Report (safe)</a></li>
   <li><a href="/safe/products/lookup?code=ab12">Product Lookup (safe)</a></li>

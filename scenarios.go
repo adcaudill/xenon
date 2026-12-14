@@ -2117,6 +2117,17 @@ var scenarios = []Scenario{
 		Description: "The name is shown as written.",
 	},
 	{
+		ID: "dom-clobbering", Title: "Widget script reads a clobberable global", Class: "dom", CWE: 79,
+		Method: "GET", Path: "/widget", Vulnerable: true, Twin: "dom-clobbering-safe", Linked: true,
+		Description: "Inside a function, the script reads window.widgetConfig || {...} and loads a script from its cdn: " +
+			"an element with id=widgetConfig would choose the script loaded.",
+	},
+	{
+		ID: "dom-clobbering-safe", Title: "Widget configuration declared", Class: "dom", CWE: 79,
+		Method: "GET", Path: "/safe/widget", Twin: "dom-clobbering", Linked: true,
+		Description: "The configuration is a top-level var: window.widgetConfig is the variable, not an element.",
+	},
+	{
 		ID: "hpp-client", Title: "Pager links take the sort order HTML-encoded only", Class: "injection", CWE: 235,
 		Method: "GET", Path: "/listing", Parameter: "sort", In: "query", Vulnerable: true, Twin: "hpp-client-safe", Linked: true,
 		Description: "The sort order is written into the pager links' query HTML-encoded, not URL-encoded, so an encoded " +

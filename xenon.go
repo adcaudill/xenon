@@ -95,6 +95,8 @@ func New(opts Options) http.Handler {
 	a.consoleRoutes(mux)
 	a.settingsRoutes(mux)
 	mux.HandleFunc("GET /listing", a.listing(false))
+	mux.HandleFunc("GET /widget", a.widgetPage(false))
+	mux.HandleFunc("GET /safe/widget", a.widgetPage(true))
 	mux.HandleFunc("GET /welcome-card", a.welcomeCard(false))
 	mux.HandleFunc("GET /safe/welcome-card", a.welcomeCard(true))
 	mux.HandleFunc("GET /reports/export", a.reportExport(false))
