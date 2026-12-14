@@ -2085,6 +2085,27 @@ var scenarios = []Scenario{
 		Description: "Signing out (a POST form) ends the session on the server.",
 	},
 	{
+		ID: "download-filename-injection", Title: "Download file name written raw into Content-Disposition", Class: "injection", CWE: 113,
+		Method: "GET", Path: "/reports/export", Parameter: "name", In: "query", Vulnerable: true, Twin: "download-filename-injection-safe", Linked: true,
+		Description: "The export's file name comes from the name parameter, unescaped, so a quote in it ends the name " +
+			"and adds parameters to Content-Disposition (another filename*, another type).",
+	},
+	{
+		ID: "download-filename-injection-safe", Title: "Download file name escaped (RFC 6266)", Class: "injection", CWE: 113,
+		Method: "GET", Path: "/safe/reports/export", Parameter: "name", In: "query", Twin: "download-filename-injection", Linked: true,
+		Description: "Quotes and backslashes are escaped, and line breaks dropped.",
+	},
+	{
+		ID: "type-confusion", Title: "Product code used without a type check", Class: "injection", CWE: 843,
+		Method: "GET", Path: "/products/lookup", Parameter: "code", In: "query", Vulnerable: true, Twin: "type-confusion-safe", Linked: true,
+		Description: "Sent as an array (code[]=x), the code reaches strtoupper(), and PHP's warning is shown.",
+	},
+	{
+		ID: "type-confusion-safe", Title: "Product code checked to be a string", Class: "injection", CWE: 843,
+		Method: "GET", Path: "/safe/products/lookup", Parameter: "code", In: "query", Twin: "type-confusion", Linked: true,
+		Description: "An array is refused with a message.",
+	},
+	{
 		ID: "hpp-client", Title: "Pager links take the sort order HTML-encoded only", Class: "injection", CWE: 235,
 		Method: "GET", Path: "/listing", Parameter: "sort", In: "query", Vulnerable: true, Twin: "hpp-client-safe", Linked: true,
 		Description: "The sort order is written into the pager links' query HTML-encoded, not URL-encoded, so an encoded " +
