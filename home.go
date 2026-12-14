@@ -52,6 +52,8 @@ const homeBody = `
   <li><a href="/tools/fetch?url=https://partner.example/">Link preview</a></li>
   <li><a href="/legacy/rates">Exchange rates</a></li>
   <li><a href="/legacy/cgi-bin/status.cgi">Server status</a></li>
+  <li><a href="/reports/daily">Daily report</a></li>
+  <li><a href="/shop/offers">Offers</a></li>
   <li><a href="/java/search?q=shoes">Product search</a></li>
   <li><a href="/blog/">Blog</a></li>
   <li><a href="/greeting?name=friend">Greeting</a></li>
@@ -216,6 +218,7 @@ const homeBody = `
   <li><a href="/safe/tools/fetch?url=https://partner.example/">Link preview (safe)</a></li>
   <li><a href="/safe/legacy/rates">Exchange rates (safe)</a></li>
   <li><a href="/safe/legacy/cgi-bin/status.cgi">Server status (safe)</a></li>
+  <li><a href="/safe/reports/daily">Daily report (safe)</a></li>
   <li><a href="/safe/java/search?q=shoes">Product search (safe)</a></li>
   <li><a href="/safe/blog/">Blog (safe)</a></li>
   <li><a href="/safe/greeting?name=friend">Greeting (safe)</a></li>

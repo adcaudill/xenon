@@ -60,6 +60,8 @@ stay quiet on the twin, so false positives get tested as well as detections.
 | `code-injection-php-blind-oob` | `GET /jobs/greeting?name=` | PHP code injection, blind: a background job's `eval` of a single-quoted string; `'.gethostbyname('host').'` is reported through `Options.Lookup` | `/safe/jobs/greeting` |
 | `open-proxy` | `GET http://example.com/`, `CONNECT example.com:80` | Server-wide (`Options.Proxy`; `-proxy`, on by default in `cmd/xenon`) open forward proxy: absolute URLs and CONNECT tunnels answered from canned pages (example.com, info.cern.ch, a fake metadata index); other hosts go to `Options.Lookup` (simulated; nothing is fetched) | – |
 | `host-routing` | `Host: example.com` | Server-wide (`Options.Proxy`) routing by Host: example.com, info.cern.ch, and 169.254.169.254 answered from canned pages (simulated) | – |
+| `debug-chromelogger` | `GET /reports/daily` | A debug log (made up) in an `X-ChromeLogger-Data` header | `/safe/reports/daily` |
+| `debug-clockwork` | `GET /shop/offers`, `/__clockwork/<id>` | Clockwork's `X-Clockwork-Id`, and its stored record readable by that ID (made up) | – |
 | `shellshock-cgi` | `GET /legacy/cgi-bin/status.cgi`, any header | Shellshock: `() { :; }; echo yw$((a*b))` answered with the product; a lookup's host goes to `Options.Lookup` (simulated; nothing runs) | `/safe/legacy/cgi-bin/status.cgi` |
 | `text4shell` | `GET /java/search?q=` | Text4Shell: a `${url:UTF-8:http://host/}` or `${dns:…}` lookup's host goes to `Options.Lookup` (simulated) | `/safe/java/search` |
 | `httpoxy` | `GET /legacy/rates`, `Proxy:` | A CGI page whose client takes the Proxy header as HTTP_PROXY: its host goes to `Options.Lookup` (simulated) | `/safe/legacy/rates` |

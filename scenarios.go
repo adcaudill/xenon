@@ -469,6 +469,23 @@ var scenarios = []Scenario{
 			"answered with that host's canned page, as a front end that routes by Host would. Nothing is fetched.",
 	},
 	{
+		ID: "debug-chromelogger", Title: "Debug log sent in an X-ChromeLogger-Data header", Class: "disclosure", CWE: 215,
+		Method: "GET", Path: "/reports/daily", Vulnerable: true, Twin: "debug-chromelogger-safe", Linked: true,
+		Description: "The report page's logger sends its log (a query and a file path, made up) base64-encoded in an " +
+			"X-ChromeLogger-Data header, for the ChromeLogger browser extension.",
+	},
+	{
+		ID: "debug-chromelogger-safe", Title: "Report page logging on the server", Class: "disclosure", CWE: 215,
+		Method: "GET", Path: "/safe/reports/daily", Twin: "debug-chromelogger", Linked: true,
+		Description: "No debug headers.",
+	},
+	{
+		ID: "debug-clockwork", Title: "Clockwork recording requests, its store readable", Class: "disclosure", CWE: 489,
+		Method: "GET", Path: "/shop/offers", Vulnerable: true, Linked: true,
+		Description: "The offers page sends X-Clockwork-Id; /__clockwork/<id> serves the stored record of that request " +
+			"(made up: method, URI, controller, a query), as Clockwork does with nothing restricting it.",
+	},
+	{
 		ID: "shellshock-cgi", Title: "Shellshock: a CGI script under unpatched bash (CVE-2014-6271)", Class: "rce", CWE: 78,
 		Method: "GET", Path: "/legacy/cgi-bin/status.cgi", Parameter: "User-Agent", In: "header", Vulnerable: true,
 		Twin: "shellshock-cgi-safe", Linked: true,
