@@ -5,8 +5,10 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
+	"time"
 )
 
 // Secrets in client-side code and JSON Web Tokens (scenarios
@@ -88,10 +90,12 @@ func (a *app) apiToken(w http.ResponseWriter, _ *http.Request) {
 	tokenJSON(w, "access_token", signJWT(`{"alg":"HS256","typ":"JWT"}`, `{"sub":"guest","role":"viewer","iat":1733400000}`, "secret"))
 }
 
-// safeAPIToken signs with a long random secret, and the token expires.
+// safeAPIToken signs with a long random secret, and the token expires an
+// hour after it's issued.
 func (a *app) safeAPIToken(w http.ResponseWriter, _ *http.Request) {
+	now := time.Now().Unix()
 	tokenJSON(w, "access_token", signJWT(`{"alg":"HS256","typ":"JWT"}`,
-		`{"sub":"guest","role":"viewer","iat":1733400000,"exp":4102444800}`, "x7Qm2vR9pL4sT8wZ1kN6bH3jF5dC0gYe"))
+		fmt.Sprintf(`{"sub":"guest","role":"viewer","iat":%d,"exp":%d}`, now, now+3600), "x7Qm2vR9pL4sT8wZ1kN6bH3jF5dC0gYe"))
 }
 
 // legacySession issues an unsigned token, alg "none" (scenario jwt-alg-none).
